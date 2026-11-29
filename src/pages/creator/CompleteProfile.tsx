@@ -20,6 +20,7 @@ import {
   type CreatorProfile as ApiCreatorProfile
 } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { PRESET_AVATARS, PRESET_BANNERS } from "@/data/profilePresets";
 import {
   Instagram,
   CheckCircle,
@@ -33,11 +34,14 @@ import {
   Lock,
   ArrowRight,
   ChevronRight,
+  ChevronLeft,
   CreditCard,
   CheckCircle2,
   Copy,
   ExternalLink,
-  Check
+  Check,
+  Palette,
+  Image as ImageIcon
 } from "lucide-react";
 
 const CompleteProfile = () => {
@@ -50,7 +54,14 @@ const CompleteProfile = () => {
     profile_completed: false,
     instagram_username: "",
     instagram_verified: false,
+    avatar_url: PRESET_AVATARS[0].url,
+    banner_url: PRESET_BANNERS[0].url,
   });
+
+  // Selected avatar & banner states
+  const [selectedAvatar, setSelectedAvatar] = useState<string>(PRESET_AVATARS[0].url);
+  const [selectedBanner, setSelectedBanner] = useState<string>(PRESET_BANNERS[0].url);
+  const [savingAesthetic, setSavingAesthetic] = useState(false);
 
   // Base L2 Smart Account Wallet State
   const [walletAddress, setWalletAddress] = useState<string | null>(localStorage.getItem('wallet_address'));
@@ -82,13 +93,15 @@ const CompleteProfile = () => {
         navigate("/creator/dashboard");
       } else {
         setProfile(data);
+        if (data.avatar_url) setSelectedAvatar(data.avatar_url);
+        if (data.banner_url) setSelectedBanner(data.banner_url);
         const addr = data.wallet_address || localStorage.getItem('wallet_address');
         if (addr) {
           setWalletAddress(addr);
           localStorage.setItem('wallet_address', addr);
         }
         if (data.instagram_verified) {
-          setActiveStep(3);
+          setActiveStep(4);
         }
       }
     } catch (err: any) {
@@ -114,7 +127,7 @@ const CompleteProfile = () => {
       });
       window.history.replaceState({}, document.title, window.location.pathname);
       loadProfile();
-      setActiveStep(3);
+      setActiveStep(4);
     } else if (errParam) {
       setError(`Rejection: ${errParam}. Please verify your Instagram account configuration.`);
       toast({
@@ -207,7 +220,7 @@ const CompleteProfile = () => {
     e.preventDefault();
     if (!profile.instagram_verified) {
       setError("Please connect and verify your Instagram professional account first.");
-      setActiveStep(2);
+      setActiveStep(3);
       return;
     }
 
@@ -218,6 +231,8 @@ const CompleteProfile = () => {
         nickname: profile.nickname || profile.username || "Creator",
         bio: profile.bio || "Creator at sellr",
         phone: profile.phone || "9999999999",
+        avatar_url: selectedAvatar,
+        banner_url: selectedBanner,
       });
       toast({
         title: "Onboarding Completed",
@@ -236,6 +251,30 @@ const CompleteProfile = () => {
     }
   };
 
+  const handleSaveAesthetic = async () => {
+    setSavingAesthetic(true);
+    try {
+      await updateCreatorProfile({
+        nickname: profile.nickname || profile.username || "Creator",
+        bio: profile.bio || "Creator at sellr",
+        phone: profile.phone || "9999999999",
+        avatar_url: selectedAvatar,
+        banner_url: selectedBanner,
+      });
+      toast({
+        title: "Aesthetic Saved",
+        description: "Your custom avatar and banner lookbook have been configured.",
+      });
+      setActiveStep(3);
+    } catch (err: any) {
+      console.warn("Could not pre-save aesthetic:", err);
+      // Still allow step progression smoothly
+      setActiveStep(3);
+    } finally {
+      setSavingAesthetic(false);
+    }
+  };
+
   return (
     <>
       <Stepper
@@ -243,15 +282,15 @@ const CompleteProfile = () => {
         accent="creator"
         activeStep={activeStep}
         onStepChange={(step) => setActiveStep(step)}
-        stepLabels={["Personal Details", "Social Verification", "Smart Account Ready"]}
+        stepLabels={["Personal Details", "Profile Aesthetic", "Social Verification", "Smart Account Ready"]}
         onboardingTitle="Creator Onboarding"
         sidebarBrandSubtitle="Creator Studio"
         hideFooter={true}
         disableStepIndicators={false}
         sidebarHeader={
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-lava/10 border border-lava/25 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-lava" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-black/10 shrink-0 bg-black/5">
+              <img src={selectedAvatar} alt="Selected Avatar" className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-wider text-steel">Signed in as</p>
@@ -261,6 +300,10 @@ const CompleteProfile = () => {
         }
         sidebarFooter={
           <div className="space-y-2 text-xs text-slate">
+            <p className="flex items-center gap-1.5">
+              <Palette className="w-3.5 h-3.5 text-lava shrink-0" />
+              Custom Gen-Z identity & lookbook
+            </p>
             <p className="flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-lava shrink-0" />
               All data encrypted end-to-end
@@ -348,19 +391,175 @@ const CompleteProfile = () => {
                   }}
                   className="py-2.5 px-5 flex items-center gap-2 text-xs"
                 >
-                  Continue to Social Verification
+                  Continue to Aesthetic Lookbook
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
             </div>
           </Step>
 
-          {/* Step 2: Social Media Verification */}
+          {/* Step 2: Profile Aesthetic & Branding (Avatar + Banner) */}
+          <Step>
+            <div className="space-y-5 text-left py-1">
+              <div className="pb-3 border-b border-black/10">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel block mb-1">
+                  Step 02 // Visual Identity
+                </span>
+                <h3 className="font-display text-lg font-bold text-ink">Choose Avatar & Banner Aesthetic</h3>
+                <p className="text-xs text-slate">Customize your personal visual aesthetic shown on your creator profile and campaign deals.</p>
+              </div>
+
+              {/* Live Preview Card */}
+              <div className="relative rounded-2xl overflow-hidden border border-black/10 bg-canvas shadow-xs">
+                <div
+                  className="h-28 sm:h-36 w-full bg-cover bg-center transition-all duration-300 relative"
+                  style={{ backgroundImage: `url(${selectedBanner})` }}
+                >
+                  <div className="absolute inset-0 bg-black/20" />
+                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-[10px] font-mono text-white/90">
+                    Live Banner Preview
+                  </div>
+                </div>
+                <div className="px-4 pb-4 pt-1 flex items-end gap-3.5 -mt-8 relative z-10">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-3 border-white shadow-md bg-white shrink-0">
+                    <img src={selectedAvatar} alt="Selected Avatar" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0 pb-1">
+                    <h4 className="font-display font-bold text-sm sm:text-base text-ink truncate">
+                      {profile.nickname || profile.username || "Your Channel Name"}
+                    </h4>
+                    <p className="text-[11px] text-slate font-mono truncate">
+                      @{profile.username || "creator"} &bull; Visual Persona
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Curated Avatars Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
+                    <Palette className="h-3.5 w-3.5 text-lava" /> Select Profile Avatar
+                  </label>
+                  <span className="text-[10px] font-mono text-slate">{PRESET_AVATARS.length} Curated Presets</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  {PRESET_AVATARS.map((av) => {
+                    const isSelected = selectedAvatar === av.url;
+                    return (
+                      <button
+                        type="button"
+                        key={av.id}
+                        onClick={() => setSelectedAvatar(av.url)}
+                        className={`group relative rounded-2xl overflow-hidden aspect-square border-2 transition-all p-1 text-left cursor-pointer ${
+                          isSelected
+                            ? "border-lava ring-2 ring-lava/30 scale-102 bg-lava/5"
+                            : "border-black/10 hover:border-black/30 hover:scale-101 bg-white"
+                        }`}
+                        title={av.name}
+                      >
+                        <div className="w-full h-full rounded-xl overflow-hidden bg-black/5">
+                          <img src={av.url} alt={av.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+                        </div>
+                        {isSelected && (
+                          <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-lava text-white flex items-center justify-center shadow-xs">
+                            <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          </div>
+                        )}
+                        <div className="absolute inset-x-1 bottom-1 px-1 py-0.5 rounded-lg bg-black/75 backdrop-blur-xs text-[9px] font-mono text-white truncate text-center">
+                          {av.tag || av.name}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Curated Banners Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
+                    <ImageIcon className="h-3.5 w-3.5 text-lava" /> Select Profile Banner
+                  </label>
+                  <span className="text-[10px] font-mono text-slate">Pinterest & Y2K Themes</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {PRESET_BANNERS.map((bn) => {
+                    const isSelected = selectedBanner === bn.url;
+                    return (
+                      <button
+                        type="button"
+                        key={bn.id}
+                        onClick={() => setSelectedBanner(bn.url)}
+                        className={`group relative rounded-xl overflow-hidden h-20 sm:h-22 border-2 transition-all text-left cursor-pointer ${
+                          isSelected
+                            ? "border-lava ring-2 ring-lava/30 scale-[1.01]"
+                            : "border-black/10 hover:border-black/30 bg-white"
+                        }`}
+                      >
+                        <div
+                          className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-300"
+                          style={{ backgroundImage: `url(${bn.url})` }}
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                          <div className="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between text-white">
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold font-display truncate">{bn.name}</p>
+                              <p className="text-[10px] text-white/80 font-mono truncate">{bn.tag}</p>
+                            </div>
+                            {isSelected && (
+                              <div className="w-4 h-4 rounded-full bg-lava text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Navigation controls for Step 2 */}
+              <div className="flex justify-between items-center pt-3 border-t border-black/10">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveStep(1)}
+                  className="py-2.5 px-4 text-xs flex items-center gap-1.5 border-black/15 hover:bg-black/5"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back
+                </Button>
+                <Button
+                  type="button"
+                  variant="creator"
+                  onClick={handleSaveAesthetic}
+                  disabled={savingAesthetic}
+                  className="py-2.5 px-5 flex items-center gap-2 text-xs"
+                >
+                  {savingAesthetic ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                      Saving Lookbook...
+                    </>
+                  ) : (
+                    <>
+                      Continue to Social Verification
+                      <ChevronRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </Step>
+
+          {/* Step 3: Social Media Verification */}
           <Step>
             <div className="space-y-4 text-left py-1">
               <div className="pb-3 border-b border-black/10">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel block mb-1">
-                  Step 02 // Social Verification
+                  Step 03 // Social Verification
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink">Social Channel Connection</h3>
                 <p className="text-xs text-slate">Connect your Instagram Professional (Creator/Business) account.</p>
@@ -414,7 +613,16 @@ const CompleteProfile = () => {
                 </div>
               )}
 
-              <div className="flex justify-end items-center pt-3 border-t border-black/10">
+              <div className="flex justify-between items-center pt-3 border-t border-black/10">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveStep(2)}
+                  className="py-2.5 px-4 text-xs flex items-center gap-1.5 border-black/15 hover:bg-black/5"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back
+                </Button>
                 <Button
                   type="button"
                   variant="creator"
@@ -427,7 +635,7 @@ const CompleteProfile = () => {
                       });
                       return;
                     }
-                    setActiveStep(3);
+                    setActiveStep(4);
                   }}
                   className="py-2.5 px-5 flex items-center gap-2 text-xs"
                 >
@@ -438,12 +646,12 @@ const CompleteProfile = () => {
             </div>
           </Step>
 
-          {/* Step 3: Smart Account Activation (No Upfront Bank Friction) */}
+          {/* Step 4: Smart Account Activation (No Upfront Bank Friction) */}
           <Step>
             <div className="space-y-4 text-left py-1">
               <div className="pb-3 border-b border-black/10">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel block mb-1">
-                  Step 03 // Settlement Rail
+                  Step 04 // Settlement Rail
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink">Smart Account Ready</h3>
                 <p className="text-xs text-slate">Your instant micro-payout wallet on Base L2 is activated and ready for earnings.</p>

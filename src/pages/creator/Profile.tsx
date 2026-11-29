@@ -3,7 +3,20 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Pencil, CheckCircle2, XCircle, Trash2, AlertTriangle, ShieldAlert } from "lucide-react";
+import { PRESET_AVATARS, PRESET_BANNERS } from "@/data/profilePresets";
+import { 
+  Pencil, 
+  CheckCircle2, 
+  XCircle, 
+  Trash2, 
+  AlertTriangle, 
+  ShieldAlert, 
+  Palette, 
+  Image as ImageIcon, 
+  Check, 
+  Camera, 
+  Sparkles 
+} from "lucide-react";
 import { fetchCreatorProfile, updateCreatorProfile, verifyInstagram, deleteAccount, getUserId, type CreatorProfile as ApiCreatorProfile } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +40,13 @@ const Profile = () => {
   const [phone, setPhone] = useState("");
   const [instagramUsername, setInstagramUsername] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+
+  // Avatar & Banner Customization States
+  const [showAestheticModal, setShowAestheticModal] = useState(false);
+  const [aestheticTab, setAestheticTab] = useState<"avatar" | "banner">("avatar");
+  const [selectedAvatar, setSelectedAvatar] = useState<string>(PRESET_AVATARS[0].url);
+  const [selectedBanner, setSelectedBanner] = useState<string>(PRESET_BANNERS[0].url);
+  const [isSavingAesthetic, setIsSavingAesthetic] = useState(false);
 
   const navigate = useNavigate();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -78,6 +98,8 @@ const Profile = () => {
         setBio(data.bio || "");
         setPhone(data.phone || "");
         setInstagramUsername(data.instagram_username || "");
+        if (data.avatar_url) setSelectedAvatar(data.avatar_url);
+        if (data.banner_url) setSelectedBanner(data.banner_url);
       } catch (err: unknown) {
         if (err instanceof Error) {
           setProfileError(err.message);
@@ -90,6 +112,34 @@ const Profile = () => {
     };
     getProfileData();
   }, []);
+
+  const handleSaveAestheticModal = async () => {
+    setIsSavingAesthetic(true);
+    try {
+      await updateCreatorProfile({
+        nickname: nickname || profile?.nickname,
+        bio: bio || profile?.bio,
+        phone: phone || profile?.phone,
+        avatar_url: selectedAvatar,
+        banner_url: selectedBanner,
+      });
+      const updatedProfile = await fetchCreatorProfile();
+      setProfile(updatedProfile);
+      setShowAestheticModal(false);
+      toast({
+        title: "Aesthetic Updated",
+        description: "Your profile avatar and banner lookbook have been updated.",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Update Failed",
+        description: err.message || "Failed to update profile lookbook.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSavingAesthetic(false);
+    }
+  };
 
   const handleSave = async () => {
     try {
@@ -204,27 +254,80 @@ const Profile = () => {
     <CreatorLayout>
       <div className="flex flex-col space-y-4">
 
+        {/* Dynamic & Responsive Creator Header Banner */}
         <div
-          className="relative h-48 w-full rounded-lg bg-cover bg-center"
-          style={{ backgroundImage: `url(${Images})` }}
+          className="relative h-44 sm:h-56 md:h-64 w-full rounded-2xl bg-cover bg-center overflow-hidden border border-black/10 shadow-xs transition-all duration-300 group"
+          style={{ backgroundImage: `url(${profile.banner_url || selectedBanner})` }}
         >
-          <div className="absolute top-4 right-4">
-            <Button variant="ghost" size="icon" onClick={() => { /* Logic to upload banner */ }}>
-              <Pencil className="h-5 w-5 text-white" />
-            </Button>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          
+          {/* Banner Customize Trigger */}
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
+            <button
+              type="button"
+              onClick={() => {
+                setAestheticTab("banner");
+                setShowAestheticModal(true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/85 backdrop-blur-md text-white text-xs font-medium border border-white/20 shadow-md transition-all active:scale-95 cursor-pointer"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-lava" />
+              <span>Customize Banner</span>
+            </button>
           </div>
-          <div className="absolute inset-x-0 -bottom-12 flex justify-center">
-            <Avatar className="w-24 h-24 border-4 border-background">
-              <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-              <AvatarFallback>
-                {profile.username ? profile.username.charAt(0).toUpperCase() : "C"}
-              </AvatarFallback>
-            </Avatar>
+
+          {/* Centered Overlapping Avatar with Edit Button */}
+          <div className="absolute inset-x-0 -bottom-10 sm:-bottom-12 flex justify-center z-20">
+            <div className="relative group/avatar cursor-pointer" onClick={() => {
+              setAestheticTab("avatar");
+              setShowAestheticModal(true);
+            }}>
+              <Avatar className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg bg-white overflow-hidden ring-2 ring-black/5">
+                <AvatarImage 
+                  src={profile.avatar_url || selectedAvatar} 
+                  alt={profile.username}
+                  className="object-cover" 
+                />
+                <AvatarFallback className="font-bold text-xl bg-lava text-white">
+                  {profile.username ? profile.username.charAt(0).toUpperCase() : "C"}
+                </AvatarFallback>
+              </Avatar>
+
+              {/* Quick Avatar Edit Badge */}
+              <div 
+                className="absolute -bottom-1 -right-1 p-1.5 rounded-xl bg-lava hover:bg-lava/90 text-white shadow-md border-2 border-white transition-transform active:scale-90"
+                title="Change Avatar"
+              >
+                <Camera className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
         </div>
-        <div className="pt-12 text-center">
-          <h2 className="text-2xl font-bold">{profile.username}</h2>
-          <p className="text-muted-foreground">@{profile.nickname || 'nickname'}</p>
+
+        {/* Creator Identity Header */}
+        <div className="pt-11 sm:pt-13 text-center space-y-1">
+          <div className="flex items-center justify-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-bold font-display text-zinc-900 tracking-tight">{profile.username}</h2>
+            {profile.instagram_verified && (
+              <span className="p-0.5 rounded-full bg-emerald-100 text-emerald-600" title="Verified Creator">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-center gap-2 flex-wrap text-xs text-muted-foreground">
+            <span>@{profile.nickname || profile.username || 'creator'}</span>
+            <span>&bull;</span>
+            <button
+              type="button"
+              onClick={() => {
+                setAestheticTab("avatar");
+                setShowAestheticModal(true);
+              }}
+              className="text-lava hover:underline font-medium inline-flex items-center gap-1"
+            >
+              <Palette className="w-3 h-3" /> Customize Lookbook
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -428,6 +531,152 @@ const Profile = () => {
                 className="bg-red-600 hover:bg-red-700 text-xs font-bold"
               >
                 {isDeleting ? "Scrubbing Data..." : "Confirm Permanent Deletion"}
+              </Button>
+            </DialogFooter>
+          </DialogContent> </Dialog>
+        {/* Aesthetic Lookbook (Avatar & Banner) Customization Modal */}
+        <Dialog open={showAestheticModal} onOpenChange={setShowAestheticModal}>
+          <DialogContent className="bg-white border-zinc-200 text-zinc-900 sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <div className="flex items-center gap-2 text-lava mb-0.5">
+                <Palette className="w-5 h-5" />
+                <DialogTitle className="text-lg font-bold font-display text-zinc-900">Customize Profile Lookbook</DialogTitle>
+              </div>
+              <DialogDescription className="text-xs text-zinc-500">
+                Choose from curated Pinterest-inspired avatar aesthetics and Y2K banner headers.
+              </DialogDescription>
+            </DialogHeader>
+
+            {/* Customization Tabs */}
+            <div className="flex border-b border-black/10 gap-4 pt-1">
+              <button
+                type="button"
+                onClick={() => setAestheticTab("avatar")}
+                className={`pb-2.5 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                  aestheticTab === "avatar"
+                    ? "border-lava text-lava font-bold"
+                    : "border-transparent text-slate hover:text-ink"
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span>Profile Avatars</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAestheticTab("banner")}
+                className={`pb-2.5 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                  aestheticTab === "banner"
+                    ? "border-lava text-lava font-bold"
+                    : "border-transparent text-slate hover:text-ink"
+                }`}
+              >
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>Profile Banners</span>
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="py-3 space-y-4">
+              {aestheticTab === "avatar" ? (
+                <div className="space-y-3">
+                  <p className="text-xs text-slate">Select a verified avatar preset to reflect your creator identity:</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {PRESET_AVATARS.map((av) => {
+                      const isSelected = selectedAvatar === av.url;
+                      return (
+                        <div
+                          key={av.id}
+                          onClick={() => setSelectedAvatar(av.url)}
+                          className={`group relative rounded-2xl p-2.5 border-2 text-left cursor-pointer transition-all ${
+                            isSelected
+                              ? "border-lava bg-lava/5 shadow-xs ring-2 ring-lava/20"
+                              : "border-black/10 hover:border-black/25 bg-white"
+                          }`}
+                        >
+                          <div className="relative aspect-square rounded-xl overflow-hidden bg-black/5 mb-2">
+                            <img src={av.url} alt={av.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                            {isSelected && (
+                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-lava text-white flex items-center justify-center shadow-xs">
+                                <Check className="w-3 h-3 stroke-[3]" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-lava bg-lava/10 px-1.5 py-0.5 rounded-full">
+                              {av.tag}
+                            </span>
+                            <h4 className="font-bold text-xs text-zinc-900 mt-1 truncate">{av.name}</h4>
+                            <p className="text-[10px] text-zinc-500 line-clamp-1">{av.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-slate">Select a wide header banner for your public profile deck:</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {PRESET_BANNERS.map((bn) => {
+                      const isSelected = selectedBanner === bn.url;
+                      return (
+                        <div
+                          key={bn.id}
+                          onClick={() => setSelectedBanner(bn.url)}
+                          className={`group relative rounded-2xl overflow-hidden border-2 text-left cursor-pointer transition-all ${
+                            isSelected
+                              ? "border-lava ring-2 ring-lava/20 shadow-xs"
+                              : "border-black/10 hover:border-black/25"
+                          }`}
+                        >
+                          <div
+                            className="h-24 sm:h-28 w-full bg-cover bg-center group-hover:scale-103 transition-transform duration-300 relative"
+                            style={{ backgroundImage: `url(${bn.url})` }}
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                            <div className="absolute inset-x-2.5 bottom-2 flex items-end justify-between text-white">
+                              <div className="min-w-0">
+                                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-lava bg-white/90 px-1.5 py-0.5 rounded-full">
+                                  {bn.tag}
+                                </span>
+                                <h4 className="font-bold text-xs text-white mt-1 truncate">{bn.name}</h4>
+                                <p className="text-[10px] text-zinc-300 truncate">{bn.description}</p>
+                              </div>
+                              {isSelected && (
+                                <div className="w-5 h-5 rounded-full bg-lava text-white flex items-center justify-center shrink-0 shadow-xs">
+                                  <Check className="w-3 h-3 stroke-[3]" />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t border-black/10">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowAestheticModal(false)}
+                disabled={isSavingAesthetic}
+                className="text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="creator"
+                size="sm"
+                onClick={handleSaveAestheticModal}
+                disabled={isSavingAesthetic}
+                className="text-xs font-semibold"
+              >
+                {isSavingAesthetic ? "Saving Lookbook..." : "Apply & Save Lookbook"}
               </Button>
             </DialogFooter>
           </DialogContent>

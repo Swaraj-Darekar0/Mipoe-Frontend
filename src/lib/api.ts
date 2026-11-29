@@ -705,6 +705,8 @@ export interface CreatorProfile {
   instagram_account_id?: string;
   instagram_account_type?: string;
   instagram_follower_count?: number;
+  avatar_url?: string;
+  banner_url?: string;
   msg?: string;
 }
 
@@ -1048,7 +1050,14 @@ export async function simulateMockMetaCallback(payload: { status: 'success' | 'f
   return data;
 }
 
-export async function updateCreatorProfile(profileData: { nickname?: string; bio?: string; phone?: string; instagram_username?: string; }): Promise<UpdateClipResponse> {
+export async function updateCreatorProfile(profileData: {
+  nickname?: string;
+  bio?: string;
+  phone?: string;
+  instagram_username?: string;
+  avatar_url?: string;
+  banner_url?: string;
+}): Promise<UpdateClipResponse> {
   try {
     const res = await apiFetch(`${API_BASE}/api/creator/profile`, {
       method: 'PUT',
