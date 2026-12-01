@@ -294,8 +294,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
         disableStepIndicators={false}
         sidebarHeader={
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
-              <Cpu className="w-5 h-5 text-indigo-600" />
+            <div className="w-10 h-10 rounded-full bg-brand-blue/10 flex items-center justify-center">
+              <Cpu className="w-5 h-5 text-brand-blue" />
             </div>
             <div>
               <p className="text-xs text-slate-500">Integration Type</p>
@@ -306,7 +306,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
         sidebarFooter={
           <div className="space-y-2 text-xs text-slate-500">
             <p className="flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+              <Server className="w-3.5 h-3.5 text-brand-blue shrink-0" />
               Secure webhook verification
             </p>
           </div>
@@ -314,8 +314,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
       >
         <Step>
           <div className="space-y-6 text-left py-2">
-            <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-indigo-900 text-sm">
-              <Database className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div className="bg-brand-blue/[0.06] border border-brand-blue/25 rounded-xl p-4 flex gap-3 text-ink text-sm">
+              <Database className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-gray-800">SaaS Billing Provider</p>
                 <p className="text-gray-500 text-xs mt-1 leading-relaxed">
@@ -337,7 +337,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                   onClick={() => setSelectedGateway(gw.id as any)}
                   className={`p-4 rounded-xl text-left border transition-all ${
                     selectedGateway === gw.id
-                      ? "bg-indigo-50/50 border-indigo-500 ring-2 ring-indigo-200 shadow-sm"
+                      ? "bg-brand-blue/[0.06] border-brand-blue ring-2 ring-brand-blue/20 shadow-sm"
                       : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
                   }`}
                 >
@@ -351,7 +351,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
               <Button
                 onClick={handleSaasInitialize}
                 disabled={!selectedGateway || initializingSaas}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2 text-sm"
+                className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold flex items-center gap-2 text-sm"
               >
                 {initializingSaas ? "Initializing..." : "Generate Webhook Keys"}
                 <ChevronRight className="w-4 h-4" />
@@ -364,8 +364,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
           <div className="space-y-6 text-left py-2">
             {integrationPath === null ? (
               <div className="space-y-6">
-                <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-indigo-900 text-sm">
-                  <Code className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                <div className="bg-brand-blue/[0.06] border border-brand-blue/25 rounded-xl p-4 flex gap-3 text-ink text-sm">
+                  <Code className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-gray-800">Select Integration Architecture</p>
                     <p className="text-gray-500 text-xs mt-1 leading-relaxed">
@@ -380,7 +380,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                     onClick={() => setIntegrationPath("backend")}
                     className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/50 transition-all flex items-start gap-4"
                   >
-                    <Server className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+                    <Server className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
                     <div>
                       <h4 className="font-bold text-gray-800 text-sm">Backend API Integration</h4>
                       <p className="text-gray-400 text-[10px] mt-1.5 leading-relaxed">
@@ -394,7 +394,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                     onClick={() => setIntegrationPath("serverless")}
                     className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/50 transition-all flex items-start gap-4"
                   >
-                    <Cpu className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+                    <Cpu className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
                     <div>
                       <h4 className="font-bold text-gray-800 text-sm">Serverless Edge Functions</h4>
                       <p className="text-gray-400 text-[10px] mt-1.5 leading-relaxed">
@@ -408,7 +408,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                     onClick={() => setIntegrationPath("db_webhook")}
                     className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/50 transition-all flex items-start gap-4"
                   >
-                    <Database className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+                    <Database className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
                     <div>
                       <h4 className="font-bold text-gray-800 text-sm">Database Webhooks</h4>
                       <p className="text-gray-400 text-[10px] mt-1.5 leading-relaxed">
@@ -431,7 +431,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                         : "bg-gray-50 border-gray-150 opacity-50 cursor-not-allowed"
                     }`}
                   >
-                    <Layers className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+                    <Layers className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-gray-800 text-sm">Frontend-Only Apps</h4>
@@ -449,7 +449,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                 </div>
 
                 <div className="flex justify-end items-center pt-2 border-t border-gray-150">
-                  <Button onClick={() => setSaasStep(3)} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 text-sm">
+                  <Button onClick={() => setSaasStep(3)} className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold flex items-center gap-1 text-sm">
                     Continue to Verification
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -460,7 +460,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                 <button
                   type="button"
                   onClick={() => setIntegrationPath(null)}
-                  className="text-indigo-600 hover:text-indigo-850 text-xs font-semibold flex items-center gap-1.5"
+                  className="text-brand-blue hover:text-brand-blue/80 text-xs font-semibold flex items-center gap-1.5"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Choose a different integration method
                 </button>
@@ -505,7 +505,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                 )}
 
                 <div className="flex justify-end items-center pt-2 border-t border-gray-150">
-                  <Button onClick={() => setSaasStep(3)} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 text-sm">
+                  <Button onClick={() => setSaasStep(3)} className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold flex items-center gap-1 text-sm">
                     Continue to Verification
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -519,7 +519,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
           <div className="space-y-6 text-left py-2">
             <div className="flex flex-col gap-1.5">
               <h3 className="text-xl font-bold text-gray-900 tracking-tight">
-                Verify your <span className="font-serif italic text-indigo-650 font-normal">integration</span> telemetry
+                Verify your <span className="font-serif italic text-brand-blue font-normal">integration</span> telemetry
               </h3>
               <p className="text-xs text-gray-500 leading-relaxed max-w-xl">
                 We need to verify that your endpoint receives payment events and successfully forwards referral pings. Use the cURL command below to trigger a test event, or use our browser simulator.
@@ -558,23 +558,23 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                 </span>
                 <div className="flex items-center gap-1.5">
                   {terminalState === "listening" && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-semibold font-sans">
-                      <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-semibold font-sans">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                       Listening
                     </span>
                   )}
                   {terminalState === "success" && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 text-[8px] font-semibold font-sans animate-bounce">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-brand-blue/20 text-white border border-brand-blue/40 text-[9px] font-semibold font-sans">
                       Verified
                     </span>
                   )}
                 </div>
               </div>
-              <div className="p-4 text-[10px] text-slate-300 h-44 overflow-y-auto space-y-1 bg-slate-950/95 scrollbar-thin scrollbar-thumb-slate-800">
+              <div className="p-4 text-[10px] text-slate-300 h-44 overflow-y-auto overscroll-contain space-y-1 bg-slate-950/95">
                 {terminalLogs.map((log, idx) => {
                   let color = "text-slate-400";
                   if (log.includes("[VERIFIED]") || log.includes("SUCCESS") || log.includes("established")) color = "text-emerald-400 font-semibold";
-                  if (log.includes("[Browser Test]") || log.includes("[Browser Ping]")) color = "text-indigo-400";
+                  if (log.includes("[Browser Test]") || log.includes("[Browser Ping]")) color = "text-brand-blue";
                   if (log.includes("Status:")) color = "text-amber-300 font-medium";
                   if (log.includes("Error:") || log.includes("failed:")) color = "text-rose-400 font-medium";
                   return (
@@ -585,21 +585,21 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                   );
                 })}
                 {terminalState === "listening" && (
-                  <div className="flex gap-2 items-center text-slate-500">
+                  <div className="flex gap-2 items-center text-slate-400">
                     <span className="text-slate-650 select-none">~</span>
-                    <span className="animate-pulse">Listening for incoming connections...</span>
-                    <span className="w-1 h-3.5 bg-slate-400 inline-block animate-ping ml-1" />
+                    <span>Listening for incoming connections...</span>
                   </div>
                 )}
               </div>
             </div>
 
             <div className="flex justify-end items-center pt-2">
-              <div className="flex gap-3">
-                <Button 
-                  onClick={triggerMockPing} 
+              <div className="flex flex-wrap gap-2.5">
+                <Button
+                  variant="outline"
+                  onClick={triggerMockPing}
                   disabled={sendingTestPing || terminalState === "success"}
-                  className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-2"
+                  className="min-h-[44px] font-semibold text-xs flex items-center gap-2"
                 >
                   {sendingTestPing ? (
                     <>
@@ -610,7 +610,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                     "Send Test Ping"
                   )}
                 </Button>
-                <Button 
+                <Button
+                  variant="brand"
                   onClick={async () => {
                     const status = await getAffiliateStatus();
                     if (status.is_affiliate_verified) {
@@ -623,7 +624,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                       });
                     }
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 text-sm"
+                  className="min-h-[44px] font-semibold flex items-center gap-1 text-sm"
                 >
                   Check Status
                   <ChevronRight className="w-4 h-4" />
@@ -634,15 +635,15 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
         </Step>
 
         <Step>
-          <div className="space-y-6 text-center py-6 animate-in scale-in duration-300">
-            <CheckCircle className="w-16 h-16 mx-auto text-emerald-500 mb-4 animate-bounce" />
-            <h3 className="font-extrabold text-gray-900 text-xl">Integration Verified! ✅</h3>
-            <p className="text-gray-500 text-xs max-w-md mx-auto leading-relaxed">
+          <div className="space-y-6 text-center py-6">
+            <CheckCircle className="w-16 h-16 mx-auto text-emerald-600 mb-4" />
+            <h3 className="font-display font-bold text-ink text-xl">Integration Verified!</h3>
+            <p className="text-slate text-xs max-w-md mx-auto leading-relaxed">
               Your SaaS subscription tracking is now fully active. We successfully received the test conversion webhook. You can now launch campaigns and map products to your partners.
             </p>
 
             <div className="flex justify-end items-center pt-4">
-              <Button onClick={onOnboardingCompleted} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+              <Button variant="brand" onClick={onOnboardingCompleted} className="min-h-[44px] font-semibold text-sm">
                 Go to Campaigns Workspace
               </Button>
             </div>
@@ -663,8 +664,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
       disableStepIndicators={false}
       sidebarHeader={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
-            <ShoppingBag className="w-5 h-5 text-indigo-600" />
+          <div className="w-10 h-10 rounded-full bg-brand-blue/10 flex items-center justify-center">
+            <ShoppingBag className="w-5 h-5 text-brand-blue" />
           </div>
           <div>
             <p className="text-xs text-slate-500">Integration Type</p>
@@ -675,7 +676,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
       sidebarFooter={
         <div className="space-y-2 text-xs text-slate-500">
           <p className="flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+            <Globe className="w-3.5 h-3.5 text-brand-blue shrink-0" />
             Custom or Shopify webhook tracking
           </p>
         </div>
@@ -685,7 +686,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
       <Step>
         <div className="space-y-6 text-left py-2">
           <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -698,9 +699,9 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
             <button
               type="button"
               onClick={() => { setActiveMethod("shopify"); setProductStep(2); }}
-              className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex items-start gap-4 shadow-sm"
+              className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-brand-blue/40 hover:bg-brand-blue/[0.04] transition-all flex items-start gap-4 shadow-sm"
             >
-              <ShoppingBag className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+              <ShoppingBag className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-bold text-gray-800 text-sm">Shopify OAuth</h4>
                 <p className="text-gray-400 text-[10px] mt-1.5 leading-relaxed">
@@ -712,9 +713,9 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
             <button
               type="button"
               onClick={() => { setActiveMethod("custom"); setProductStep(2); }}
-              className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex items-start gap-4 shadow-sm"
+              className="p-5 rounded-xl text-left border bg-white border-gray-200 hover:border-brand-blue/40 hover:bg-brand-blue/[0.04] transition-all flex items-start gap-4 shadow-sm"
             >
-              <Globe className="w-6 h-6 text-indigo-600 shrink-0 mt-0.5" />
+              <Globe className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-bold text-gray-800 text-sm">Custom Webhook API</h4>
                 <p className="text-gray-400 text-[10px] mt-1.5 leading-relaxed">
@@ -732,7 +733,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
           {activeMethod === "shopify" && (
             <form onSubmit={handleShopifyConnect} className="space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
@@ -741,8 +742,8 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                 </div>
               </div>
 
-              <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-indigo-900 text-sm">
-                <ShoppingBag className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="bg-brand-blue/[0.06] border border-brand-blue/25 rounded-xl p-4 flex gap-3 text-ink text-sm">
+                <ShoppingBag className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
                 <p className="text-gray-500 text-xs leading-relaxed">
                   We automatically synchronize pricing, images, variants, stock, and track discount conversion events.
                 </p>
@@ -765,7 +766,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
               </div>
 
               <div className="flex justify-end pt-2 border-t border-gray-100">
-                <Button type="submit" disabled={connectingShopify} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2 text-sm shadow-md">
+                <Button type="submit" disabled={connectingShopify} className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold flex items-center gap-2 text-sm shadow-md">
                   {connectingShopify ? "Connecting..." : "Initiate Shopify Connection"}
                   <ChevronRight className="w-4 h-4" />
                 </Button>
@@ -776,7 +777,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
           {activeMethod === "custom" && (
             <div className="space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center">
                   <Globe className="w-5 h-5" />
                 </div>
                 <div>
@@ -790,7 +791,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                   <Button
                     onClick={handleCustomConnect}
                     disabled={activatingCustom}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-md flex items-center gap-2 mx-auto"
+                    className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold px-6 py-2.5 rounded-xl shadow-md flex items-center gap-2 mx-auto"
                   >
                     {activatingCustom ? "Activating..." : "Generate Custom API Credentials"}
                     <ChevronRight className="w-4 h-4" />
@@ -834,7 +835,7 @@ export const AffiliateOnboarding: React.FC<AffiliateOnboardingProps> = ({
                   </div>
 
                   <div className="flex justify-end pt-2">
-                    <Button onClick={onOnboardingCompleted} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+                    <Button onClick={onOnboardingCompleted} className="bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold">
                       Go to Catalog Workspace
                     </Button>
                   </div>

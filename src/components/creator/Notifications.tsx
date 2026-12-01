@@ -1,8 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Bell, CheckCircle, XCircle, MessageSquare, X, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowDown01Icon,
+  Cancel01Icon,
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  Message01Icon,
+  Notification02Icon,
+} from "@hugeicons/core-free-icons";
 import { Notification as ApiNotification } from "@/lib/api";
 
 export interface DisplayNotification extends ApiNotification {
@@ -24,7 +31,7 @@ const Notifications: React.FC<NotificationsProps> = ({
   error,
   onDismiss,
 }) => {
-  const navigate = useNavigate();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const getIcon = (notif: DisplayNotification) => {
     if (notif.clip_thumbnail) {
@@ -38,15 +45,55 @@ const Notifications: React.FC<NotificationsProps> = ({
     }
     switch (notif.type) {
       case "clip_approved":
-        return <CheckCircle className="text-emerald-700" size={16} />;
+        return (
+          <HugeiconsIcon
+            icon={CheckmarkCircle02Icon}
+            size={16}
+            strokeWidth={2}
+            className="text-emerald-700"
+            aria-hidden="true"
+          />
+        );
       case "clip_rejected":
-        return <XCircle className="text-rose-700" size={16} />;
+        return (
+          <HugeiconsIcon
+            icon={CancelCircleIcon}
+            size={16}
+            strokeWidth={2}
+            className="text-rose-700"
+            aria-hidden="true"
+          />
+        );
       case "earning_payout":
-        return <CheckCircle className="text-emerald-700" size={16} />;
+        return (
+          <HugeiconsIcon
+            icon={CheckmarkCircle02Icon}
+            size={16}
+            strokeWidth={2}
+            className="text-emerald-700"
+            aria-hidden="true"
+          />
+        );
       case "withdrawal_initiated":
-        return <MessageSquare className="text-lava" size={16} />;
+        return (
+          <HugeiconsIcon
+            icon={Message01Icon}
+            size={16}
+            strokeWidth={2}
+            className="text-cobalt"
+            aria-hidden="true"
+          />
+        );
       default:
-        return <Bell className="text-slate" size={16} />;
+        return (
+          <HugeiconsIcon
+            icon={Notification02Icon}
+            size={16}
+            strokeWidth={2}
+            className="text-slate"
+            aria-hidden="true"
+          />
+        );
     }
   };
 
@@ -61,18 +108,56 @@ const Notifications: React.FC<NotificationsProps> = ({
       case "clip_rejected":
         return "bg-rose-50 border border-rose-500/25";
       case "withdrawal_initiated":
-        return "bg-lava/10 border border-lava/25";
+        return "bg-cobalt/[0.08] border border-cobalt/20";
       default:
         return "bg-black/[0.04] border border-black/10";
     }
   };
+
+  const renderNotifRow = (notif: DisplayNotification) => (
+    <div
+      key={notif.id}
+      className="flex items-start gap-2.5 relative p-2.5 rounded-xl bg-black/[0.03] border border-black/[0.06] hover:border-black/15 transition-colors duration-150 min-w-0"
+    >
+      <div
+        className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center overflow-hidden ${getIconBgClass(
+          notif
+        )}`}
+      >
+        {getIcon(notif)}
+      </div>
+      <div className="flex-1 min-w-0 pr-9">
+        <p
+          className="text-charcoal text-xs leading-relaxed font-medium break-words [overflow-wrap:anywhere]"
+          dangerouslySetInnerHTML={{ __html: notif.displayMessage }}
+        />
+        <p className="font-mono text-[10px] tabular-nums text-steel mt-1 truncate">
+          {new Date(notif.timestamp).toLocaleString()}
+        </p>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDismiss(notif.id);
+          }}
+          className="absolute top-1 right-1 min-h-[36px] min-w-[36px] flex items-center justify-center text-steel hover:text-ink hover:bg-black/[0.06] transition-colors duration-150 rounded-lg bg-transparent border-0 cursor-pointer"
+          title="Dismiss notification"
+          aria-label="Dismiss notification"
+        >
+          <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
 
   if (loading) {
     return (
       <Card className="rounded-2xl bg-white text-ink border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] p-4 sm:p-5 flex flex-col h-full">
         <CardHeader className="p-0 mb-4 space-y-0.5">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
-            02 // ACTIVITY LOG
+            ACTIVITY LOG
           </p>
           <CardTitle className="font-display text-lg sm:text-xl font-bold tracking-tight text-ink">
             Notification Center
@@ -80,7 +165,7 @@ const Notifications: React.FC<NotificationsProps> = ({
         </CardHeader>
         <CardContent className="p-0 flex-1 flex items-center justify-center py-6">
           <div className="flex items-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin text-lava shrink-0" />
+            <Loader2 className="h-4 w-4 animate-spin text-cobalt shrink-0" />
             <span className="font-mono text-xs text-slate">Loading activities...</span>
           </div>
         </CardContent>
@@ -108,72 +193,84 @@ const Notifications: React.FC<NotificationsProps> = ({
     );
   }
 
+  const previewItems = processedNotifications.slice(0, 3);
+  const overflowItems = processedNotifications.slice(3);
+
   return (
     <Card className="rounded-2xl bg-white text-ink border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] p-4 sm:p-5 flex flex-col h-full min-w-0">
       <CardHeader className="p-0 mb-3.5 flex-row items-start justify-between gap-2 space-y-0 min-w-0">
         <div className="min-w-0 space-y-0.5">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
-            02 // ACTIVITY LOG
+            ACTIVITY LOG
           </p>
           <CardTitle className="font-display text-lg sm:text-xl font-bold tracking-tight text-ink truncate">
             Notification Center
           </CardTitle>
         </div>
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel shrink-0 pt-0.5">
-          Activity
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-steel shrink-0 pt-0.5 tabular-nums">
+          <HugeiconsIcon
+            icon={Notification02Icon}
+            size={13}
+            strokeWidth={2}
+            className="text-cobalt"
+            aria-hidden="true"
+          />
+          {processedNotifications.length}
         </span>
       </CardHeader>
 
       <CardContent className="p-0 flex-1 flex flex-col justify-between min-w-0">
         {processedNotifications.length > 0 ? (
-          <div className="flex flex-col gap-2.5 overflow-y-auto flex-1 min-w-0">
-            {processedNotifications.slice(0, 3).map((notif) => (
-              <div
-                key={notif.id}
-                className="flex items-start gap-2.5 relative p-2.5 rounded-lg bg-black/[0.03] border border-black/[0.06] hover:border-black/15 transition-colors duration-150 min-w-0"
-              >
-                <div
-                  className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center overflow-hidden ${getIconBgClass(
-                    notif
-                  )}`}
-                >
-                  {getIcon(notif)}
-                </div>
-                <div className="flex-1 min-w-0 pr-6">
-                  <p
-                    className="text-charcoal text-xs leading-relaxed font-medium break-words [overflow-wrap:anywhere]"
-                    dangerouslySetInnerHTML={{ __html: notif.displayMessage }}
-                  />
-                  <p className="font-mono text-[10px] tabular-nums text-steel mt-1 truncate">
-                    {new Date(notif.timestamp).toLocaleString()}
-                  </p>
-                </div>
-                {onDismiss && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDismiss(notif.id);
-                    }}
-                    className="absolute top-2 right-2 text-steel hover:text-ink hover:bg-black/[0.06] transition-colors duration-150 p-1 rounded-md bg-transparent border-0 cursor-pointer"
-                    title="Dismiss notification"
-                    aria-label="Dismiss notification"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
-            ))}
+          <div className="flex flex-col flex-1 min-w-0">
+            <div className="flex flex-col gap-2.5 min-w-0">
+              {previewItems.map(renderNotifRow)}
+            </div>
 
-            {processedNotifications.length > 3 && (
-              <Button
-                variant="link"
-                size="sm"
-                className="p-0 h-auto font-mono text-[11px] font-bold uppercase tracking-wider text-lava hover:text-lava/80 mt-1 self-start"
-                onClick={() => navigate("/creator/notifications")}
-              >
-                View All Activities →
-              </Button>
+            {overflowItems.length > 0 && (
+              <>
+                <div
+                  className="inline-drawer-grid"
+                  data-open={drawerOpen ? "true" : "false"}
+                  aria-hidden={!drawerOpen}
+                >
+                  <div className="inline-drawer-inner">
+                    <div className="flex flex-col gap-2.5 pt-2.5 max-h-64 overflow-y-auto overscroll-contain pr-0.5">
+                      {overflowItems.map(renderNotifRow)}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={drawerOpen}
+                  onClick={() => setDrawerOpen((prev) => !prev)}
+                  className="group mt-2.5 min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/[0.025] hover:bg-black/[0.05] border border-black/[0.07] font-mono text-[11px] font-bold uppercase tracking-wider text-ink transition-colors duration-150 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <HugeiconsIcon
+                      icon={Notification02Icon}
+                      size={14}
+                      strokeWidth={2}
+                      className="text-cobalt shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {drawerOpen
+                        ? "Hide Extra Activities"
+                        : `View All Activities (+${overflowItems.length})`}
+                    </span>
+                  </span>
+                  <HugeiconsIcon
+                    icon={ArrowDown01Icon}
+                    size={15}
+                    strokeWidth={2.2}
+                    className={`text-slate shrink-0 transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+                      drawerOpen ? "rotate-180 text-cobalt" : "rotate-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </>
             )}
           </div>
         ) : (

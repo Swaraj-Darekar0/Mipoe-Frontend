@@ -2,14 +2,13 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { MoreHorizontal, X, ChevronUp, Check, Sparkles, ExternalLink, CheckCircle2, ArrowRight } from "lucide-react";
 import type { CarouselStep } from "./personaContent";
 import { InstagramReelCard } from "./InstagramReelCard";
 import HighlightedText from "./HighlightedText";
 import { SquishyWord } from "./SquishySectionHeading";
 
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+gsap.registerPlugin(ScrollTrigger);
 
 // High-contrast neutral palette (zero pink)
 const TINT_CLASS: Record<CarouselStep["tint"], string> = {
@@ -33,6 +32,11 @@ interface SignalingCarouselProps {
   intro: string;
   steps: CarouselStep[];
   persona?: "creator" | "brand";
+}
+
+interface ControlledCarouselProps extends SignalingCarouselProps {
+  activeIndex: number;
+  onChangeIndex: React.Dispatch<React.SetStateAction<number>>;
 }
 
 // Real Sellr Platform UI Snippets tailored to each persona and step (Authentic platform architecture)
@@ -530,9 +534,13 @@ const renderPlatformSnippet = (
 // ============================================================================
 // MOBILE VIEWPORT COMPONENT (Instagram Stories Analogy: Tap & 10s Auto-Advance)
 // ============================================================================
-const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intro, steps, persona }) => {
+const MobileSignalingCarousel: React.FC<ControlledCarouselProps> = ({
+  steps,
+  persona,
+  activeIndex,
+  onChangeIndex,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [isInView, setIsInView] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [timerResetCount, setTimerResetCount] = useState(0);
@@ -554,20 +562,20 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
   }, []);
 
   const handleNextStory = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % steps.length);
+    onChangeIndex((prev) => (prev + 1) % steps.length);
     setTimerResetCount((c) => c + 1);
-  }, [steps.length]);
+  }, [onChangeIndex, steps.length]);
 
   const handlePrevStory = useCallback(() => {
-    setActiveIndex((prev) => (prev > 0 ? prev - 1 : 0));
+    onChangeIndex((prev) => (prev > 0 ? prev - 1 : 0));
     setTimerResetCount((c) => c + 1);
-  }, []);
+  }, [onChangeIndex]);
 
   const scrollToStep = useCallback((idx: number) => {
     const safeIndex = Math.min(steps.length - 1, Math.max(0, idx));
-    setActiveIndex(safeIndex);
+    onChangeIndex(safeIndex);
     setTimerResetCount((c) => c + 1);
-  }, [steps.length]);
+  }, [onChangeIndex, steps.length]);
 
   const currentStep = steps[activeIndex] || steps[0];
 
@@ -575,9 +583,7 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
     <div ref={containerRef} className="w-full bg-canvas py-10 sm:py-14 overflow-hidden">
       <div className="flex flex-col items-center justify-between w-full max-w-sm mx-auto px-2 min-h-[560px] sm:min-h-[620px] gap-3.5">
         <div className="text-center max-w-sm mx-auto shrink-0 px-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/5 text-[10px] font-mono font-bold uppercase tracking-wider text-charcoal/70 mb-1">
-            <span>{label}</span>
-            <span>•</span>
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-charcoal/60 mb-1">
             <span>Step {currentStep.number}/05</span>
           </div>
           <h2 className="font-display font-bold text-[18px] sm:text-[21px] leading-tight tracking-tight text-ink">
@@ -663,13 +669,13 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 text-charcoal/50">
-                    <button type="button" className="p-1 hover:text-charcoal transition-colors" aria-label="Menu">
+                  <div className="flex items-center gap-1.5 text-charcoal/50 pointer-events-none" aria-hidden="true">
+                    <span className="p-0.5">
                       <MoreHorizontal className="w-3.5 h-3.5" />
-                    </button>
-                    <button type="button" className="p-1 hover:text-charcoal transition-colors" aria-label="Close">
+                    </span>
+                    <span className="p-0.5">
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -702,11 +708,22 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
                 </AnimatePresence>
               </div>
 
-              {/* Mobile Instagram Tap Overlays */}
+              {/* Mobile Instagram Tap & Swipe Overlays */}
               <div
-                className="absolute inset-0 z-20 flex pointer-events-none"
-                onTouchStart={() => setPaused(true)}
-                onTouchEnd={() => setPaused(false)}
+                className="absolute inset-0 z-20 flex pointer-events-none touch-pan-y"
+                onTouchStart={(e) => {
+                  setPaused(true);
+                  (e.currentTarget as HTMLDivElement).dataset.touchX = String(e.touches[0].clientX);
+                }}
+                onTouchEnd={(e) => {
+                  setPaused(false);
+                  const startX = Number((e.currentTarget as HTMLDivElement).dataset.touchX || NaN);
+                  if (!Number.isNaN(startX)) {
+                    const diff = e.changedTouches[0].clientX - startX;
+                    if (diff > 36) handlePrevStory();
+                    else if (diff < -36) handleNextStory();
+                  }
+                }}
                 onMouseDown={() => setPaused(true)}
                 onMouseUp={() => setPaused(false)}
                 onMouseLeave={() => setPaused(false)}
@@ -731,11 +748,11 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
 
               {/* Bottom CTA */}
               <div className="relative z-30 pt-1 pb-3 px-3.5 flex flex-col items-center justify-center shrink-0 w-full select-none bg-white pointer-events-auto">
-                <ChevronUp className="w-4 h-4 text-charcoal/80 animate-bounce -mb-0.5 pointer-events-none" />
+                <ChevronUp className="w-3.5 h-3.5 text-charcoal/70 mb-0.5 pointer-events-none" />
                 <a
-                  href="/login?role=creator"
+                  href={persona === "brand" ? "/login?role=brand" : "/login?role=creator"}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-[170px] py-1.5 px-3 rounded-xl bg-[#f2f2f5] hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-[11px] font-mono font-bold tracking-tight transition-all active:scale-95 cursor-pointer"
+                  className="w-full max-w-[180px] min-h-[44px] py-2 px-3.5 rounded-xl bg-[#f2f2f5] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-xs font-mono font-bold tracking-tight transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                 >
                   <span>sellr.in</span>
                 </a>
@@ -750,18 +767,22 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
           </div>
         </div>
 
-        {/* Bottom Dot Indicators */}
-        <div className="flex items-center justify-center gap-1.5 shrink-0 pt-1">
+        {/* Bottom Dot Indicators (with 44px vertical tap wrapper) */}
+        <div className="flex items-center justify-center gap-0.5 shrink-0">
           {steps.map((step, i) => (
             <button
               key={step.number}
               type="button"
               onClick={() => scrollToStep(i)}
               aria-label={`Go to step ${step.number}`}
-              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                i === activeIndex ? "w-6 bg-ink" : "w-1.5 bg-hairline-strong hover:bg-slate"
-              }`}
-            />
+              className="min-h-[44px] min-w-[28px] px-1 flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === activeIndex ? "w-6 bg-ink" : "w-1.5 bg-hairline-strong hover:bg-slate"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -772,13 +793,20 @@ const MobileSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intr
 // ============================================================================
 // DESKTOP VIEWPORT COMPONENT (Scroll-Driven Pinning + 10s Timer + Vertical Slide)
 // ============================================================================
-const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, intro, steps, persona }) => {
+const DesktopSignalingCarousel: React.FC<ControlledCarouselProps> = ({
+  label,
+  intro,
+  steps,
+  persona,
+  activeIndex,
+  onChangeIndex,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const activeIndexRef = useRef(0);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
   const isProgrammaticScrollRef = useRef(false);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isInView, setIsInView] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -806,10 +834,10 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
     const safeIndex = Math.min(steps.length - 1, Math.max(0, idx));
     isProgrammaticScrollRef.current = true;
     setDirection(safeIndex >= activeIndexRef.current ? 1 : -1);
-    setActiveIndex(safeIndex);
+    onChangeIndex(safeIndex);
     activeIndexRef.current = safeIndex;
     setTimerResetCount((c) => c + 1);
-  }, [steps.length]);
+  }, [onChangeIndex, steps.length]);
 
   // When the 10-second timer completes on desktop, advance to next story
   const handleDesktopTimerComplete = useCallback(() => {
@@ -863,7 +891,7 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
           if (next !== activeIndexRef.current) {
             setDirection(next >= activeIndexRef.current ? 1 : -1);
             activeIndexRef.current = next;
-            setActiveIndex(next);
+            onChangeIndex(next);
             setTimerResetCount((c) => c + 1);
           }
         },
@@ -878,7 +906,7 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
     });
 
     return () => mm.revert();
-  }, [steps.length]);
+  }, [onChangeIndex, steps.length]);
 
   const chassisRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
@@ -985,23 +1013,14 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
       className="relative w-full bg-canvas"
     >
       <div ref={pinRef} className="w-full h-[100svh] max-h-[100svh] min-h-[580px] overflow-hidden flex flex-col justify-center relative py-2">
-        {/* Center Top Pill Badge without dirty blur */}
-        <div
-          className="absolute top-16 lg:top-20 inset-x-0 mx-auto w-fit z-20 flex items-center justify-center pointer-events-none"
-          style={{ left: 0, right: 0, margin: "0 auto" }}
-        >
-          <div className="relative pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-hairline-strong text-charcoal text-[11px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-            {label}
-          </div>
-        </div>
+
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 w-full h-full flex flex-col justify-center">
         {/* Two Column Grid */}
         <div className="relative w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center max-w-6xl mx-auto px-6">
           {/* Left Section: Smooth Vertical Sliding Title & Persistent Step Navigation */}
-          <div className="lg:col-span-5 flex flex-col justify-center min-h-[380px] relative pr-4">
-            <div className="relative z-10 min-h-[220px] flex flex-col justify-center overflow-visible">
+          <div className="lg:col-span-5 flex flex-col justify-center min-h-[280px] lg:min-h-[320px] relative pr-4">
+            <div className="relative z-10 min-h-[180px] lg:min-h-[200px] flex flex-col justify-center overflow-visible">
               <AnimatePresence mode="popLayout" custom={direction}>
                 <motion.div
                   key={activeIndex}
@@ -1028,10 +1047,10 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
                   <div className="text-[12px] font-mono font-semibold uppercase tracking-[1.8px] text-slate/80 mb-2.5">
                     Step {currentStep.number} of 05
                   </div>
-                  <h2 className="text-[34px] lg:text-[40px] xl:text-[44px] leading-[1.08] tracking-[-0.03em]">
+                  <h2 className="text-[clamp(1.85rem,min(2.9vw,4.5svh),2.75rem)] leading-[1.08] tracking-[-0.03em]">
                     {renderHybridTitle(currentStep.title)}
                   </h2>
-                  <p className="mt-3.5 text-[14px] lg:text-[15px] leading-relaxed text-charcoal/70 max-w-md">
+                  <p className="mt-3.5 text-[clamp(13.5px,1.05vw,15.5px)] leading-relaxed text-charcoal/70 max-w-md">
                     {currentStep.description}
                   </p>
                 </motion.div>
@@ -1039,16 +1058,16 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
             </div>
 
             {/* Persistent, stable Step Navigation Buttons */}
-            <div className="mt-6 flex items-center gap-2 pt-3 border-t border-black/5">
+            <div className="mt-5 flex items-center gap-2 pt-3 border-t border-black/5">
               {steps.map((step, idx) => (
                 <button
                   key={step.number}
                   type="button"
                   onClick={() => scrollToStep(idx)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer ${
                     idx === activeIndex
                       ? "bg-charcoal text-white shadow-xs scale-105"
-                      : "bg-black/5 hover:bg-black/10 text-charcoal/60"
+                      : "bg-black/5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black/10 text-charcoal/60"
                   }`}
                   aria-label={`Go to Step ${step.number}`}
                 >
@@ -1148,13 +1167,13 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-charcoal/50">
-                        <button type="button" className="p-1 hover:text-charcoal transition-colors" aria-label="Menu">
+                      <div className="flex items-center gap-1.5 text-charcoal/50 pointer-events-none" aria-hidden="true">
+                        <span className="p-0.5">
                           <MoreHorizontal className="w-3.5 h-3.5" />
-                        </button>
-                        <button type="button" className="p-1 hover:text-charcoal transition-colors" aria-label="Close">
+                        </span>
+                        <span className="p-0.5">
                           <X className="w-3.5 h-3.5" />
-                        </button>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1204,7 +1223,7 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
                     <a
                       href={persona === "brand" ? "/login?role=brand" : "/login?role=creator"}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-[170px] py-1.5 px-3 rounded-xl bg-[#f2f2f5] hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-[11px] font-mono font-bold tracking-tight transition-all active:scale-95 cursor-pointer"
+                      className="w-full max-w-[180px] min-h-[44px] py-2 px-3.5 rounded-xl bg-[#f2f2f5] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-xs font-mono font-bold tracking-tight transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                     >
                       <span>{persona === "brand" ? "sellr.in/brand" : "sellr.in"}</span>
                     </a>
@@ -1227,9 +1246,32 @@ const DesktopSignalingCarousel: React.FC<SignalingCarouselProps> = ({ label, int
 };
 
 // ============================================================================
-// MAIN COMPONENT (Tailwind Separated Viewports)
+// MAIN COMPONENT (Single-Active Viewport Mount with Shared Step State)
 // ============================================================================
 const SignalingCarousel: React.FC<SignalingCarouselProps> = (props) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true
+  );
+
+  // Reset step cleanly when switching persona
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [props.persona]);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      setIsDesktop(mql.matches);
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    setIsDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  const safeActiveIndex = Math.min(props.steps.length - 1, Math.max(0, activeIndex));
+
   return (
     <section id="signaling-factor" className="w-full bg-canvas border-t border-hairline">
       {/* Scoped CSS animation for the active 10s progress bar on both viewports */}
@@ -1243,15 +1285,15 @@ const SignalingCarousel: React.FC<SignalingCarouselProps> = (props) => {
         }
       `}</style>
 
-      {/* Mobile Viewport - Pure Tailwind block lg:hidden */}
-      <div className="block lg:hidden w-full">
-        <MobileSignalingCarousel {...props} />
-      </div>
-
-      {/* Desktop Viewport - Pure Tailwind hidden lg:block */}
-      <div className="hidden lg:block w-full">
-        <DesktopSignalingCarousel {...props} />
-      </div>
+      {isDesktop ? (
+        <div className="w-full">
+          <DesktopSignalingCarousel {...props} activeIndex={safeActiveIndex} onChangeIndex={setActiveIndex} />
+        </div>
+      ) : (
+        <div className="w-full">
+          <MobileSignalingCarousel {...props} activeIndex={safeActiveIndex} onChangeIndex={setActiveIndex} />
+        </div>
+      )}
     </section>
   );
 };

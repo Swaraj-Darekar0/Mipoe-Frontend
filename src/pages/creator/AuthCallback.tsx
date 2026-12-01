@@ -28,8 +28,8 @@ const AuthCallback = () => {
           </span>
         </div>
 
-        <div className="mx-auto w-12 h-12 rounded-xl bg-black/[0.03] border border-black/[0.06] flex items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-lava" />
+        <div className="mx-auto w-12 h-12 rounded-xl bg-well border border-black/[0.06] flex items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-cobalt" />
         </div>
 
         <div className="space-y-1">

@@ -3,14 +3,19 @@ import gsap from "gsap";
 
 const STICKERS = [
   "/stickers/fire.svg",
-  "/stickers/instant-payout.svg",
-  "/stickers/100%-verified.svg",
-  "/stickers/zero-friction.svg",
-  "/stickers/pure-results.svg",
-  "/stickers/abcdef.svg",
-  "/stickers/ef.svg",
-  "/stickers/ef-run-club.svg",
-  "/stickers/vliegensvlug.svg"
+  "/stickers/nonchalant.png",
+  "/stickers/delulu.png",
+  "/stickers/no-cap.png",
+  "/stickers/scene-set-hai.png",
+  "/stickers/full-vibe.png",
+  "/stickers/heart-walk.png",
+  "/stickers/hashtag-walk.png",
+  "/stickers/bell.png",
+  "/stickers/camera.png",
+  "/stickers/viral.png",
+  "/stickers/trending.png",
+  "/stickers/dm-me.png",
+  "/stickers/link-in-bio.png",
 ];
 
 interface CursorStickerTrailProps {
@@ -40,7 +45,7 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
 
     const isHoverDevice = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    let stickerIndex = 0;
+    let lastStickerIndex = -1;
     let accumulatedDistance = 0;
     let prevX = 0;
     let prevY = 0;
@@ -138,9 +143,17 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
         }
       }
 
+      let nextIndex = Math.floor(Math.random() * STICKERS.length);
+      if (STICKERS.length > 1 && nextIndex === lastStickerIndex) {
+        nextIndex =
+          (nextIndex + 1 + Math.floor(Math.random() * (STICKERS.length - 1))) %
+          STICKERS.length;
+      }
+      lastStickerIndex = nextIndex;
+
       const img = document.createElement("img");
       img.className = "sellr-trail-sticker pointer-events-none select-none absolute z-20";
-      img.src = STICKERS[stickerIndex % STICKERS.length];
+      img.src = STICKERS[nextIndex];
       img.alt = "";
       img.setAttribute("aria-hidden", "true");
       img.draggable = false;
@@ -159,7 +172,6 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
       });
 
       target.appendChild(img);
-      stickerIndex = (stickerIndex + 1) % STICKERS.length;
 
       const tl = gsap.timeline({
         onComplete: () => {

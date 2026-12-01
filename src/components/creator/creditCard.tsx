@@ -90,7 +90,7 @@ export const CreditCardFlipper = ({
         aria-label="Flip credit card"
         className={cn(
           'relative h-full w-full [transform-style:preserve-3d] [transition:transform_0.55s_cubic-bezier(0.22,1,0.36,1)]',
-          '@xs:rounded-2xl rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lava/40',
+          '@xs:rounded-2xl rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40',
           className
         )}
         style={{
@@ -116,7 +116,7 @@ export const CreditCardName = ({
   style,
   ...props
 }: CreditCardNameProps) => (
-  <p className={cn('font-semibold uppercase leading-none', className)} style={style} {...(props as any)} />
+  <p className={cn('font-helvetica font-semibold uppercase tracking-[0.06em] leading-none', className)} style={style} {...(props as any)} />
 );
 
 export type CreditCardChipProps = HTMLAttributes<SVGSVGElement>;

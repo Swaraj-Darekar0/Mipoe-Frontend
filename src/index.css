@@ -46,6 +46,11 @@
     --ring: 18 100% 53%; /* Liquid Lava for focus rings */
 
     --radius: 0.5rem;
+
+    /* Animate skill easing tokens */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .dark {
@@ -85,9 +90,26 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', sans-serif;
+    overscroll-behavior: none;
+  }
+
+  button,
+  a,
+  [role="button"],
+  summary,
+  label[for] {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 
@@ -194,6 +216,123 @@
     transform: translateY(-2px);
     transition-delay: 0.1s;
   }
+
+  /* Per-use-case Hugeicons action transitions (pointer-gated & reduced-motion safe) */
+  .icon-action-launch,
+  .icon-action-nudge,
+  .icon-action-back,
+  .icon-action-lift {
+    transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  .icon-action-conveyor-out,
+  .icon-action-conveyor-in {
+    transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  .icon-action-conveyor-in {
+    transform: translateX(-135%);
+    opacity: 0;
+  }
+
+  .icon-action-stepin {
+    opacity: 0.78;
+    transform: translateX(-2px);
+    transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .icon-action-launch {
+      transform: translate(3px, -3px) scale(1.06);
+    }
+
+    .group:hover .icon-action-conveyor-out {
+      transform: translateX(135%);
+      opacity: 0;
+    }
+
+    .group:hover .icon-action-conveyor-in {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .group:hover .icon-action-nudge {
+      transform: translateX(3px);
+    }
+
+    .group:hover .icon-action-back {
+      transform: translateX(-3px);
+    }
+
+    .group:hover .icon-action-stepin {
+      opacity: 1;
+      transform: translateX(2px) scale(1.05);
+    }
+
+    .group:hover .icon-action-lift {
+      transform: translate(1.5px, -1.5px) scale(1.06);
+    }
+  }
+
+  .group:active .icon-action-nudge {
+    transform: translateX(5px);
+  }
+
+  .group:active .icon-action-back {
+    transform: translateX(-5px);
+  }
+
+  .group:active .icon-action-launch,
+  .group:active .icon-action-lift {
+    transform: scale(0.95);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-action-launch,
+    .icon-action-conveyor-out,
+    .icon-action-conveyor-in,
+    .icon-action-nudge,
+    .icon-action-back,
+    .icon-action-stepin,
+    .icon-action-lift {
+      transition: opacity 150ms var(--ease-out);
+      transform: none !important;
+    }
+
+    .inline-drawer-grid,
+    .inline-drawer-inner {
+      transition-duration: 0ms !important;
+    }
+  }
+
+  /* Smooth GPU-friendly inline drawer / collapsible accordion using ease-in-out */
+  .inline-drawer-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms var(--ease-in-out),
+      opacity 220ms var(--ease-out);
+  }
+
+  .inline-drawer-grid[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .inline-drawer-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+/* Mobile touch-device guard: prevent iOS Safari auto-zoom on <16px inputs */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
 }
 
 
@@ -273,6 +412,9 @@
   --color-muted-notion: #d4d4d8;
 
   --color-cobalt: #0038ff; /* Electric Cobalt Blue */
+  --color-cobalt-hover: #002ed6;
+  --color-obsidian: #121316;
+  --color-well: #f7f8fa;
   --color-lava: #ff5500; /* Dynamic Flame */
 
   --color-brand-navy: #0a1530;

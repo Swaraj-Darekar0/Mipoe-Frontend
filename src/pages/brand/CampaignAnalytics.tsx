@@ -649,15 +649,6 @@ const CampaignAnalytics = () => {
               {campaign.category && (
                 <StatusPill tone="neutral">{campaign.category.replace("_", " / ")}</StatusPill>
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/brand/dashboard")}
-                className="flex items-center gap-2 rounded-xl font-semibold"
-              >
-                <ArrowLeft size={16} />
-                Back to Dashboard
-              </Button>
             </div>
           }
         />
@@ -665,7 +656,7 @@ const CampaignAnalytics = () => {
         {activeTab === "statistics" ? (
           <div className="w-full space-y-6">
             {/* 1. Primary KPI Cards Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Total Eyeballs</span>

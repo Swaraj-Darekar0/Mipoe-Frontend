@@ -278,9 +278,11 @@ const CreatorRibbon: React.FC = () => {
    * a real, visible band edge. A partially covered cell reads as passing UNDER
    * the ribbon, not as debris.
    */
+  const containerRef = useRef<HTMLDivElement>(null);
   const underCellsRef = useRef<SVGGElement>(null);
   const overBandRef = useRef<SVGPathElement>(null);
   const overCellsRef = useRef<SVGGElement>(null);
+  const isVisibleRef = useRef<boolean>(true);
   const [strip, setStrip] = useState<Strip>(() => (isWide ? INITIAL_STRIP_DESKTOP : INITIAL_STRIP_COMPACT));
 
   // Switch between precomputed initial strips when breakpoint changes
@@ -359,30 +361,36 @@ const CreatorRibbon: React.FC = () => {
       `0 ${bandFrom.toFixed(1)} ${(strip.split - bandFrom).toFixed(1)} ${strip.total.toFixed(1)}`
     );
 
-    const cells = [
-      ...(Array.from(underGroup.children) as SVGGElement[]),
-      ...(Array.from(overGroup.children) as SVGGElement[]),
-    ];
-    // Which layer each cell currently sits in, tracked so the reparent only
-    // happens on membership change — roughly one cell every second or two, not
-    // per frame. appendChild MOVES the node, so this is one DOM op when it does.
-    const inOver = cells.map((c) => c.parentNode === overGroup);
+    const underNodes = Array.from(underGroup.children) as SVGGElement[];
+    const overNodes = Array.from(overGroup.children) as SVGGElement[];
+    const cellCount = Math.min(underNodes.length, overNodes.length);
+    if (cellCount === 0) return;
+
+    // Both layers remain React-owned (never reparented via appendChild);
+    // visibility flips cleanly when crossing the crown.
+    const inOver = new Uint8Array(cellCount);
+    for (let i = 0; i < cellCount; i += 1) {
+      underNodes[i].style.visibility = "visible";
+      overNodes[i].style.visibility = "hidden";
+    }
 
     const place = (shift: number) => {
-      for (let i = 0; i < cells.length; i += 1) {
+      for (let i = 0; i < cellCount; i += 1) {
         // Cells recycle over the strip's span, not the whole path: one end is
         // off-canvas left, the other is under the badge, so the seam is never
         // on screen.
         const at = (i * strip.step + shift) % strip.split;
 
-        const over = at >= crownAt;
+        const over = at >= crownAt ? 1 : 0;
         if (over !== inOver[i]) {
-          (over ? overGroup : underGroup).appendChild(cells[i]);
+          underNodes[i].style.visibility = over ? "hidden" : "visible";
+          overNodes[i].style.visibility = over ? "visible" : "hidden";
           inOver[i] = over;
         }
 
         const k = Math.min(samples - 1, Math.round(at / RES));
-        cells[i].setAttribute(
+        const activeCell = over ? overNodes[i] : underNodes[i];
+        activeCell.setAttribute(
           "transform",
           `translate(${xs[k].toFixed(1)} ${ys[k].toFixed(1)}) rotate(${angles[k].toFixed(1)})`
         );
@@ -394,23 +402,32 @@ const CreatorRibbon: React.FC = () => {
     const stop = prefersReducedMotion()
       ? undefined
       : (() => {
-          const tick = (time: number) => place((time * scene.speed) % strip.split);
+          const tick = (time: number) => {
+            if (!isVisibleRef.current) return;
+            place((time * scene.speed) % strip.split);
+          };
           gsap.ticker.add(tick);
           return () => gsap.ticker.remove(tick);
         })();
 
     return () => {
       stop?.();
-      // Hand every cell back to the under group before React reconciles this
-      // subtree again. React records each cell's parent at mount; unmounting a
-      // cell it believes is in one group while the ticker has moved it to the
-      // other throws NotFoundError mid-commit. Cheap insurance: ~1 appendChild
-      // per moved cell, only on scene change or unmount.
-      for (let i = 0; i < cells.length; i += 1) {
-        if (inOver[i]) underGroup.appendChild(cells[i]);
-      }
     };
   }, [scene, strip]);
+
+  // Pause hero ribbon ticker work when scrolled offscreen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const { cell, character, badge } = scene;
   const charW = (character.width * ASSET_W) / ASSET_CONTENT_W;
@@ -423,10 +440,31 @@ const CreatorRibbon: React.FC = () => {
 
   const inkId = `creator-ink-${uid}`;
 
+  // Shared declarative cell renderer for both under & over crossing layers (never reparented via DOM moves)
+  const renderCells = (layerPrefix: "under" | "over") =>
+    Array.from({ length: strip?.count ?? 0 }, (_, i) => {
+      const clip = DEFAULT_CLIPS[i % DEFAULT_CLIPS.length];
+      return (
+        <g
+          key={`${layerPrefix}-${i}`}
+          style={{ visibility: layerPrefix === "over" ? "hidden" : "visible" }}
+        >
+          <image
+            href={clip.imageUrl}
+            x={-cell.w / 2}
+            y={-cell.h / 2}
+            width={cell.w}
+            height={cell.h}
+            preserveAspectRatio="xMidYMid slice"
+          />
+        </g>
+      );
+    });
+
   return (
     // Decorative: the figures are illustrative and a marquee is hostile to read
     // linearly, so the whole scene stays out of the accessibility tree.
-    <div className="absolute inset-0" aria-hidden="true" role="presentation">
+    <div ref={containerRef} className="absolute inset-0" aria-hidden="true" role="presentation">
       {/* The scene now fills the whole hero rather than the leftover row under
           the copy, so the loop can rise beside the headline the way it does in
           the reference. `YMax` pins it to the bottom, which keeps the ribbon's
@@ -486,21 +524,7 @@ const CreatorRibbon: React.FC = () => {
                 back when it recycles. The band showing through the gaps between
                 cells is what gives the film-strip framing. */}
             <g ref={underCellsRef} style={{ willChange: 'transform' }} className="pointer-events-none">
-              {Array.from({ length: strip?.count ?? 0 }, (_, i) => {
-                const clip = DEFAULT_CLIPS[i % DEFAULT_CLIPS.length];
-                return (
-                  <g key={i}>
-                    <image
-                      href={clip.imageUrl}
-                      x={-cell.w / 2}
-                      y={-cell.h / 2}
-                      width={cell.w}
-                      height={cell.h}
-                      preserveAspectRatio="xMidYMid slice"
-                    />
-                  </g>
-                );
-              })}
+              {renderCells("under")}
             </g>
             {/* The forward half's band, restated over the under layer's cells.
                 Dash is set by the effect: crown → badge. Same `d`, same ink, so
@@ -514,9 +538,12 @@ const CreatorRibbon: React.FC = () => {
               stroke={INK}
               strokeWidth={scene.band}
               strokeLinecap="butt"
+              strokeLinejoin="round"
               strokeDasharray="0 1"
             />
-            <g ref={overCellsRef} style={{ willChange: 'transform' }} className="pointer-events-none" />
+            <g ref={overCellsRef} style={{ willChange: 'transform' }} className="pointer-events-none">
+              {renderCells("over")}
+            </g>
 
 
             {/* Last, over everything: the badge is the plinth she stands on and

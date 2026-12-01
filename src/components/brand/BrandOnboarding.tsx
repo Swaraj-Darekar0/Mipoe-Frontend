@@ -8,6 +8,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Building2, 
@@ -242,6 +250,7 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
     <>
       <Stepper
         layout="split"
+        accent="brand"
         activeStep={activeStep}
         onStepChange={(step) => setActiveStep(step)}
         stepLabels={["Brand Details", "Profile & Socials", "Review & Launch"]}
@@ -250,54 +259,53 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
         disableStepIndicators={false}
         sidebarHeader={
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-indigo-600" />
+            <div className="w-10 h-10 rounded-full bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-brand-blue" />
             </div>
-            <div>
-              <p className="text-xs text-slate-500">Signed in as</p>
-              <p className="font-bold text-sm text-slate-800">{profile?.username || "Brand Account"}</p>
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-steel">Signed in as</p>
+              <p className="font-display font-bold text-sm text-ink truncate">{profile?.username || "Brand Account"}</p>
             </div>
           </div>
         }
         sidebarFooter={
-          <div className="space-y-2 text-xs text-slate-500">
+          <div className="space-y-2 text-xs text-slate">
             <p className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
-              Zero-Fee UPI & Base L2 Deposits
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+              Zero-Fee UPI &amp; Base L2 Deposits
             </p>
             <p className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-brand-blue flex-shrink-0" />
               Instant Creator Campaign Distribution
             </p>
           </div>
         }
-        className="shadow-2xl"
       >
         {/* Step 1: Brand Credentials & Registered Business Details */}
         <Step>
-          <div className="space-y-6 text-left py-2">
-            <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+          <div className="space-y-5 text-left py-1">
+            <div className="flex items-center gap-3 pb-4 border-b border-black/10">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Brand Identity & Credentials</h3>
-                <p className="text-xs text-gray-500">Configure your official brand name and primary business address.</p>
+                <h3 className="font-display text-lg font-bold text-ink">Brand Identity &amp; Credentials</h3>
+                <p className="text-xs text-slate">Configure your official brand name and primary business address.</p>
               </div>
             </div>
 
             <form onSubmit={handleStep1Submit} className="space-y-5">
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-4">
+              <div className="bg-black/[0.02] p-4 sm:p-5 rounded-2xl border border-black/10 space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Brand Name / Trade Name <span className="text-red-500">*</span>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block text-xs font-semibold text-ink">
+                      Brand Name / Trade Name <span className="text-rose-600">*</span>
                     </label>
                     {profile?.username && brandUsername !== profile.username && (
                       <button
                         type="button"
                         onClick={() => setBrandUsername(profile.username)}
-                        className="text-[11px] text-indigo-600 hover:text-indigo-700 font-semibold hover:underline"
+                        className="text-[11px] text-brand-blue hover:text-brand-blue/80 font-semibold hover:underline cursor-pointer"
                       >
                         Use default ({profile.username})
                       </button>
@@ -309,19 +317,19 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                       value={brandUsername}
                       placeholder={profile?.username || "Enter brand name"}
                       onChange={(e) => setBrandUsername(e.target.value)}
-                      className="text-sm font-medium bg-white"
+                      className="font-medium bg-white"
                       required
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate mt-1">
                     Your brand name displayed to creators across campaign briefs and agreements.
                   </p>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Business Contact Email <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-ink">
+                      Business Contact Email <span className="text-rose-600">*</span>
                     </label>
                   </div>
                   <Input
@@ -329,16 +337,16 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                     value={brandEmail}
                     placeholder={profile?.email || "business@brand.com"}
                     onChange={(e) => setBrandEmail(e.target.value)}
-                    className="text-sm font-medium bg-white"
+                    className="font-medium bg-white"
                     required
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate mt-1">
                     Direct email for invoice receipts, campaign notifications, and tax certificates.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-ink mb-1.5">
                     Registered Business Address
                   </label>
                   <Textarea
@@ -346,16 +354,16 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                     value={businessAddress}
                     onChange={(e) => setBusinessAddress(e.target.value)}
                     rows={2}
-                    className="text-xs bg-white"
+                    className="bg-white"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate mt-1">
                     Used on your deposit invoices. (You can also link a GSTIN later from the sidebar).
                   </p>
                 </div>
               </div>
 
               {step1Error && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700 font-medium">
+                <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-700 font-medium">
                   {step1Error}
                 </div>
               )}
@@ -363,8 +371,9 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
               <div className="flex justify-end pt-2">
                 <Button
                   type="submit"
+                  variant="brand"
                   disabled={savingStep1}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2 rounded-lg flex items-center gap-2 shadow-md transition-all text-sm"
+                  className="min-h-[44px] px-6 flex items-center gap-2 text-sm"
                 >
                   {savingStep1 ? "Saving..." : "Save & Proceed to Profile Setup"}
                   <ChevronRight className="w-4 h-4" />
@@ -376,20 +385,20 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
 
         {/* Step 2: Brand Profile Setup */}
         <Step>
-          <div className="space-y-6 text-left py-2">
-            <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-              <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+          <div className="space-y-5 text-left py-1">
+            <div className="flex items-center gap-3 pb-4 border-b border-black/10">
+              <div className="w-10 h-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 text-brand-blue flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Setup Brand Profile Customizations</h3>
-                <p className="text-xs text-gray-500">Configure business category, branding logo, and social media channels.</p>
+                <h3 className="font-display text-lg font-bold text-ink">Setup Brand Profile Customizations</h3>
+                <p className="text-xs text-slate">Configure business category, branding logo, and social media channels.</p>
               </div>
             </div>
 
             <form onSubmit={handleProfileSetupSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-2.5">Business Category</label>
+                <label className="block text-xs font-semibold text-ink mb-2.5">Business Category</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     {
@@ -397,7 +406,7 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                       title: "Personal Agency",
                       benefits: ["Clipping", "Influencer UGC"],
                       description: "Best for agencies managing creator networks or talent.",
-                      badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200"
+                      badgeColor: "bg-brand-blue/10 text-brand-blue border-brand-blue/25"
                     },
                     {
                       id: "Product Based",
@@ -411,42 +420,43 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                       title: "SaaS Based",
                       benefits: ["Clipping", "Influencer UGC", "Affiliate"],
                       description: "Best for software platforms and subscription tools.",
-                      badgeColor: "bg-blue-50 text-blue-700 border-blue-200"
+                      badgeColor: "bg-brand-blue/10 text-brand-blue border-brand-blue/25"
                     }
                   ].map((opt) => {
                     const isSelected = category === opt.id;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={opt.id}
                         onClick={() => setCategory(opt.id)}
-                        className={`flex flex-col justify-between border-2 rounded-xl p-3.5 transition-all duration-200 text-left h-full cursor-pointer ${
+                        className={`flex flex-col justify-between border-2 rounded-xl p-3.5 transition-colors duration-150 text-left h-full cursor-pointer ${
                           isSelected
-                            ? "border-indigo-600 bg-indigo-50/30 shadow-md ring-2 ring-indigo-600/10"
-                            : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50 bg-white"
+                            ? "border-brand-blue bg-brand-blue/[0.04] ring-2 ring-brand-blue/15"
+                            : "border-black/10 hover:border-black/25 bg-white"
                         }`}
                       >
                         <div>
                           <div className="flex justify-between items-center mb-1">
-                            <span className="font-bold text-xs text-gray-900">{opt.title}</span>
+                            <span className="font-bold text-xs text-ink">{opt.title}</span>
                             <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                              isSelected ? "border-indigo-600 bg-indigo-600" : "border-gray-300"
+                              isSelected ? "border-brand-blue bg-brand-blue" : "border-black/25"
                             }`}>
                               {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                             </div>
                           </div>
-                          <p className="text-[10px] text-gray-500 mb-2 leading-relaxed">
+                          <p className="text-[11px] text-slate mb-2 leading-relaxed">
                             {opt.description}
                           </p>
                         </div>
-                        <div className="mt-auto pt-2 border-t border-dashed border-gray-100">
+                        <div className="mt-auto pt-2 border-t border-dashed border-black/10 w-full">
                           <div className="flex flex-wrap gap-1">
                             {opt.benefits.map((b) => (
-                              <span 
-                                key={b} 
-                                className={`text-[9px] px-1.5 py-0.5 rounded font-semibold border ${
-                                  isSelected 
+                              <span
+                                key={b}
+                                className={`text-[9.5px] px-1.5 py-0.5 rounded font-semibold border ${
+                                  isSelected
                                     ? opt.badgeColor
-                                    : "bg-gray-50 text-gray-600 border-gray-200"
+                                    : "bg-black/[0.03] text-slate border-black/10"
                                 }`}
                               >
                                 {b}
@@ -454,27 +464,28 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                             ))}
                           </div>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Official Website URL</label>
+                <label className="block text-xs font-semibold text-ink mb-1.5">Official Website URL</label>
                 <div className="relative">
                   <Input
                     type="url"
                     placeholder="https://yourbrand.com"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
+                    className="pr-9"
                   />
-                  <Globe className="w-4 h-4 text-gray-400 absolute right-3 top-2.5" />
+                  <Globe className="w-4 h-4 text-steel absolute right-3 top-3" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Brand Description</label>
+                <label className="block text-xs font-semibold text-ink mb-1.5">Brand Description</label>
                 <Textarea
                   placeholder="Describe your brand products, campaign styles, and audience..."
                   value={description}
@@ -501,51 +512,50 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                 />
               </div>
 
-              <div className="border-t border-gray-100 pt-4">
+              <div className="border-t border-black/10 pt-4">
                 <div className="mb-3">
-                  <h4 className="text-xs font-bold text-gray-800">Social Media Channels (Mandatory)</h4>
-                  <p className="text-[11px] text-gray-500">
+                  <h4 className="text-xs font-bold text-ink">Social Media Channels (Mandatory)</h4>
+                  <p className="text-[11px] text-slate">
                     Connect either your Instagram Professional Account, your YouTube Channel, or both.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3">
                   {/* Instagram Connection */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-gray-50 border border-gray-100 rounded-xl gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-pink-100 p-2 rounded-lg text-pink-600 flex-shrink-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-black/[0.02] border border-black/10 rounded-xl gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="bg-black/[0.05] border border-black/10 p-2 rounded-lg text-ink flex-shrink-0">
                         <Instagram className="w-4 h-4" />
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-gray-800">Instagram Professional Account</p>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-ink">Instagram Professional Account</p>
                         {instagramUrl ? (
-                          <p className="text-[11px] text-emerald-600 font-medium">Connected as {getInstagramHandle(instagramUrl)}</p>
+                          <p className="text-[11px] text-emerald-700 font-medium truncate">Connected as {getInstagramHandle(instagramUrl)}</p>
                         ) : (
-                          <p className="text-[11px] text-gray-500">Not connected</p>
+                          <p className="text-[11px] text-slate">Not connected</p>
                         )}
                       </div>
                     </div>
-                    <div>
+                    <div className="shrink-0">
                       {instagramUrl ? (
                         <Button
                           type="button"
                           variant="outline"
-                          size="sm"
                           onClick={() => setInstagramUrl("")}
-                          className="text-red-500 hover:text-red-600 hover:bg-red-50 text-xs h-8"
+                          className="text-rose-700 hover:text-rose-800 hover:bg-rose-50 border-rose-200 text-xs min-h-[44px] w-full sm:w-auto"
                         >
                           Disconnect
                         </Button>
                       ) : (
                         <Button
                           type="button"
-                          size="sm"
+                          variant="brand"
                           onClick={() => {
                             setOauthProvider("instagram");
                             setMockInputName("brand_instagram");
                             setOauthModalOpen(true);
                           }}
-                          className="bg-pink-600 hover:bg-pink-700 text-white font-semibold text-xs h-8 shadow-sm"
+                          className="text-xs min-h-[44px] w-full sm:w-auto"
                         >
                           Connect Account
                         </Button>
@@ -554,41 +564,40 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                   </div>
 
                   {/* YouTube Connection */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-gray-50 border border-gray-100 rounded-xl gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-red-100 p-2 rounded-lg text-red-600 flex-shrink-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-black/[0.02] border border-black/10 rounded-xl gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="bg-black/[0.05] border border-black/10 p-2 rounded-lg text-ink flex-shrink-0">
                         <Youtube className="w-4 h-4" />
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-gray-800">YouTube Channel</p>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-ink">YouTube Channel</p>
                         {youtubeUrl ? (
-                          <p className="text-[11px] text-emerald-600 font-medium">Connected as {getYoutubeChannel(youtubeUrl)}</p>
+                          <p className="text-[11px] text-emerald-700 font-medium truncate">Connected as {getYoutubeChannel(youtubeUrl)}</p>
                         ) : (
-                          <p className="text-[11px] text-gray-500">Not connected</p>
+                          <p className="text-[11px] text-slate">Not connected</p>
                         )}
                       </div>
                     </div>
-                    <div>
+                    <div className="shrink-0">
                       {youtubeUrl ? (
                         <Button
                           type="button"
                           variant="outline"
-                          size="sm"
                           onClick={() => setYoutubeUrl("")}
-                          className="text-red-500 hover:text-red-600 hover:bg-red-50 text-xs h-8"
+                          className="text-rose-700 hover:text-rose-800 hover:bg-rose-50 border-rose-200 text-xs min-h-[44px] w-full sm:w-auto"
                         >
                           Disconnect
                         </Button>
                       ) : (
                         <Button
                           type="button"
-                          size="sm"
+                          variant="brand"
                           onClick={() => {
                             setOauthProvider("youtube");
                             setMockInputName("Brand Official Channel");
                             setOauthModalOpen(true);
                           }}
-                          className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs h-8 shadow-sm"
+                          className="text-xs min-h-[44px] w-full sm:w-auto"
                         >
                           Connect Channel
                         </Button>
@@ -598,20 +607,21 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                 </div>
               </div>
 
-              {profileError && <p className="text-red-500 text-xs font-medium">{profileError}</p>}
+              {profileError && <p className="text-rose-700 text-xs font-medium">{profileError}</p>}
 
-              <div className="flex justify-between items-center pt-2">
+              <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 pt-2">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setActiveStep(1)}
-                  className="text-xs"
+                  className="text-xs min-h-[44px]"
                 >
                   Back to Details
                 </Button>
-                <Button 
-                  type="submit" 
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2 rounded-lg flex items-center gap-2 shadow-md transition-all text-sm"
+                <Button
+                  type="submit"
+                  variant="brand"
+                  className="min-h-[44px] px-6 flex items-center justify-center gap-2 text-sm"
                   disabled={submittingProfile}
                 >
                   {submittingProfile ? "Completing Setup..." : "Complete & Launch Brand"}
@@ -625,19 +635,20 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
         {/* Step 3: Complete & Ready */}
         <Step>
           <div className="space-y-6 text-left py-2">
-            <div className="text-center py-8 space-y-4">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-sm border border-emerald-200">
+            <div className="text-center py-6 sm:py-8 space-y-4">
+              <div className="w-16 h-16 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto border border-emerald-200">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl font-extrabold text-gray-900">Brand Setup Complete!</h3>
-              <p className="text-xs text-gray-600 max-w-md mx-auto leading-relaxed">
+              <h3 className="font-display text-2xl font-bold text-ink">Brand Setup Complete!</h3>
+              <p className="text-xs text-slate max-w-md mx-auto leading-relaxed">
                 Your brand identity has been verified. You can now deposit budget via UPI or Base L2, create UGC/clipping campaigns, and partner with top creators.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row justify-center gap-3">
                 <Button
                   type="button"
+                  variant="brand"
                   onClick={() => navigate("/brand/dashboard")}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow-md inline-flex items-center gap-2 text-sm"
+                  className="min-h-[44px] px-6 inline-flex items-center gap-2 text-sm"
                 >
                   Go to Brand Dashboard
                   <ChevronRight className="w-4 h-4" />
@@ -646,7 +657,7 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/brand/create?type=influencer")}
-                  className="text-indigo-600 border-indigo-200 hover:bg-indigo-50 font-semibold px-5 py-2.5 rounded-lg text-sm"
+                  className="min-h-[44px] text-brand-blue border-brand-blue/25 hover:bg-brand-blue/5 px-5 text-sm"
                 >
                   Launch UGC Campaign
                 </Button>
@@ -656,60 +667,60 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
         </Step>
       </Stepper>
 
-      {/* Simulated OAuth Modal */}
-      {oauthModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center gap-3">
-              {oauthProvider === "instagram" ? (
-                <div className="p-2.5 bg-pink-100 text-pink-600 rounded-xl">
+      {/* Accessible OAuth Dialog */}
+      <Dialog open={oauthModalOpen} onOpenChange={setOauthModalOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader className="text-left">
+            <div className="flex items-center gap-3 pr-8">
+              <div className="p-2.5 bg-brand-blue/10 border border-brand-blue/20 text-brand-blue rounded-xl shrink-0">
+                {oauthProvider === "instagram" ? (
                   <Instagram className="w-5 h-5" />
-                </div>
-              ) : (
-                <div className="p-2.5 bg-red-100 text-red-600 rounded-xl">
+                ) : (
                   <Youtube className="w-5 h-5" />
-                </div>
-              )}
+                )}
+              </div>
               <div>
-                <h4 className="font-bold text-sm text-gray-900">
+                <DialogTitle className="font-display text-base font-bold text-ink">
                   Connect {oauthProvider === "instagram" ? "Instagram" : "YouTube"}
-                </h4>
-                <p className="text-[11px] text-gray-500">Enter your official social handle or channel name.</p>
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate">
+                  Enter your official social handle or channel name.
+                </DialogDescription>
               </div>
             </div>
+          </DialogHeader>
 
-            <Input
-              type="text"
-              placeholder={oauthProvider === "instagram" ? "@yourbrand" : "Your Channel Name"}
-              value={mockInputName}
-              onChange={(e) => setMockInputName(e.target.value)}
-              className="text-xs"
-              autoFocus
-            />
+          <Input
+            type="text"
+            placeholder={oauthProvider === "instagram" ? "@yourbrand" : "Your Channel Name"}
+            value={mockInputName}
+            onChange={(e) => setMockInputName(e.target.value)}
+            autoFocus
+          />
 
-            <div className="flex gap-2 justify-end pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setOauthModalOpen(false);
-                  setMockInputName("");
-                }}
-                className="text-xs"
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleConfirmOAuthModal}
-                className={oauthProvider === "instagram" ? "bg-pink-600 hover:bg-pink-700 text-white text-xs" : "bg-red-600 hover:bg-red-700 text-white text-xs"}
-              >
-                Connect Channel
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+          <DialogFooter className="gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOauthModalOpen(false);
+                setMockInputName("");
+              }}
+              className="min-h-[44px] text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="brand"
+              onClick={handleConfirmOAuthModal}
+              className="min-h-[44px] text-xs"
+            >
+              Connect Channel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

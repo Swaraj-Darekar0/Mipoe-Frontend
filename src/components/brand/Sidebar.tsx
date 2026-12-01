@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  LayoutGrid,
-  Building2,
-  Sparkles,
-  Scissors,
-  Megaphone,
-  ShoppingBag,
-  Inbox,
-  BarChart3,
-  ReceiptText,
-  LogOut,
-  Menu,
-} from 'lucide-react';
+  Analytics01Icon,
+  ArrowDown01Icon,
+  Building03Icon,
+  DashboardSquare01Icon,
+  Invoice01Icon,
+  Logout01Icon,
+  Megaphone01Icon,
+  MenuTwoLineIcon,
+  ScissorIcon,
+  Settings02Icon,
+  ShoppingBag01Icon,
+  SparklesIcon,
+  UserMultipleIcon,
+} from '@hugeicons/core-free-icons';
 import { getBrandProfile, BrandProfile, logout as logoutApi } from '@/lib/api';
 import {
   Sheet,
@@ -54,14 +57,14 @@ const NavLink: React.FC<NavLinkProps> = ({ to, icon, children, onClick }) => {
     <Link
       to={to}
       onClick={onClick}
-      className={`flex items-center gap-3 px-3 py-2 min-h-[44px] rounded-xl text-sm transition-colors duration-150 group ${
+      className={`flex items-center gap-3 px-3 py-2 min-h-[44px] rounded-xl text-sm font-helvetica transition-colors duration-150 group ${
         isActive
           ? 'bg-brand-blue/[0.08] text-ink font-semibold border-r-2 border-brand-blue'
           : 'text-slate font-medium hover:bg-black/[0.03] hover:text-ink'
       }`}
     >
       <span
-        className={`shrink-0 transition-colors duration-150 ${
+        className={`shrink-0 transition-all duration-150 icon-action-nudge ${
           isActive ? 'text-brand-blue' : 'text-steel group-hover:text-charcoal'
         }`}
       >
@@ -104,12 +107,12 @@ const LaunchButton: React.FC<LaunchButtonProps> = ({
     <Link
       to={to}
       onClick={onClick}
-      className={`flex items-center gap-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors duration-150 ${
+      className={`group flex items-center gap-2.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-helvetica font-semibold transition-colors duration-150 ${
         isActive ? activeStyles : inactiveStyles
       }`}
     >
       <span
-        className={`shrink-0 ${
+        className={`shrink-0 icon-action-launch ${
           isActive
             ? 'text-white'
             : variant === 'primary'
@@ -164,11 +167,22 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
   };
 
   const isSaas = profile?.category?.toLowerCase().includes('saas');
+  const location = useLocation();
+  const isFinanceActive =
+    location.pathname === '/brand/transactions' ||
+    new URLSearchParams(location.search).get('tab') === 'tax_invoices';
+  const [financeOpen, setFinanceOpen] = useState(isFinanceActive);
+
+  useEffect(() => {
+    if (isFinanceActive) {
+      setFinanceOpen(true);
+    }
+  }, [isFinanceActive]);
 
   return (
     <div className="flex flex-col h-full text-ink">
       {/* Brand Header */}
-      <div className="flex items-center gap-2 mb-5 pt-0.5 pr-6 md:pr-0">
+      <div className="flex items-center gap-2 mb-5 pt-0.5 pr-10 md:pr-0">
         <Link to="/brand/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-h-[44px]">
           <span className="font-display text-xl font-bold tracking-tight text-ink lowercase">
             sellr<span className="text-brand-blue">.</span>
@@ -180,13 +194,17 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
       </div>
 
       {/* Navigation Links */}
-      <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-1">
+      <nav className="flex flex-col gap-1 flex-grow overflow-y-auto overscroll-contain pr-1">
         {/* Overview Section */}
         <div className="mb-1 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
           01 // OVERVIEW
         </div>
         <div className="flex flex-col gap-1 mb-2">
-          <NavLink to="/brand/dashboard" icon={<LayoutGrid className="w-4 h-4" />} onClick={onNavigate}>
+          <NavLink
+            to="/brand/dashboard"
+            icon={<HugeiconsIcon icon={DashboardSquare01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+          >
             Dashboard
           </NavLink>
         </div>
@@ -196,13 +214,17 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
           02 // CAMPAIGNS
         </div>
         <div className="flex flex-col gap-1 mb-2">
-          <NavLink to="/brand/dashboard?tab=campaigns" icon={<Building2 className="w-4 h-4" />} onClick={onNavigate}>
+          <NavLink
+            to="/brand/dashboard?tab=campaigns"
+            icon={<HugeiconsIcon icon={Building03Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+          >
             Brand Campaigns
           </NavLink>
           <div className="flex flex-col gap-1.5 pt-1">
             <LaunchButton
               to="/brand/create?type=influencer"
-              icon={<Sparkles className="w-3.5 h-3.5" />}
+              icon={<HugeiconsIcon icon={SparklesIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
               onClick={onNavigate}
               variant="primary"
             >
@@ -210,7 +232,7 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
             </LaunchButton>
             <LaunchButton
               to="/brand/create?type=clipping"
-              icon={<Scissors className="w-3.5 h-3.5" />}
+              icon={<HugeiconsIcon icon={ScissorIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
               onClick={onNavigate}
               variant="secondary"
             >
@@ -224,30 +246,90 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
           03 // AFFILIATE
         </div>
         <div className="flex flex-col gap-1 mb-2">
-          <NavLink to="/brand/dashboard?tab=affiliate_campaigns" icon={<Megaphone className="w-4 h-4" />} onClick={onNavigate}>
+          <NavLink
+            to="/brand/dashboard?tab=affiliate_campaigns"
+            icon={<HugeiconsIcon icon={Megaphone01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+          >
             Affiliate Campaigns
           </NavLink>
           {!isSaas && (
-            <NavLink to="/brand/dashboard?tab=product_catalog" icon={<ShoppingBag className="w-4 h-4" />} onClick={onNavigate}>
+            <NavLink
+              to="/brand/dashboard?tab=product_catalog"
+              icon={<HugeiconsIcon icon={ShoppingBag01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+              onClick={onNavigate}
+            >
               Product Catalog
             </NavLink>
           )}
-          <NavLink to="/brand/dashboard?tab=affiliate_crm" icon={<Inbox className="w-4 h-4" />} onClick={onNavigate}>
+          <NavLink
+            to="/brand/dashboard?tab=affiliate_crm"
+            icon={<HugeiconsIcon icon={UserMultipleIcon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+          >
             Affiliate CRM
           </NavLink>
         </div>
 
-        {/* Finance Section */}
-        <div className="mt-2 mb-1 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
-          04 // FINANCE
-        </div>
-        <div className="flex flex-col gap-1 mb-2">
-          <NavLink to="/brand/transactions" icon={<BarChart3 className="w-4 h-4" />} onClick={onNavigate}>
-            Transaction Log
-          </NavLink>
-          <NavLink to="/brand/dashboard?tab=tax_invoices" icon={<ReceiptText className="w-4 h-4" />} onClick={onNavigate}>
-            GST &amp; Invoices (ITC)
-          </NavLink>
+        {/* Finance & Settings Inline Drawer */}
+        <div className="mt-2">
+          <button
+            type="button"
+            aria-expanded={financeOpen}
+            onClick={() => setFinanceOpen((prev) => !prev)}
+            className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-helvetica transition-colors duration-150 cursor-pointer ${
+              isFinanceActive
+                ? 'bg-brand-blue/[0.06] text-ink font-semibold'
+                : 'text-slate font-medium hover:bg-black/[0.03] hover:text-ink'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <HugeiconsIcon
+                icon={Settings02Icon}
+                size={16}
+                strokeWidth={1.8}
+                className={`shrink-0 transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+                  financeOpen ? 'rotate-45 text-brand-blue' : 'text-steel'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate">Finance &amp; Tax</span>
+            </span>
+            <HugeiconsIcon
+              icon={ArrowDown01Icon}
+              size={15}
+              strokeWidth={1.8}
+              className={`shrink-0 text-steel transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+                financeOpen ? 'rotate-180 text-ink' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <div
+            className="inline-drawer-grid"
+            data-open={financeOpen ? 'true' : 'false'}
+            aria-hidden={!financeOpen}
+          >
+            <div className="inline-drawer-inner">
+              <div className="pl-3 mt-1 mb-2 flex flex-col gap-1 border-l border-black/10 ml-4">
+                <NavLink
+                  to="/brand/transactions"
+                  icon={<HugeiconsIcon icon={Analytics01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                  onClick={onNavigate}
+                >
+                  Transaction Log
+                </NavLink>
+                <NavLink
+                  to="/brand/dashboard?tab=tax_invoices"
+                  icon={<HugeiconsIcon icon={Invoice01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                  onClick={onNavigate}
+                >
+                  GST &amp; Invoices (ITC)
+                </NavLink>
+              </div>
+            </div>
+          </div>
         </div>
       </nav>
 
@@ -282,9 +364,9 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
         <button
           type="button"
           onClick={handleLogout}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider text-slate hover:bg-rose-50 hover:text-rose-700 border border-transparent hover:border-rose-500/25 transition-colors duration-150 w-full min-h-[44px]"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider text-slate hover:bg-rose-50 hover:text-rose-700 border border-transparent hover:border-rose-500/25 transition-colors duration-150 w-full min-h-[44px] cursor-pointer"
         >
-          <LogOut className="w-4 h-4 shrink-0" />
+          <HugeiconsIcon icon={Logout01Icon} size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" />
           <span>Logout</span>
         </button>
       </div>
@@ -301,21 +383,21 @@ export const MobileBrandSidebar: React.FC = () => {
   }, [location.pathname, location.search]);
 
   return (
-    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between h-14 px-3 sm:px-4 bg-white/95 border-b border-black/10">
+    <header className="md:hidden sticky top-0 z-40 flex items-center justify-between min-h-[3.5rem] pt-[env(safe-area-inset-top)] px-3 sm:px-4 bg-white/95 backdrop-blur-md border-b border-black/10">
       <div className="w-11 flex items-center justify-start shrink-0">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button
               type="button"
               aria-label="Open Navigation Menu"
-              className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-lg text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
-              <Menu className="w-5 h-5" />
+              <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={2} aria-hidden="true" />
             </button>
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="p-5 w-72 bg-white text-ink border-r border-black/10 flex flex-col h-full overflow-hidden"
+            className="p-5 w-[84vw] max-w-xs sm:w-72 bg-white text-ink border-r border-black/10 flex flex-col h-dvh overflow-hidden"
           >
             <SheetTitle className="sr-only">Brand Navigation</SheetTitle>
             <BrandSidebarContent onNavigate={() => setOpen(false)} />
@@ -341,7 +423,7 @@ export const MobileBrandSidebar: React.FC = () => {
 
 export const BrandSidebar: React.FC = () => {
   return (
-    <aside className="fixed top-0 left-0 z-40 h-full w-64 flex-col border-r border-black/10 bg-white text-ink p-5 hidden md:flex">
+    <aside className="fixed top-0 left-0 z-40 h-full w-[248px] flex-col border-r border-black/10 bg-white text-ink p-5 hidden md:flex">
       <BrandSidebarContent />
     </aside>
   );

@@ -5,7 +5,11 @@ import Footer from '@/components/Home/Footer';
 import SmoothScroll from '@/components/SmoothScroll';
 import { getRole, getUserId, checkAuthStatus } from "@/lib/api";
 
-const Index = () => {
+interface IndexProps {
+  initialPersona?: "creator" | "brand";
+}
+
+const Index: React.FC<IndexProps> = ({ initialPersona }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -45,7 +49,7 @@ const Index = () => {
           {/* <Header /> */}
 
           {/* 2. Persona-toggling Hero + Signaling Factor + Earnings Calculator + FAQ (sellr rebrand) */}
-          <PersonaHome />
+          <PersonaHome initialPersona={initialPersona} />
 
           {/* Old video Hero — superseded by PersonaHome above, kept in the codebase but not rendered */}
           {/* <Hero /> */}

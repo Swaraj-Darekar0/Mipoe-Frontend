@@ -21,7 +21,8 @@ import {
   getUserId,
   VirtualAccountResponse
 } from '@/lib/api';
-import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, RefreshCw, Copy, Building2, QrCode, ShieldCheck, FileText, Percent, Lock, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, RefreshCw, Copy, Building2, QrCode, ShieldCheck, FileText, Percent, Lock, ExternalLink, ChevronDown } from 'lucide-react';
 import { PortalPageHeader, ConfirmDialog } from '@/components/ui/PortalPrimitives';
 
 import {
@@ -88,6 +89,7 @@ export default function CreatorWallet() {
   const [revertingId, setRevertingId] = useState<number | null>(null);
   const [confirmRevertId, setConfirmRevertId] = useState<number | null>(null);
   const [refreshingHistory, setRefreshingHistory] = useState(false);
+  const [showVirtualAccount, setShowVirtualAccount] = useState(false);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -392,10 +394,9 @@ export default function CreatorWallet() {
       <CreatorLayout>
         <GuestLockedView
           title="Creator Financial Vault"
-          subtitle="Instant UPI Payouts & Zero-Fee Withdrawals"
-          description="Connect your account to view your balance, claim campaign distributions, and withdraw directly to your UPI ID."
+          description="Connect your account to check your balance, claim campaign payouts, and withdraw directly to your UPI ID."
           returnUrl="/creator/wallet"
-          icon={<Wallet className="w-8 h-8 text-lava" />}
+          icon={<Wallet className="w-7 h-7 text-ink" />}
         />
       </CreatorLayout>
     );
@@ -406,7 +407,7 @@ export default function CreatorWallet() {
       <CreatorLayout>
         <div className="flex items-center justify-center h-64 rounded-2xl border border-black/10 bg-white">
           <div className="text-slate font-mono text-xs uppercase tracking-wider flex items-center gap-2.5">
-            <Loader2 className="h-5 w-5 animate-spin text-lava" />
+            <Loader2 className="h-5 w-5 animate-spin text-cobalt" />
             Loading Wallet Vault...
           </div>
         </div>
@@ -425,10 +426,10 @@ export default function CreatorWallet() {
           subtitle="Manage earnings, payout rails, and instant UPI withdrawals."
         />
 
-        {/* Desktop Bento Layout */}
-        <div className="lg:grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: lg:col-span-5 */}
-          <div className="lg:col-span-5 flex flex-col space-y-4">
+        {/* Desktop Bento Layout: mobile places Withdraw action column FIRST */}
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column on desktop / Second on mobile: Card & Account Details */}
+          <div className="order-2 lg:order-1 w-full lg:col-span-5 flex flex-col space-y-4">
             {/* Interactive Platinum Paper Credit Card */}
             <div className="w-full flex flex-col items-center">
               <CreditCard className="w-full max-w-sm sm:max-w-md mx-auto aspect-[8560/5398]">
@@ -444,10 +445,10 @@ export default function CreatorWallet() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-1.5 font-display font-bold tracking-[0.25em] text-sm text-ink lowercase">
                           <span>sellr</span>
-                          <span className="size-1.5 rounded-full bg-lava inline-block" />
+                          <span className="size-1.5 rounded-full bg-cobalt inline-block" />
                         </div>
-                        <span className="bg-lava/10 px-2.5 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-widest text-lava border border-lava/25">
-                          PLATINUM CREATOR
+                        <span className="bg-creator-pink/25 px-2.5 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-widest text-ink-deep border border-creator-pink/50">
+                          CREATOR CARD
                         </span>
                       </div>
 
@@ -482,7 +483,7 @@ export default function CreatorWallet() {
                       <div className="h-9 w-full bg-black/[0.08] border-y border-black/10 mt-3 sm:mt-4" />
 
                       <div className="px-5 text-center my-auto">
-                        <p className="text-[10px] uppercase font-mono tracking-[0.2em] text-lava font-bold">Available Balance</p>
+                        <p className="text-[10px] uppercase font-mono tracking-[0.2em] text-cobalt font-bold">Available Balance</p>
                         <p className="text-2xl sm:text-3xl font-mono font-bold tabular-nums tracking-tight text-ink mt-0.5">
                           ₹{walletBalance.toFixed(2)}
                         </p>
@@ -513,22 +514,22 @@ export default function CreatorWallet() {
             </div>
 
             {/* Quick Summary Card */}
-            <div className="bg-white border border-black/10 rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/10">
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/[0.08]">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold block">Available to Withdraw</span>
-                  <span className="text-xl font-mono font-bold tabular-nums text-ink">₹{walletBalance.toFixed(2)}</span>
+                  <span className="text-xl font-mono font-bold tabular-nums text-emerald-600">₹{walletBalance.toFixed(2)}</span>
                 </div>
                 <div className="text-right">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold block">Payout Status</span>
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${verifiedPayoutDetails ? 'text-emerald-700' : 'text-amber-700'}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-helvetica font-semibold ${verifiedPayoutDetails ? 'text-emerald-700' : 'text-amber-700'}`}>
                     <span className={`size-1.5 rounded-full ${verifiedPayoutDetails ? 'bg-emerald-600' : 'bg-amber-600'}`} />
                     {verifiedPayoutDetails ? 'Verified & Active' : 'Setup Required'}
                   </span>
                 </div>
               </div>
               <div className="pt-2.5 flex items-center justify-between gap-2 text-xs text-slate">
-                <span>Linked Method</span>
+                <span className="font-helvetica">Linked Method</span>
                 <span className="font-semibold text-ink font-mono truncate max-w-[180px]">
                   {payoutDetails.payout_method === 'upi' ? (
                     payoutDetails.upi_id || 'UPI'
@@ -539,123 +540,148 @@ export default function CreatorWallet() {
                   )}
                 </span>
               </div>
+              <div className="pt-2.5 mt-2.5 border-t border-black/[0.06] flex justify-end">
+                <Link to="/creator/withdrawals" className="font-helvetica text-xs font-semibold text-cobalt hover:underline">
+                  View Full Ledger →
+                </Link>
+              </div>
             </div>
 
-            {/* Inward Virtual Bank Account Card */}
-            <div className="bg-white border border-black/10 rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/10">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-lava/10 border border-lava/25 flex items-center justify-center text-lava shrink-0">
+            {/* Inward Virtual Bank Account / Settlement Rail (Progressive Disclosure Accordion) */}
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-4">
+              <button
+                type="button"
+                aria-expanded={showVirtualAccount}
+                onClick={() => setShowVirtualAccount((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer min-h-[40px]"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-cobalt/[0.08] border border-cobalt/20 flex items-center justify-center text-cobalt shrink-0">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-xs font-bold text-ink leading-tight">Virtual Bank Account</h3>
-                    <p className="text-[10px] text-steel truncate">Receive Direct Inward Payments</p>
+                    <h3 className="font-helvetica text-xs font-bold text-ink leading-tight">Settlement Account Details</h3>
+                    <p className="font-helvetica text-[11px] text-steel truncate">Base L2 Smart Account &amp; Virtual Rail</p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-500/25 font-semibold shrink-0">
-                  <span className="size-1 rounded-full bg-emerald-600" />
-                  Auto-Credit
-                </span>
-              </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-500/20 font-semibold">
+                    <span className="size-1 rounded-full bg-emerald-600" />
+                    Ready
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-steel transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+                      showVirtualAccount ? 'rotate-180 text-cobalt' : ''
+                    }`}
+                  />
+                </div>
+              </button>
 
-              {virtualAccount ? (
-                <div className="pt-3 space-y-2.5">
-                  <p className="text-[11px] text-slate leading-relaxed">
-                    Transfer funds via NEFT, RTGS, IMPS, or UPI to this dedicated account to instantly top up your sellr wallet.
-                  </p>
+              <div
+                className="inline-drawer-grid"
+                data-open={showVirtualAccount ? 'true' : 'false'}
+                aria-hidden={!showVirtualAccount}
+              >
+                <div className="inline-drawer-inner">
+                  {virtualAccount ? (
+                    <div className="pt-3 mt-3 border-t border-black/[0.08] space-y-2.5">
+                      <p className="font-helvetica text-[11px] text-slate leading-relaxed">
+                        Transfer funds via NEFT, RTGS, IMPS, or UPI to this dedicated account to top up or track on-chain credits.
+                      </p>
 
-                  <div className="space-y-2">
-                    <div className="bg-black/[0.03] border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between gap-2">
-                      <div className="min-w-0 pr-2">
-                        <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">
-                          {virtualAccount.account_number.startsWith("0x") ? "Base L2 Smart Account" : "Account Number"}
-                        </span>
-                        <span className="font-mono font-bold text-xs sm:text-sm text-ink break-all select-all block">
-                          {virtualAccount.account_number}
-                        </span>
-                        {virtualAccount.account_number.startsWith("0x") && (
-                          <a
-                            href={`https://sepolia.basescan.org/address/${virtualAccount.account_number}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] text-lava hover:underline font-sans font-medium mt-0.5"
+                      <div className="space-y-2">
+                        <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between gap-2">
+                          <div className="min-w-0 pr-2">
+                            <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">
+                              {virtualAccount.account_number.startsWith("0x") ? "Base L2 Smart Account" : "Account Number"}
+                            </span>
+                            <span className="font-mono font-bold text-xs sm:text-sm text-ink break-all select-all block">
+                              {virtualAccount.account_number}
+                            </span>
+                            {virtualAccount.account_number.startsWith("0x") && (
+                              <a
+                                href={`https://sepolia.basescan.org/address/${virtualAccount.account_number}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] text-cobalt hover:underline font-helvetica font-medium mt-0.5"
+                              >
+                                View on BaseScan Sepolia Explorer
+                                <ExternalLink size={9} />
+                              </a>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="min-h-[40px] min-w-[40px] text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg shrink-0"
+                            onClick={() => copyToClipboard(virtualAccount.account_number, virtualAccount.account_number.startsWith("0x") ? 'Smart Account Address' : 'Account Number')}
+                            title="Copy Account"
                           >
-                            View on BaseScan Sepolia Explorer
-                            <ExternalLink size={9} />
-                          </a>
+                            <Copy className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
+                            <div>
+                              <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">IFSC Code</span>
+                              <span className="font-mono font-bold text-xs text-ink">{virtualAccount.ifsc}</span>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="min-h-[40px] min-w-[40px] text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg"
+                              onClick={() => copyToClipboard(virtualAccount.ifsc, 'IFSC Code')}
+                              title="Copy IFSC Code"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+
+                          <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="min-w-0 pr-1">
+                              <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">Bank Name</span>
+                              <span className="font-mono font-semibold text-xs text-ink truncate block">{virtualAccount.bank_name || 'Virtual Banking'}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {virtualAccount.vpa_id && (
+                          <div className="bg-emerald-50 border border-emerald-500/20 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="min-w-0 pr-2">
+                              <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-700 font-bold flex items-center gap-1 block">
+                                <QrCode className="h-3 w-3" /> UPI VPA
+                              </span>
+                              <span className="font-mono font-semibold text-xs text-emerald-900 truncate block">{virtualAccount.vpa_id}</span>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="min-h-[40px] min-w-[40px] text-emerald-700 hover:bg-emerald-100 rounded-lg shrink-0"
+                              onClick={() => copyToClipboard(virtualAccount.vpa_id!, 'UPI ID')}
+                              title="Copy UPI ID"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
                         )}
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg shrink-0"
-                        onClick={() => copyToClipboard(virtualAccount.account_number, virtualAccount.account_number.startsWith("0x") ? 'Smart Account Address' : 'Account Number')}
-                        title="Copy Account"
-                      >
-                        <Copy className="h-3.5 w-3.5" />
-                      </Button>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="bg-black/[0.03] border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
-                        <div>
-                          <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">IFSC Code</span>
-                          <span className="font-mono font-bold text-xs text-ink">{virtualAccount.ifsc}</span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg"
-                          onClick={() => copyToClipboard(virtualAccount.ifsc, 'IFSC Code')}
-                          title="Copy IFSC Code"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-
-                      <div className="bg-black/[0.03] border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
-                        <div className="min-w-0 pr-1">
-                          <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">Bank Name</span>
-                          <span className="font-mono font-semibold text-xs text-ink truncate block">{virtualAccount.bank_name || 'Virtual Banking'}</span>
-                        </div>
-                      </div>
+                  ) : (
+                    <div className="py-4 text-center">
+                      <Loader2 className="h-4 w-4 animate-spin text-cobalt mx-auto mb-1.5" />
+                      <p className="text-[11px] text-steel">Loading settlement details...</p>
                     </div>
-
-                    {virtualAccount.vpa_id && (
-                      <div className="bg-emerald-50 border border-emerald-500/25 rounded-xl p-2.5 flex items-center justify-between">
-                        <div className="min-w-0 pr-2">
-                          <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-700 font-bold flex items-center gap-1 block">
-                            <QrCode className="h-3 w-3" /> UPI VPA
-                          </span>
-                          <span className="font-mono font-semibold text-xs text-emerald-900 truncate block">{virtualAccount.vpa_id}</span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-emerald-700 hover:bg-emerald-100 rounded-lg shrink-0"
-                          onClick={() => copyToClipboard(virtualAccount.vpa_id!, 'UPI ID')}
-                          title="Copy UPI ID"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
-              ) : (
-                <div className="py-4 text-center">
-                  <Loader2 className="h-4 w-4 animate-spin text-steel mx-auto mb-1.5" />
-                  <p className="text-[11px] text-steel">Loading virtual account details...</p>
-                </div>
-              )}
+              </div>
             </div>
           </div>
 
-          {/* Right Column: lg:col-span-7 */}
-          <div className="lg:col-span-7 w-full mt-2 lg:mt-0">
+          {/* Right Column on desktop / First on mobile: Primary Action Tabs */}
+          <div className="order-1 lg:order-2 w-full lg:col-span-7">
             <Tabs defaultValue="withdraw" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsList className="grid w-full grid-cols-2 mb-4 h-11">
                 <TabsTrigger value="withdraw" className="text-xs sm:text-sm font-semibold transition-colors duration-150">
                   Withdraw Funds
                 </TabsTrigger>
@@ -702,7 +728,7 @@ export default function CreatorWallet() {
                                 type="button"
                                 disabled={preset > walletBalance}
                                 onClick={() => setWithdrawalAmount(String(preset))}
-                                className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-lg border transition-colors duration-150 ${
+                                className={`min-h-[38px] px-3 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors duration-150 ${
                                   preset > walletBalance 
                                     ? 'border-black/[0.06] bg-black/[0.02] text-steel/50 cursor-not-allowed'
                                     : 'border-black/10 bg-white hover:bg-black/[0.03] text-ink cursor-pointer'
@@ -715,7 +741,7 @@ export default function CreatorWallet() {
                               type="button"
                               disabled={walletBalance <= 0}
                               onClick={() => setWithdrawalAmount(String(Math.floor(walletBalance)))}
-                              className="px-2.5 py-1 text-xs font-mono font-bold rounded-lg border border-lava/25 bg-lava/10 text-lava hover:bg-lava/15 transition-colors duration-150 disabled:opacity-40 cursor-pointer"
+                              className="min-h-[38px] px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-cobalt/25 bg-cobalt/[0.08] text-cobalt hover:bg-cobalt/15 transition-colors duration-150 disabled:opacity-40 cursor-pointer"
                             >
                               Max (₹{walletBalance.toFixed(0)})
                             </button>
@@ -743,8 +769,8 @@ export default function CreatorWallet() {
                         {/* 3. JIT Dynamic Tax Breakdown & PAN Card */}
                         <div className="p-3.5 rounded-xl border border-black/10 bg-black/[0.02] space-y-2.5 text-xs">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-bold text-ink flex items-center gap-1.5">
-                              <ShieldCheck className="w-3.5 h-3.5 text-lava" />
+                            <span className="font-helvetica font-bold text-ink flex items-center gap-1.5">
+                              <ShieldCheck className="w-3.5 h-3.5 text-cobalt" />
                               Tax Deduction at Source (TDS)
                             </span>
                             {panVerified ? (
@@ -769,14 +795,14 @@ export default function CreatorWallet() {
                                   maxLength={10}
                                   value={panInput}
                                   onChange={(e) => setPanInput(e.target.value.toUpperCase())}
-                                  className="h-8 bg-white border-amber-500/30 text-xs uppercase font-mono tracking-wider"
+                                  className="h-10 bg-white border-amber-500/30 uppercase font-mono tracking-wider"
                                 />
                                 <Button
                                   type="button"
                                   size="sm"
                                   disabled={verifyingPan || panInput.length !== 10}
                                   onClick={handleVerifyPan}
-                                  className="h-8 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] px-3 shrink-0"
+                                  className="min-h-[44px] sm:min-h-[40px] bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 shrink-0"
                                 >
                                   {verifyingPan ? <Loader2 className="w-3 h-3 animate-spin" /> : "Verify & Save 19%"}
                                 </Button>
@@ -872,11 +898,11 @@ export default function CreatorWallet() {
                               {withdrawal.utr && (
                                 <p className="hidden sm:block text-[10px] font-mono text-steel">UTR: {withdrawal.utr.slice(-6)}</p>
                               )}
-                              {withdrawal.status === 'failed' && (
+                                {withdrawal.status === 'failed' && (
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-7 w-7 text-lava hover:bg-lava/10 rounded-lg"
+                                  className="h-7 w-7 text-cobalt hover:bg-cobalt/10 rounded-lg"
                                   onClick={() => handleRevertWithdrawal(withdrawal.id)}
                                   disabled={revertingId === withdrawal.id}
                                   title="Revert to wallet"
@@ -1150,22 +1176,22 @@ export default function CreatorWallet() {
         <Dialog open={showPanModal} onOpenChange={setShowPanModal}>
           <DialogContent className="bg-white border border-black/10 text-ink sm:max-w-lg">
             <DialogHeader>
-              <div className="flex items-center gap-2 text-lava mb-1">
+              <div className="flex items-center gap-2 text-cobalt mb-1">
                 <ShieldCheck className="w-5 h-5 shrink-0" />
                 <DialogTitle className="text-lg font-bold font-display text-ink">
                   Statutory PAN Verification Required
                 </DialogTitle>
               </div>
-              <DialogDescription className="text-xs text-slate leading-relaxed">
+              <DialogDescription className="font-helvetica text-xs text-slate leading-relaxed">
                 Prior to your first earnings withdrawal, Indian statutory tax law requires your Permanent Account Number (PAN).
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-3.5 py-1 text-xs text-slate">
               {/* Three Educational Pillars */}
-              <div className="space-y-2.5 p-3 bg-black/[0.03] border border-black/10 rounded-xl">
+              <div className="space-y-2.5 p-3 bg-well border border-black/[0.08] rounded-xl">
                 <div className="flex items-start gap-2.5">
-                  <FileText className="w-4 h-4 text-lava shrink-0 mt-0.5" />
+                  <FileText className="w-4 h-4 text-cobalt shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-ink text-xs">Quarterly Form 26Q Statutory Fulfillment:</strong>
                     <p className="text-[11px] text-slate mt-0.5 leading-relaxed">

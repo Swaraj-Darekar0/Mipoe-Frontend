@@ -7,22 +7,23 @@ import { StatusPill } from "@/components/ui/PortalPrimitives";
 import { useToast } from "@/hooks/use-toast";
 import { createCampaign, uploadCampaignImage, getBrandProfile } from "@/lib/api";
 import { compressImage } from "@/utils/imageCompression";
+import { StudioPreviewRail } from "@/components/brand/StudioPreviewRail";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Sparkles,
-  Users,
-  Calendar,
-  Instagram,
-  Youtube,
-  Plus,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  CheckCircle2,
-  ShieldCheck,
-  FileText,
-  Link2,
-} from "lucide-react";
+  Alert02Icon,
+  ArrowDown01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Delete02Icon,
+  InstagramIcon,
+  Layers01Icon,
+  Link01Icon,
+  PlusSignIcon,
+  Shield01Icon,
+  SparklesIcon,
+  UserMultipleIcon,
+  YoutubeIcon,
+} from "@hugeicons/core-free-icons";
 
 interface UgcCampaignBuilderProps {
   businessCategory?: string;
@@ -279,390 +280,413 @@ export const UgcCampaignBuilder: React.FC<UgcCampaignBuilderProps> = ({
   };
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] overflow-hidden">
-      {/* Header Banner */}
-      <div className="px-5 py-5 sm:px-6 border-b border-black/[0.08] bg-[#fafafb]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-20 lg:pb-6">
+      <div className="lg:col-span-7 w-full bg-white rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        {/* Header Banner */}
+        <div className="p-4 sm:p-5 border-b border-black/[0.08] bg-[#fafafb]">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0 border border-brand-blue/20">
-              <Sparkles className="w-5 h-5" />
+              <HugeiconsIcon icon={SparklesIcon} size={20} strokeWidth={1.8} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-ink">
-                  Launch UGC / Influencer Campaign
+                  UGC / Influencer Brief
                 </h2>
                 <StatusPill tone="brand">
                   <span className="inline-flex items-center gap-1">
-                    <Users className="w-3 h-3" />
+                    <HugeiconsIcon icon={UserMultipleIcon} size={12} strokeWidth={1.8} aria-hidden="true" />
                     Influencer / UGC
                   </span>
                 </StatusPill>
               </div>
-              <p className="text-xs text-slate mt-0.5">
-                Collaborate with verified creators to produce authentic user-generated content and drive real conversions.
+              <p className="font-helvetica text-xs text-slate mt-0.5">
+                Collaborate with verified creators to produce authentic short-form reels and drive conversions.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Form Body */}
+        <div className="p-4 sm:p-5 space-y-6">
+          {/* Cover Image Upload (16:9) */}
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+              Campaign Cover Banner (16:9)
+            </label>
+            <ImageCropInput
+              value={imagePreview || ""}
+              onChange={(file, previewUrl) => {
+                setImagePreview(previewUrl);
+                setImageFile(file);
+              }}
+              aspectRatio="16:9"
+              accent="brand"
+              label=""
+              placeholder="Upload 16:9 campaign cover image for creator feeds"
+              disabled={loading}
+            />
+            <p className="font-helvetica text-[11px] text-steel">
+              Recommended ratio 16:9 (1280×720px). Updates live in the preview card.
+            </p>
+          </div>
+
+          {/* Section 1: Campaign Details */}
+          <div className="space-y-4 pt-4 border-t border-black/[0.08]">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+              1. Campaign Identity &amp; Brief
+            </h3>
+
+            <div className="space-y-1.5">
+              <label className="block font-helvetica text-xs font-semibold text-ink">
+                Campaign Name <span className="text-brand-blue">*</span>
+              </label>
+              <Input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Summer Skincare Routine Review"
+                required
+                className="min-h-[44px] rounded-xl border-black/15 text-sm font-helvetica focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block font-helvetica text-xs font-semibold text-ink">
+                  Product / Niche Category
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-black/15 bg-white text-sm font-helvetica text-ink focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
+                >
+                  {getAvailableCampaignCategories().map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-helvetica text-xs font-semibold text-ink">
+                  Target Platform <span className="text-brand-blue">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2 min-h-[44px]">
+                  <button
+                    type="button"
+                    onClick={() => setPlatform("Instagram")}
+                    className={`flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl border text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                      platform === "Instagram"
+                        ? "bg-brand-blue/10 border-brand-blue text-brand-blue"
+                        : "bg-black/[0.02] border-black/10 text-slate hover:bg-black/[0.04]"
+                    }`}
+                  >
+                    <HugeiconsIcon icon={InstagramIcon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                    Instagram
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlatform("YouTube")}
+                    className={`flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl border text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                      platform === "YouTube"
+                        ? "bg-brand-blue/10 border-brand-blue text-brand-blue"
+                        : "bg-black/[0.02] border-black/10 text-slate hover:bg-black/[0.04]"
+                    }`}
+                  >
+                    <HugeiconsIcon icon={YoutubeIcon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                    YouTube
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block font-helvetica text-xs font-semibold text-ink">
+                Campaign Description / Goal
+              </label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your campaign goals, brand tone, key talking points, and audience expectations..."
+                rows={3}
+                className="w-full font-helvetica text-sm p-3 rounded-xl border border-black/15 bg-white text-ink placeholder:text-steel focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
+              />
+            </div>
+          </div>
+
+          {/* Section 2: Creator Follower Tier & CPV Payout */}
+          <div className="space-y-4 pt-4 border-t border-black/[0.08]">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+                2. Target Creator Tier &amp; CPV Rate
+              </h3>
+              <StatusPill tone="brand">
+                <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                  <HugeiconsIcon icon={Shield01Icon} size={12} strokeWidth={1.8} aria-hidden="true" />
+                  Min CPV: ₹{minCpv}
+                </span>
+              </StatusPill>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block font-helvetica text-xs font-semibold text-ink">
+                  Target Creator Follower Range
+                </label>
+                <select
+                  value={followerRange}
+                  onChange={(e) => setFollowerRange(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-black/15 bg-white text-sm font-helvetica text-ink focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
+                >
+                  {FOLLOWER_RANGES.map((tier) => (
+                    <option key={tier.value} value={tier.value}>
+                      {tier.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="font-helvetica text-[11px] text-steel">
+                  Only creators meeting this follower bracket can apply.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block font-helvetica text-xs font-semibold text-ink">
+                    CPV (Per 1,000 Views) ₹
+                  </label>
+                  <span className="font-mono text-[11px] font-semibold text-brand-blue">
+                    Multiples of ₹100
+                  </span>
+                </div>
+                <Input
+                  type="number"
+                  step={100}
+                  min={minCpv}
+                  value={displayCpv}
+                  onChange={handleCpvChange}
+                  onBlur={handleCpvBlur}
+                  placeholder={`Min ₹${minCpv}`}
+                  className="min-h-[44px] rounded-xl border-black/15 font-mono tabular-nums text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+                />
+                <p className="font-helvetica text-[11px] text-steel">
+                  Payout calculated per 1,000 verified views generated by accepted reels.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Product Asset Link & Creative Brief */}
+          <div className="space-y-4 pt-4 border-t border-black/[0.08]">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+              3. Product &amp; Creative Brief Link
+            </h3>
+
+            <div className="space-y-1.5">
+              <label className="block font-helvetica text-xs font-semibold text-ink">
+                Product / Creative Brief Link (Optional)
+              </label>
+              <div className="relative">
+                <Input
+                  type="url"
+                  value={assetLink}
+                  onChange={(e) => setAssetLink(e.target.value)}
+                  placeholder="https://yourbrand.com/products/xyz or Google Drive creative brief"
+                  className="min-h-[44px] rounded-xl border-black/15 pl-9 text-sm font-helvetica focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+                />
+                <HugeiconsIcon icon={Link01Icon} size={16} strokeWidth={1.8} className="text-steel absolute left-3 top-3.5" aria-hidden="true" />
+              </div>
+              <p className="font-helvetica text-[11px] text-steel">
+                Influencers use this link to inspect product specs, download brand assets, or request gifting.
+              </p>
+            </div>
+          </div>
+
+          {/* Section 4: Custom Influencer Guidelines */}
+          <div className="space-y-4 pt-4 border-t border-black/[0.08]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+                4. Influencer Guidelines &amp; Instructions
+              </h3>
+              <span className="font-mono text-[11px] text-steel tabular-nums">
+                {guidelines.length} guideline{guidelines.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+
+            <div className="bg-black/[0.02] p-3.5 sm:p-4 rounded-xl border border-black/[0.08] space-y-2.5">
+              {guidelines.map((item, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-steel w-5 shrink-0 text-center tabular-nums">
+                    {index + 1}.
+                  </span>
+                  <input
+                    type="text"
+                    value={item}
+                    onChange={(e) => handleUpdateGuideline(index, e.target.value)}
+                    placeholder={`Guideline #${index + 1}...`}
+                    className="flex-1 min-h-[40px] border border-black/15 rounded-lg px-3 py-1.5 font-helvetica text-xs sm:text-sm bg-white text-ink placeholder:text-steel focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
+                  />
+                  {guidelines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveGuideline(index)}
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center text-steel hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors duration-150 cursor-pointer shrink-0"
+                      title="Remove guideline"
+                      aria-label={`Remove guideline ${index + 1}`}
+                    >
+                      <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={handleAddGuideline}
+                className="mt-2 min-h-[40px] inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:bg-brand-blue/10 px-3 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
+              >
+                <HugeiconsIcon icon={PlusSignIcon} size={15} strokeWidth={2} aria-hidden="true" />
+                Add Guideline
+              </button>
+            </div>
+          </div>
+
+          {/* Section 5: Schedule & Advanced Rules */}
+          <div className="space-y-4 pt-4 border-t border-black/[0.08]">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
+              5. Schedule &amp; Advanced Rules
+            </h3>
+
+            <div className="space-y-1.5">
+              <label className="block font-helvetica text-xs font-semibold text-ink">
+                Campaign Deadline <span className="text-brand-blue">*</span>
+              </label>
+              <div className="relative">
+                <Input
+                  type="date"
+                  min={todayStr}
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  required
+                  className="min-h-[44px] rounded-xl border-black/15 pl-9 font-mono text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+                />
+                <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={1.8} className="text-steel absolute left-3 top-3.5" aria-hidden="true" />
+              </div>
+              <p className="font-helvetica text-[11px] text-steel">
+                Last date for creators to submit approved content.
+              </p>
+            </div>
+
+            {/* Optional Advanced Accordion */}
+            <div className="border border-black/10 rounded-xl overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={isAdvancedOpen}
+                onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+                className="w-full min-h-[44px] flex items-center justify-between p-3.5 text-left text-xs font-semibold text-ink hover:bg-black/[0.02] transition-colors duration-150 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <HugeiconsIcon icon={Layers01Icon} size={15} strokeWidth={1.8} className="text-brand-blue" aria-hidden="true" />
+                  Advanced Tags &amp; Audio Rules (Optional)
+                </span>
+                <HugeiconsIcon
+                  icon={ArrowDown01Icon}
+                  size={16}
+                  strokeWidth={1.8}
+                  className={`text-steel transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+                    isAdvancedOpen ? "rotate-180 text-ink" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <div className="inline-drawer-grid" data-open={isAdvancedOpen ? "true" : "false"} aria-hidden={!isAdvancedOpen}>
+                <div className="inline-drawer-inner">
+                  <div className="p-4 bg-[#fafafb] border-t border-black/[0.08] space-y-3">
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-slate">
+                        Mandatory Hashtags
+                      </label>
+                      <Input
+                        type="text"
+                        value={hashtag}
+                        onChange={(e) => setHashtag(e.target.value)}
+                        placeholder="#BrandName #Sponsored #SummerLook"
+                        className="min-h-[40px] rounded-lg border-black/15 text-xs bg-white focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-slate">
+                        Sound / Audio Track Link
+                      </label>
+                      <Input
+                        type="text"
+                        value={audio}
+                        onChange={(e) => setAudio(e.target.value)}
+                        placeholder="https://instagram.com/reels/audio/... or trending audio name"
+                        className="min-h-[40px] rounded-lg border-black/15 text-xs bg-white focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Alerts */}
+          {error && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-500/25 flex items-center gap-2.5 text-xs text-rose-700">
+              <HugeiconsIcon icon={Alert02Icon} size={16} strokeWidth={1.8} className="text-rose-600 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {success && (
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/25 flex items-center gap-2.5 text-xs text-emerald-700">
+              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} strokeWidth={1.8} className="text-emerald-600 shrink-0" aria-hidden="true" />
+              <span>{success}</span>
+            </div>
+          )}
+
+          {/* Footer Actions */}
+          <div className="pt-4 border-t border-black/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel ? onCancel : () => navigate("/brand/dashboard")}
+              disabled={loading}
+              className="w-full sm:w-auto min-h-[44px] text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="brand"
+              disabled={loading}
+              className="w-full sm:w-auto min-h-[44px] text-xs lg:hidden"
+            >
+              {loading ? "Launching Campaign..." : "Launch UGC Campaign"}
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Form Body */}
-      <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-6">
-        {/* Cover Image Upload (16:9) */}
-        <div className="space-y-1.5">
-          <label className="block font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-            Campaign Cover Banner (16:9)
-          </label>
-          <ImageCropInput
-            value={imagePreview || ""}
-            onChange={(file, previewUrl) => {
-              setImagePreview(previewUrl);
-              setImageFile(file);
-            }}
-            aspectRatio="16:9"
-            accent="brand"
-            label=""
-            placeholder="Upload 16:9 campaign cover image for creator feeds"
-            disabled={loading}
-          />
-          <p className="text-[11px] text-steel">
-            Recommended ratio 16:9 (1280×720px). Supports JPG, PNG, or WebP up to 5MB.
-          </p>
-        </div>
-
-        {/* Section 1: Campaign Details */}
-        <div className="space-y-4 pt-4 border-t border-black/[0.08]">
-          <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-            1. Campaign Details
-          </h3>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              Campaign Name <span className="text-brand-blue">*</span>
-            </label>
-            <Input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Summer Skincare Routine Review"
-              required
-              className="rounded-xl border-black/15 text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-ink">
-                Product / Niche Category
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-black/15 bg-white text-sm text-ink focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
-              >
-                {getAvailableCampaignCategories().map((cat) => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-ink">
-                Target Platform <span className="text-brand-blue">*</span>
-              </label>
-              <div className="grid grid-cols-2 gap-2 h-10">
-                <button
-                  type="button"
-                  onClick={() => setPlatform("Instagram")}
-                  className={`flex items-center justify-center gap-1.5 px-3 rounded-xl border text-xs font-semibold transition-colors duration-150 cursor-pointer ${
-                    platform === "Instagram"
-                      ? "bg-brand-blue/10 border-brand-blue text-brand-blue"
-                      : "bg-black/[0.02] border-black/10 text-slate hover:bg-black/[0.04]"
-                  }`}
-                >
-                  <Instagram className="w-3.5 h-3.5" />
-                  Instagram
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPlatform("YouTube")}
-                  className={`flex items-center justify-center gap-1.5 px-3 rounded-xl border text-xs font-semibold transition-colors duration-150 cursor-pointer ${
-                    platform === "YouTube"
-                      ? "bg-brand-blue/10 border-brand-blue text-brand-blue"
-                      : "bg-black/[0.02] border-black/10 text-slate hover:bg-black/[0.04]"
-                  }`}
-                >
-                  <Youtube className="w-3.5 h-3.5" />
-                  YouTube
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              Campaign Description / Goal
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your campaign goals, brand tone, key talking points, and audience expectations..."
-              rows={3}
-              className="w-full text-sm p-3 rounded-xl border border-black/15 bg-white text-ink placeholder:text-steel focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
-            />
-          </div>
-        </div>
-
-        {/* Section 2: Creator Follower Tier & CPV Payout */}
-        <div className="space-y-4 pt-4 border-t border-black/[0.08]">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-              2. Target Creator Tier & CPV Rate
-            </h3>
-            <StatusPill tone="brand">
-              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                <ShieldCheck className="w-3 h-3" />
-                Min CPV: ₹{minCpv}
-              </span>
-            </StatusPill>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-ink">
-                Target Creator Follower Range
-              </label>
-              <select
-                value={followerRange}
-                onChange={(e) => setFollowerRange(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-black/15 bg-white text-sm text-ink focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
-              >
-                {FOLLOWER_RANGES.map((tier) => (
-                  <option key={tier.value} value={tier.value}>
-                    {tier.label}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-steel">
-                Only creators meeting this follower bracket can apply.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-ink">
-                  CPV (Per 1,000 Views) ₹
-                </label>
-                <span className="font-mono text-[11px] font-semibold text-brand-blue">
-                  Multiples of ₹100
-                </span>
-              </div>
-              <Input
-                type="number"
-                step={100}
-                min={minCpv}
-                value={displayCpv}
-                onChange={handleCpvChange}
-                onBlur={handleCpvBlur}
-                placeholder={`Min ₹${minCpv}`}
-                className="rounded-xl border-black/15 font-mono tabular-nums text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-              />
-              <p className="text-[11px] text-steel">
-                Payout calculated per 1,000 verified views generated by accepted reels.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Section 3: Product Asset Link & Creative Brief */}
-        <div className="space-y-4 pt-4 border-t border-black/[0.08]">
-          <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-            3. Product & Creative Brief Link
-          </h3>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              Product / Creative Brief Link (Optional)
-            </label>
-            <div className="relative">
-              <Input
-                type="url"
-                value={assetLink}
-                onChange={(e) => setAssetLink(e.target.value)}
-                placeholder="https://yourbrand.com/products/xyz or Google Drive creative brief"
-                className="rounded-xl border-black/15 pl-9 text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-              />
-              <Link2 className="w-4 h-4 text-steel absolute left-3 top-3" />
-            </div>
-            <p className="text-[11px] text-steel">
-              Influencers will use this link to inspect product specs, download branding assets, or submit address requests for gifting.
-            </p>
-          </div>
-        </div>
-
-        {/* Section 4: Custom Influencer Guidelines */}
-        <div className="space-y-4 pt-4 border-t border-black/[0.08]">
-          <div className="flex items-center justify-between">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-              4. Influencer Guidelines & Instructions
-            </h3>
-            <span className="font-mono text-[11px] text-steel tabular-nums">
-              {guidelines.length} guideline{guidelines.length !== 1 ? "s" : ""}
-            </span>
-          </div>
-
-          <div className="bg-black/[0.02] p-4 rounded-xl border border-black/[0.08] space-y-2.5">
-            {guidelines.map((item, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-steel w-5 shrink-0 text-center tabular-nums">
-                  {index + 1}.
-                </span>
-                <input
-                  type="text"
-                  value={item}
-                  onChange={(e) => handleUpdateGuideline(index, e.target.value)}
-                  placeholder={`Guideline #${index + 1}...`}
-                  className="flex-1 border border-black/15 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white text-ink placeholder:text-steel focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-150"
-                />
-                {guidelines.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveGuideline(index)}
-                    className="p-1.5 text-steel hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors duration-150 cursor-pointer"
-                    title="Remove guideline"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            ))}
-
-            <button
-              type="button"
-              onClick={handleAddGuideline}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:bg-brand-blue/10 px-3 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Guideline
-            </button>
-          </div>
-        </div>
-
-        {/* Section 5: Schedule & Advanced Rules */}
-        <div className="space-y-4 pt-4 border-t border-black/[0.08]">
-          <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-steel">
-            5. Schedule & Advanced Rules
-          </h3>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              Campaign Deadline <span className="text-brand-blue">*</span>
-            </label>
-            <div className="relative">
-              <Input
-                type="date"
-                min={todayStr}
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                required
-                className="rounded-xl border-black/15 pl-9 font-mono text-sm focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-              />
-              <Calendar className="w-4 h-4 text-steel absolute left-3 top-3" />
-            </div>
-            <p className="text-[11px] text-steel">
-              Last date for creators to submit approved content.
-            </p>
-          </div>
-
-          {/* Optional Advanced Accordion */}
-          <div className="border border-black/10 rounded-xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-              className="w-full flex items-center justify-between p-3.5 text-left text-xs font-semibold text-ink hover:bg-black/[0.02] transition-colors duration-150 cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-brand-blue" />
-                Advanced Tags & Audio Rules (Optional)
-              </span>
-              {isAdvancedOpen ? (
-                <ChevronUp className="w-4 h-4 text-steel" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-steel" />
-              )}
-            </button>
-
-            {isAdvancedOpen && (
-              <div className="p-4 bg-[#fafafb] border-t border-black/[0.08] space-y-3">
-                <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate">
-                    Mandatory Hashtags
-                  </label>
-                  <Input
-                    type="text"
-                    value={hashtag}
-                    onChange={(e) => setHashtag(e.target.value)}
-                    placeholder="#BrandName #Sponsored #SummerLook"
-                    className="rounded-lg border-black/15 text-xs bg-white focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate">
-                    Sound / Audio Track Link
-                  </label>
-                  <Input
-                    type="text"
-                    value={audio}
-                    onChange={(e) => setAudio(e.target.value)}
-                    placeholder="https://instagram.com/reels/audio/... or trending audio name"
-                    className="rounded-lg border-black/15 text-xs bg-white focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Alerts */}
-        {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-500/25 flex items-center gap-2.5 text-xs text-rose-700">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {success && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/25 flex items-center gap-2.5 text-xs text-emerald-700">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{success}</span>
-          </div>
-        )}
-
-        {/* Footer Actions */}
-        <div className="pt-4 border-t border-black/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel ? onCancel : () => navigate("/brand/dashboard")}
-            disabled={loading}
-            className="w-full sm:w-auto text-xs"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="brand"
-            disabled={loading}
-            className="w-full sm:w-auto text-xs"
-          >
-            {loading ? "Launching Campaign..." : "Launch UGC Campaign"}
-          </Button>
-        </div>
-      </form>
-    </div>
+      {/* Right Sticky Preview & Economics Estimator */}
+      <StudioPreviewRail
+        mode="influencer"
+        name={name}
+        description={description}
+        category={category}
+        platform={platform}
+        cpv={cpv}
+        imagePreview={imagePreview}
+        deadline={deadline}
+        followerRange={followerRange}
+        rulesCount={guidelines.filter((g) => g.trim()).length}
+        loading={loading}
+      />
+    </form>
   );
 };
 

@@ -13,7 +13,7 @@ const buttonVariants = cva(
         default: "bg-ink text-white hover:bg-charcoal",
         ink: "bg-ink text-white hover:bg-charcoal",
         brand: "bg-brand-blue text-white hover:bg-brand-blue/90",
-        creator: "bg-lava text-white hover:bg-lava/90",
+        creator: "bg-obsidian text-white hover:bg-cobalt active:bg-cobalt-hover focus-visible:ring-cobalt/35",
         destructive:
           "bg-rose-600 text-white hover:bg-rose-700",
         outline:

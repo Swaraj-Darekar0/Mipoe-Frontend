@@ -22,9 +22,22 @@ export interface PathSamples {
 
 export interface CapsuleGuide {
   d: string;
+  forwardD: string;
+  reversedD: string;
+  isReversed: boolean;
+  bodyLen: number;
+  centerX: number;
+  centerY: number;
+  capsuleAngle: number;
   thumbX: number;
   thumbY: number;
   thumbAngle: number;
+}
+
+export interface FlipPoint {
+  s: number;
+  fromReversed: boolean;
+  toReversed: boolean;
 }
 
 const r1 = (n: number): number => Math.round(n * 10) / 10;
@@ -131,9 +144,74 @@ export function buildCurvedCapsuleD(
   return d;
 }
 
+const pathDFromPts = (pts: ReadonlyArray<{ x: number; y: number }>): string => {
+  let d = `M ${r1(pts[0].x)} ${r1(pts[0].y)}`;
+  for (let i = 1; i < pts.length; i++) {
+    d += ` L ${r1(pts[i].x)} ${r1(pts[i].y)}`;
+  }
+  return d;
+};
+
 /**
- * Builds an oriented centerline path for SVG `<textPath>` so text inside the capsule
- * bends with ribbon curvature while remaining right-side up (reading left-to-right).
+ * Evaluates whether a capsule centered at `centerS` needs reversed reading order
+ * to remain upright, using a 3px horizontal hysteresis band so near-vertical
+ * S-bends (especially on compact mobile scenes) never trigger jittery double-flips.
+ */
+export function shouldReverseAtPosition(
+  samples: PathSamples,
+  centerS: number,
+  bodyLen: number,
+  prevReversed?: boolean
+): boolean {
+  const { xs, ys, res, totalLength } = samples;
+  const maxIdx = xs.length - 1;
+  const halfLen = bodyLen / 2;
+
+  const sStart = Math.max(0, Math.min(totalLength, centerS + halfLen));
+  const sEnd = Math.max(0, Math.min(totalLength, centerS - halfLen));
+  const k0 = Math.min(maxIdx, Math.max(0, Math.round(sStart / res)));
+  const k1 = Math.min(maxIdx, Math.max(0, Math.round(sEnd / res)));
+
+  const dx = xs[k1] - xs[k0];
+  const dy = ys[k1] - ys[k0];
+
+  const HYST = 14.0;
+  if (dx < -HYST) return true;
+  if (dx > HYST) return false;
+  if (prevReversed !== undefined) {
+    return prevReversed;
+  }
+  return dx < -0.5 || (Math.abs(dx) <= 0.5 && dy < 0);
+}
+
+/**
+ * Scans the ribbon span `[0, maxS]` once at mount to locate every genuine
+ * orientation-flip point along the loop (handles both desktop and mobile scenes).
+ */
+export function findRibbonFlipPoints(
+  samples: PathSamples,
+  maxS: number,
+  capsuleLength: number,
+  capsuleHeight: number
+): FlipPoint[] {
+  const bodyLen = Math.max(capsuleHeight * 0.4, capsuleLength - capsuleHeight);
+  const flips: FlipPoint[] = [];
+  let prev = shouldReverseAtPosition(samples, 0, bodyLen);
+
+  for (let s = 2; s <= maxS; s += 2) {
+    const curr = shouldReverseAtPosition(samples, s, bodyLen, prev);
+    if (curr !== prev) {
+      flips.push({ s, fromReversed: prev, toReversed: curr });
+      prev = curr;
+    }
+  }
+  return flips;
+}
+
+/**
+ * Builds paired centerline paths (`forwardD` and `reversedD`) for SVG `<textPath>`
+ * so text can morph smoothly between orientations without snapping, while keeping
+ * the thumbnail anchored consistently to the physical leading end of the capsule.
  */
 export function buildCapsuleCenterline(
   samples: PathSamples,
@@ -148,47 +226,48 @@ export function buildCapsuleCenterline(
   const stepSize = bodyLen / (steps - 1);
   const maxIdx = xs.length - 1;
 
-  const pts: Array<{ x: number; y: number }> = [];
+  const forwardPts: Array<{ x: number; y: number }> = [];
   for (let i = 0; i < steps; i++) {
-    // Option 1: Sample along continuous physical direction from leading front to trailing rear
+    // Physical travel direction: leading front (centerS + halfLen) -> trailing rear (centerS - halfLen)
     const currS = Math.max(0, Math.min(totalLength, centerS + halfLen - i * stepSize));
     const k = Math.min(maxIdx, Math.max(0, Math.round(currS / res)));
-    pts.push({ x: xs[k], y: ys[k] });
+    forwardPts.push({ x: xs[k], y: ys[k] });
   }
 
-  // Reading direction & SVG textPath upright orientation:
-  // In SVG <textPath>, glyphs stand perpendicular to the tangent vector (dx, dy).
-  // If dx < 0 (moving leftwards in screen coordinates), SVG renders glyphs upside-down.
-  // To ensure text and thumbnail icons are ALWAYS upright and readable:
-  // 1. Maintain left-to-right reading order (dx >= 0) across all horizontal and diagonal slopes.
-  // 2. For vertical segments (|dx| <= 0.5), maintain top-to-bottom reading order (dy > 0).
-  const pStart = pts[0];
-  const pEnd = pts[pts.length - 1];
+  const reversedPts = [...forwardPts].reverse();
+
+  const pStart = forwardPts[0];
+  const pEnd = forwardPts[forwardPts.length - 1];
   const dx = pEnd.x - pStart.x;
   const dy = pEnd.y - pStart.y;
-  const shouldReverse = dx < -0.5 || (Math.abs(dx) <= 0.5 && dy < 0);
-  if (shouldReverse) {
-    pts.reverse();
-  }
+  const isReversed = dx < -0.5 || (Math.abs(dx) <= 0.5 && dy < 0);
 
+  const forwardD = pathDFromPts(forwardPts);
+  const reversedD = pathDFromPts(reversedPts);
+  const d = isReversed ? reversedD : forwardD;
 
-  let d = `M ${r1(pts[0].x)} ${r1(pts[0].y)}`;
-  for (let i = 1; i < pts.length; i++) {
-    d += ` L ${r1(pts[i].x)} ${r1(pts[i].y)}`;
-  }
-
-  // Thumbnail anchor point on visual front/leading end of capsule
-  const p0 = pts[0];
-  const p1 = pts[1] || pts[0];
-  const tdx = p1.x - p0.x;
-  const tdy = p1.y - p0.y;
-  const thumbAngle = (Math.atan2(tdy, tdx) * 180) / Math.PI;
-
+  // Lock thumbnail strictly to physical leading end (forwardPts[0]) so it NEVER jumps
+  // to the opposite side of the pill when reading orientation flips around the loop.
+  const p0 = forwardPts[0];
+  const p1 = forwardPts[1] || forwardPts[0];
+  const thumbAngle = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
   const thumbX = r1(p0.x);
   const thumbY = r1(p0.y);
 
+  const midIdx = Math.floor(forwardPts.length / 2);
+  const centerX = r1(forwardPts[midIdx].x);
+  const centerY = r1(forwardPts[midIdx].y);
+  const capsuleAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+
   return {
     d,
+    forwardD,
+    reversedD,
+    isReversed,
+    bodyLen,
+    centerX,
+    centerY,
+    capsuleAngle,
     thumbX,
     thumbY,
     thumbAngle,

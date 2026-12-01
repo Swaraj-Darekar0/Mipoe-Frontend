@@ -299,13 +299,13 @@ const CompleteProfile = () => {
           </div>
         }
         sidebarFooter={
-          <div className="space-y-2 text-xs text-slate">
+          <div className="space-y-2 text-xs text-slate font-helvetica">
             <p className="flex items-center gap-1.5">
-              <Palette className="w-3.5 h-3.5 text-lava shrink-0" />
-              Custom Gen-Z identity & lookbook
+              <Palette className="w-3.5 h-3.5 text-cobalt shrink-0" />
+              Custom creator identity & lookbook
             </p>
             <p className="flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-lava shrink-0" />
+              <Lock className="w-3.5 h-3.5 text-cobalt shrink-0" />
               All data encrypted end-to-end
             </p>
             <p className="flex items-center gap-1.5">
@@ -323,12 +323,12 @@ const CompleteProfile = () => {
                   Step 01 // Channel Identity
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink">Personal & Channel Information</h3>
-                <p className="text-xs text-slate">Tell us how you would like to be identified on sellr.</p>
+                <p className="font-helvetica text-xs text-slate">Tell us how you would like to be identified on sellr.</p>
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="nickname" className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-lava" /> Display Name / Nickname
+                  <User className="h-3.5 w-3.5 text-cobalt" /> Display Name / Nickname
                 </label>
                 <Input
                   id="nickname"
@@ -344,7 +344,7 @@ const CompleteProfile = () => {
 
               <div className="space-y-1.5">
                 <label htmlFor="phone" className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-lava" /> Phone Number
+                  <Phone className="h-3.5 w-3.5 text-cobalt" /> Phone Number
                 </label>
                 <Input
                   id="phone"
@@ -360,7 +360,7 @@ const CompleteProfile = () => {
 
               <div className="space-y-1.5">
                 <label htmlFor="bio" className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-lava" /> Channel Bio
+                  <FileText className="h-3.5 w-3.5 text-cobalt" /> Channel Bio
                 </label>
                 <Textarea
                   id="bio"
@@ -439,11 +439,11 @@ const CompleteProfile = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
-                    <Palette className="h-3.5 w-3.5 text-lava" /> Select Profile Avatar
+                    <Palette className="h-3.5 w-3.5 text-cobalt" /> Select Profile Avatar
                   </label>
                   <span className="text-[10px] font-mono text-slate">{PRESET_AVATARS.length} Curated Presets</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
                   {PRESET_AVATARS.map((av) => {
                     const isSelected = selectedAvatar === av.url;
                     return (
@@ -451,18 +451,18 @@ const CompleteProfile = () => {
                         type="button"
                         key={av.id}
                         onClick={() => setSelectedAvatar(av.url)}
-                        className={`group relative rounded-2xl overflow-hidden aspect-square border-2 transition-all p-1 text-left cursor-pointer ${
+                        className={`group relative rounded-2xl overflow-hidden aspect-square border-2 transition-colors duration-150 p-1 text-left cursor-pointer ${
                           isSelected
-                            ? "border-lava ring-2 ring-lava/30 scale-102 bg-lava/5"
-                            : "border-black/10 hover:border-black/30 hover:scale-101 bg-white"
+                            ? "border-cobalt ring-2 ring-cobalt/25 bg-cobalt/[0.04]"
+                            : "border-black/10 hover:border-black/30 bg-white"
                         }`}
                         title={av.name}
                       >
                         <div className="w-full h-full rounded-xl overflow-hidden bg-black/5">
-                          <img src={av.url} alt={av.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+                          <img src={av.url} alt={av.name} className="w-full h-full object-cover" />
                         </div>
                         {isSelected && (
-                          <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-lava text-white flex items-center justify-center shadow-xs">
+                          <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-cobalt text-white flex items-center justify-center shadow-xs">
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
                           </div>
                         )}
@@ -479,7 +479,7 @@ const CompleteProfile = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-steel flex items-center gap-1.5">
-                    <ImageIcon className="h-3.5 w-3.5 text-lava" /> Select Profile Banner
+                    <ImageIcon className="h-3.5 w-3.5 text-cobalt" /> Select Profile Banner
                   </label>
                   <span className="text-[10px] font-mono text-slate">Pinterest & Y2K Themes</span>
                 </div>
@@ -491,14 +491,14 @@ const CompleteProfile = () => {
                         type="button"
                         key={bn.id}
                         onClick={() => setSelectedBanner(bn.url)}
-                        className={`group relative rounded-xl overflow-hidden h-20 sm:h-22 border-2 transition-all text-left cursor-pointer ${
+                        className={`group relative rounded-xl overflow-hidden h-20 sm:h-22 border-2 transition-colors duration-150 text-left cursor-pointer ${
                           isSelected
-                            ? "border-lava ring-2 ring-lava/30 scale-[1.01]"
+                            ? "border-cobalt ring-2 ring-cobalt/25"
                             : "border-black/10 hover:border-black/30 bg-white"
                         }`}
                       >
                         <div
-                          className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full bg-cover bg-center"
                           style={{ backgroundImage: `url(${bn.url})` }}
                         >
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
@@ -508,7 +508,7 @@ const CompleteProfile = () => {
                               <p className="text-[10px] text-white/80 font-mono truncate">{bn.tag}</p>
                             </div>
                             {isSelected && (
-                              <div className="w-4 h-4 rounded-full bg-lava text-white flex items-center justify-center shrink-0 shadow-xs">
+                              <div className="w-4 h-4 rounded-full bg-cobalt text-white flex items-center justify-center shrink-0 shadow-xs">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
                               </div>
                             )}
@@ -594,7 +594,7 @@ const CompleteProfile = () => {
                       </>
                     ) : (
                       <>
-                        <Instagram className="h-4 w-4 mr-2 text-lava" />
+                        <Instagram className="h-4 w-4 mr-2 text-creator-pink" />
                         Connect Instagram Account
                       </>
                     )}
@@ -664,7 +664,7 @@ const CompleteProfile = () => {
                     <div className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
                     <span className="text-xs font-bold text-ink tracking-wide">Base L2 Smart Account</span>
                   </div>
-                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-lava/10 text-lava border border-lava/25">
+                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-cobalt/[0.08] text-cobalt border border-cobalt/20">
                     ERC-4337
                   </span>
                 </div>
@@ -696,7 +696,7 @@ const CompleteProfile = () => {
                         href={`https://sepolia.basescan.org/address/${walletAddress}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lava hover:underline inline-flex items-center gap-1 font-medium shrink-0"
+                        className="text-cobalt hover:underline inline-flex items-center gap-1 font-medium shrink-0"
                       >
                         BaseScan Explorer <ExternalLink className="w-3 h-3" />
                       </a>
@@ -704,15 +704,15 @@ const CompleteProfile = () => {
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5 py-2 text-xs text-slate">
-                    <Loader2 className="w-4 h-4 animate-spin text-lava shrink-0" />
+                    <Loader2 className="w-4 h-4 animate-spin text-cobalt shrink-0" />
                     <span>Provisioning smart contract account on Base Sepolia...</span>
                   </div>
                 )}
               </div>
 
               <div className="space-y-2.5">
-                <div className="p-3.5 bg-black/[0.02] border border-black/10 rounded-2xl flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-lava/10 text-lava shrink-0 mt-0.5">
+                <div className="p-3.5 bg-well border border-black/[0.08] rounded-2xl flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-cobalt/[0.08] text-cobalt shrink-0 mt-0.5">
                     <CreditCard className="w-4 h-4" />
                   </div>
                   <div>

@@ -468,77 +468,72 @@ const BrandTransactions = () => {
 
   return (
     <BrandLayout sidebar="none">
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PortalPageHeader
           eyebrow="02 // TREASURY LEDGER"
           title="Transaction"
           highlighted="History"
           accent="brand"
-          subtitle="Manage and track all your campaign payments, allocations, and capital refunds."
+          subtitle="Track campaign budget locks, creator payouts, and capital refunds."
           action={
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <Button
                 variant="brand"
-                size="sm"
                 onClick={openRefundModal}
-                className="gap-2 flex-1 sm:flex-initial"
+                className="group gap-2 min-h-[44px] flex-1 sm:flex-initial"
               >
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 icon-action-lift" />
                 Refund / Withdraw Funds
               </Button>
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => navigate("/brand/dashboard")}
-                className="gap-2 flex-1 sm:flex-initial"
+                className="group hidden md:inline-flex gap-2 min-h-[44px]"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 icon-action-back" />
                 Back to Dashboard
               </Button>
             </div>
           }
         />
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Stats Grid - 2-up on mobile */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <MetricCell
             label="Total Allocated"
             value={`₹${stats.totalAllocated.toLocaleString("en-IN")}`}
-            sublabel="Budget allocated to campaigns"
+            sublabel="Budget locked in pools"
             valueClassName="text-brand-blue"
           />
           <MetricCell
             label="Total Distributed"
             value={`₹${stats.totalDistributed.toLocaleString("en-IN")}`}
-            sublabel="Paid out to creators"
+            sublabel="Paid to creators"
             valueClassName="text-emerald-700"
           />
           <MetricCell
             label="Total Refunded"
             value={`₹${stats.totalRefunded.toLocaleString("en-IN")}`}
-            sublabel="Capital refunds issued"
+            sublabel="Capital returns issued"
           />
           <MetricCell
             label="Pending"
             value={stats.pending}
-            sublabel="Pending settlements"
+            sublabel="Awaiting settlement"
             valueClassName="text-amber-700"
           />
         </div>
 
-        {/* Filters */}
-        <Card className="border-black/10 bg-white">
-          <CardHeader>
-            <CardTitle className="font-display text-ink text-base">Filters</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Streamlined Single-Row Filter Toolbar */}
+        <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-col lg:flex-row lg:items-end gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
               <div>
-                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-2">
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-1.5">
                   Transaction Type
                 </label>
                 <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger>
+                  <SelectTrigger className="min-h-[44px] sm:min-h-[40px]">
                     <SelectValue placeholder="Select a type..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -553,11 +548,11 @@ const BrandTransactions = () => {
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-2">
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-1.5">
                   Status
                 </label>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger>
+                  <SelectTrigger className="min-h-[44px] sm:min-h-[40px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -570,11 +565,11 @@ const BrandTransactions = () => {
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-2">
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-steel mb-1.5">
                   Campaign
                 </label>
                 <Select value={campaignFilter} onValueChange={setCampaignFilter}>
-                  <SelectTrigger>
+                  <SelectTrigger className="min-h-[44px] sm:min-h-[40px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -592,19 +587,16 @@ const BrandTransactions = () => {
               </div>
             </div>
 
-            <div className="flex justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={exportToCSV}
-                className="w-full sm:w-auto gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Export CSV
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+            <Button
+              variant="outline"
+              onClick={exportToCSV}
+              className="w-full lg:w-auto min-h-[44px] sm:min-h-[40px] gap-2 shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              Export CSV
+            </Button>
+          </div>
+        </div>
 
         {/* Transactions Table */}
         <Card className="border-black/10 bg-white">

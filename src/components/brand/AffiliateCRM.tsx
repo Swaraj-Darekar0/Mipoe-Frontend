@@ -122,7 +122,7 @@ export const AffiliateCRM: React.FC = () => {
       {!selectedPartner ? (
         <>
           {/* Dashboard Stats */}
-          <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <MetricCell
               label="Total Partners"
               value={`${totalPartners} Creator(s)`}
@@ -460,7 +460,7 @@ export const AffiliateCRM: React.FC = () => {
             {/* Right side: click logs and conversion logs tabs */}
             <div className="lg:col-span-2 space-y-6">
               {/* Partner Aggregated Stats */}
-              <div className="bg-white border border-black/10 rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white border border-black/10 rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                 <MetricCell
                   label="Clicks"
                   value={selectedPartner.total_clicks.toLocaleString()}
@@ -473,6 +473,7 @@ export const AffiliateCRM: React.FC = () => {
                   label="Earnings"
                   value={`₹${selectedPartner.total_commission.toLocaleString()}`}
                   valueClassName="text-brand-blue"
+                  className="col-span-2 sm:col-span-1"
                 />
               </div>
 

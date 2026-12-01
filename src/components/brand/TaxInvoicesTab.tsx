@@ -4,18 +4,20 @@ import { Input } from "@/components/ui/input";
 import { StatusPill } from "@/components/ui/PortalPrimitives";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Building2,
-  ReceiptText,
-  CheckCircle2,
-  ShieldCheck,
-  FileSpreadsheet,
   Info,
-  Edit3,
-  Copy,
-  Printer,
-  X,
   Loader2,
 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Building03Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Copy01Icon,
+  Download01Icon,
+  Edit02Icon,
+  Invoice01Icon,
+  Shield01Icon,
+} from "@hugeicons/core-free-icons";
 import {
   getBrandTaxInvoices,
   updateBrandTaxDetails,
@@ -348,18 +350,18 @@ export const TaxInvoicesTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-              GST & Tax Invoices (ITC)
+              GST &amp; Tax Invoices (ITC)
             </h2>
             <StatusPill tone="success">B2B Credit Ready</StatusPill>
           </div>
-          <p className="text-slate text-xs mt-1">
-            Link your company's 15-digit GSTIN to claim 100% Input Tax Credit (18% ITC) on your campaign spend and download GSTR-1 compliant invoices.
+          <p className="font-helvetica text-slate text-xs sm:text-sm mt-1">
+            Link your company&apos;s 15-digit GSTIN to claim 100% Input Tax Credit (18% ITC) on your campaign spend and download GSTR-1 compliant invoices.
           </p>
         </div>
 
@@ -368,25 +370,25 @@ export const TaxInvoicesTab: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={handleExportGstr1}
-            className="flex items-center gap-2 text-xs font-semibold shrink-0"
+            className="min-h-[44px] sm:min-h-[38px] flex items-center gap-2 text-xs font-semibold shrink-0"
           >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.8} className="text-emerald-700" aria-hidden="true" />
             Export GSTR-1 Statement (.CSV)
           </Button>
         )}
       </div>
 
       {/* Grid: GSTIN Setup Card / Verified View & Benefit Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: GST Registration Card */}
-        <div className="lg:col-span-2 bg-white border border-black/10 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+        <div className="lg:col-span-2 bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           {hasGstin && !isEditing ? (
             /* VERIFIED ACTIVE ENTITY VIEW */
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/10">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
+                  <div className="size-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <HugeiconsIcon icon={Shield01Icon} size={20} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +399,7 @@ export const TaxInvoicesTab: React.FC = () => {
                         GST Registered
                       </StatusPill>
                     </div>
-                    <p className="text-[11px] text-slate">
+                    <p className="font-helvetica text-[11px] text-slate">
                       Official B2B tax profile active on sellr.
                     </p>
                   </div>
@@ -407,9 +409,9 @@ export const TaxInvoicesTab: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsEditing(true)}
-                  className="h-8 text-xs font-semibold gap-1.5"
+                  className="min-h-[44px] sm:min-h-[36px] text-xs font-semibold gap-1.5"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <HugeiconsIcon icon={Edit02Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
                   Edit Details
                 </Button>
               </div>
@@ -429,9 +431,9 @@ export const TaxInvoicesTab: React.FC = () => {
                       onClick={() =>
                         handleCopy(taxInfo.gstin || gstin, "GSTIN")
                       }
-                      className="text-steel hover:text-ink p-1 rounded transition-colors duration-150 shrink-0"
+                      className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center text-steel hover:text-ink rounded-lg hover:bg-black/[0.04] transition-colors duration-150 shrink-0 cursor-pointer"
                     >
-                      <Copy className="w-3.5 h-3.5" />
+                      <HugeiconsIcon icon={Copy01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -458,13 +460,13 @@ export const TaxInvoicesTab: React.FC = () => {
                 <span className="font-mono text-[10px] text-steel uppercase tracking-wider font-medium block">
                   Registered Billing Address
                 </span>
-                <p className="text-xs text-ink leading-relaxed font-medium">
+                <p className="font-helvetica text-xs text-ink leading-relaxed font-medium">
                   {taxInfo.billing_address || billingAddress}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <div className="flex items-center gap-2 text-xs font-helvetica text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} strokeWidth={1.8} className="shrink-0 text-emerald-700" aria-hidden="true" />
                 <span>
                   All past and future campaign budget deposits are automatically mapped to this GSTIN for your quarterly GSTR-1 filings.
                 </span>
@@ -476,7 +478,7 @@ export const TaxInvoicesTab: React.FC = () => {
               <div className="flex items-center justify-between pb-4 border-b border-black/10">
                 <div className="flex items-center gap-3">
                   <div className="size-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 text-brand-blue flex items-center justify-center shrink-0">
-                    <Building2 className="w-5 h-5" />
+                    <HugeiconsIcon icon={Building03Icon} size={20} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-display font-bold text-sm text-ink">
@@ -484,7 +486,7 @@ export const TaxInvoicesTab: React.FC = () => {
                         ? "Edit B2B Tax Registration"
                         : "Link Company GSTIN"}
                     </h3>
-                    <p className="text-[11px] text-slate">
+                    <p className="font-helvetica text-[11px] text-slate">
                       Enter your 15-character GSTIN. Your 10-digit PAN is auto-extracted.
                     </p>
                   </div>
@@ -495,9 +497,9 @@ export const TaxInvoicesTab: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsEditing(false)}
-                    className="h-8 text-xs text-slate hover:text-ink gap-1"
+                    className="min-h-[44px] sm:min-h-[36px] text-xs text-slate hover:text-ink gap-1"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
                     Cancel
                   </Button>
                 )}
@@ -549,7 +551,7 @@ export const TaxInvoicesTab: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-emerald-700 font-medium ml-auto text-[11px]">
-                      <ShieldCheck className="w-4 h-4" />
+                      <HugeiconsIcon icon={Shield01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
                       Format Validated
                     </div>
                   </div>
@@ -615,16 +617,16 @@ export const TaxInvoicesTab: React.FC = () => {
         </div>
 
         {/* Right: How ITC Works Info Card */}
-        <div className="bg-[#fafafb] border border-black/10 rounded-2xl p-6 flex flex-col justify-between shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+        <div className="bg-[#fafafb] border border-black/10 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-brand-blue font-mono font-bold text-[11px] uppercase tracking-wider">
-              <ReceiptText className="w-4 h-4" />
+              <HugeiconsIcon icon={Invoice01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
               Tax Benefit Breakdown
             </div>
             <h4 className="font-display font-bold text-ink text-base leading-snug">
               Save 18% on your creator campaign spend via Input Tax Credit.
             </h4>
-            <p className="text-xs text-slate leading-relaxed">
+            <p className="font-helvetica text-xs text-slate leading-relaxed">
               When depositing INR into your campaign float via UPI or Base L2, an official B2B invoice is generated. Your company can claim the full 18% GST component against your output tax liability.
             </p>
 
@@ -658,10 +660,10 @@ export const TaxInvoicesTab: React.FC = () => {
       </div>
 
       {/* Invoices List Table */}
-      <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-4">
+      <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/10">
           <div className="flex items-center gap-2.5">
-            <ReceiptText className="w-4 h-4 text-steel" />
+            <HugeiconsIcon icon={Invoice01Icon} size={16} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
             <h3 className="font-display font-bold text-sm text-ink">
               Completed Deposit Invoices
             </h3>
@@ -682,12 +684,12 @@ export const TaxInvoicesTab: React.FC = () => {
         ) : invoices.length === 0 ? (
           <div className="text-center py-12 space-y-2">
             <div className="size-12 rounded-full bg-black/[0.03] border border-black/10 text-steel flex items-center justify-center mx-auto">
-              <ReceiptText className="w-6 h-6" />
+              <HugeiconsIcon icon={Invoice01Icon} size={24} strokeWidth={1.6} aria-hidden="true" />
             </div>
             <p className="font-display font-semibold text-sm text-ink">
               No deposit invoices found
             </p>
-            <p className="text-xs text-slate max-w-sm mx-auto">
+            <p className="font-helvetica text-xs text-slate max-w-sm mx-auto">
               Whenever you deposit funds into your brand campaign budget via UPI or Base L2, tax-compliant B2B invoices will appear here automatically.
             </p>
           </div>
@@ -710,7 +712,7 @@ export const TaxInvoicesTab: React.FC = () => {
                     </div>
                     <StatusPill tone="success">{inv.status}</StatusPill>
                   </div>
-                  <p className="text-ink font-medium">{inv.description}</p>
+                  <p className="font-helvetica text-ink font-medium">{inv.description}</p>
                   <div className="grid grid-cols-3 gap-2 bg-black/[0.03] border border-black/[0.06] rounded-lg p-2.5">
                     <div>
                       <span className="font-mono text-[9px] text-steel uppercase block">
@@ -750,9 +752,9 @@ export const TaxInvoicesTab: React.FC = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => handleDownloadInvoice(inv)}
-                    className="w-full text-xs text-brand-blue gap-1.5"
+                    className="w-full min-h-[44px] text-xs text-brand-blue gap-1.5"
                   >
-                    <Printer className="w-3.5 h-3.5" />
+                    <HugeiconsIcon icon={Download01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
                     Print / PDF
                   </Button>
                 </div>
@@ -788,7 +790,7 @@ export const TaxInvoicesTab: React.FC = () => {
                           ? new Date(inv.date).toLocaleDateString("en-IN")
                           : "Recent"}
                       </td>
-                      <td className="py-3 px-3 text-ink font-medium">
+                      <td className="py-3 px-3 font-helvetica text-ink font-medium">
                         <div>{inv.description}</div>
                         {inv.external_txn_id && (
                           <div className="font-mono text-[10px] text-steel">
@@ -822,9 +824,9 @@ export const TaxInvoicesTab: React.FC = () => {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDownloadInvoice(inv)}
-                          className="h-7 text-xs text-brand-blue hover:bg-brand-blue/10 font-semibold gap-1"
+                          className="h-8 text-xs text-brand-blue hover:bg-brand-blue/10 font-semibold gap-1.5"
                         >
-                          <Printer className="w-3.5 h-3.5" />
+                          <HugeiconsIcon icon={Download01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
                           Print / PDF
                         </Button>
                       </td>

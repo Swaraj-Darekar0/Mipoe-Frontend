@@ -1,30 +1,29 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { 
-  fetchAllCampaigns, 
-  getCreatorAffiliateCampaigns, 
-  Campaign, 
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowLeft01Icon,
+  FilterHorizontalIcon,
+  Login03Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import {
+  fetchAllCampaigns,
+  getCreatorAffiliateCampaigns,
+  Campaign,
   CreatorAffiliateCampaign,
-  getUserId 
+  getUserId,
 } from "@/lib/api";
 import CampaignCard from "@/components/creator/CampaignCard";
 import { AffiliateCampaignCard } from "@/components/creator/AffiliateCampaignCard";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  LogIn
-} from "lucide-react";
-import gsap from "gsap";
-import SquishyHeadline from "@/components/Home/persona/SquishyHeadline";
-import type { HeadlineLine } from "@/components/Home/persona/heroType";
+import { CategoryFilter } from "@/components/ui/CategoryFilter";
+import { HighlightedText } from "@/components/Home/persona/HighlightedText";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-const CAMPAIGNS_HEADLINE_LINES: readonly HeadlineLine[] = [
-  { text: "ACTIVE" },
-  { text: "Campaigns", highlight: true },
-];
-
-// Curated brand campaigns matching verified clean logo cards with realistic Indian CPM rates
-const SHOWCASE_UGC_CAMPAIGNS: Campaign[] = [
+// Fallback curated showcase deals when public guest endpoints return empty in sandbox
+const SHOWCASE_CAMPAIGNS: Campaign[] = [
   {
     id: 101,
     name: "Dolce Studio • Y2K Baby Tees & Flared Denim Fit Check Reels",
@@ -32,7 +31,7 @@ const SHOWCASE_UGC_CAMPAIGNS: Campaign[] = [
     budget: 340000,
     cpv: 85,
     total_view_count: 580000,
-    deadline: "2026-12-01T00:00:00Z",
+    deadline: "2026-12-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 232000,
@@ -40,12 +39,12 @@ const SHOWCASE_UGC_CAMPAIGNS: Campaign[] = [
   },
   {
     id: 102,
-    name: "Stüssy India • Oversized Tees & Cargo Layering Reels",
+    name: "Stussy India • Oversized Tees & Cargo Layering Reels",
     platform: "Instagram",
     budget: 285000,
     cpv: 95,
     total_view_count: 420000,
-    deadline: "2026-11-24T00:00:00Z",
+    deadline: "2026-12-24T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 147000,
@@ -58,15 +57,12 @@ const SHOWCASE_UGC_CAMPAIGNS: Campaign[] = [
     budget: 225000,
     cpv: 75,
     total_view_count: 310000,
-    deadline: "2026-11-28T00:00:00Z",
+    deadline: "2026-12-28T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 98000,
     image_url: "/thumbnails/camp_y2k_orbit.webp",
   },
-];
-
-const SHOWCASE_CLIPPING_CAMPAIGNS: Campaign[] = [
   {
     id: 201,
     name: "CRTZ Archive • Unboxings & Streetwear Drop Shorts",
@@ -74,7 +70,7 @@ const SHOWCASE_CLIPPING_CAMPAIGNS: Campaign[] = [
     budget: 240000,
     cpv: 80,
     total_view_count: 275000,
-    deadline: "2026-11-21T00:00:00Z",
+    deadline: "2026-12-21T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 98000,
@@ -87,7 +83,7 @@ const SHOWCASE_CLIPPING_CAMPAIGNS: Campaign[] = [
     budget: 270000,
     cpv: 90,
     total_view_count: 310000,
-    deadline: "2026-11-19T00:00:00Z",
+    deadline: "2026-12-19T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 112000,
@@ -100,7 +96,7 @@ const SHOWCASE_CLIPPING_CAMPAIGNS: Campaign[] = [
     budget: 195000,
     cpv: 65,
     total_view_count: 490000,
-    deadline: "2026-11-16T00:00:00Z",
+    deadline: "2026-12-22T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 107800,
@@ -108,41 +104,64 @@ const SHOWCASE_CLIPPING_CAMPAIGNS: Campaign[] = [
   },
 ];
 
-const SHOWCASE_AFFILIATE_CAMPAIGNS: CreatorAffiliateCampaign[] = [
+const SHOWCASE_AFFILIATE: CreatorAffiliateCampaign[] = [
   {
     id: 301,
+    name: "Corteiz Drop • Heavyweight Hoodies & Cargo Pants",
     product_name: "Corteiz Drop • Heavyweight Hoodies & Cargo Pants",
     commission_rate: 1800,
     campaign_type: "d2c_ecommerce",
     deadline: "2026-12-30T00:00:00Z",
     total_pool: 200000,
     product_url: "https://sellr.in/drop/crtz-fleece",
+    image_url: "/thumbnails/camp_corteiz_oval.webp",
     joined: false,
     active: true,
   },
   {
     id: 302,
-    product_name: "Stüssy Goods • Boxy Knitwear & Graphic Tees",
+    name: "Stussy Goods • Boxy Knitwear & Graphic Tees",
+    product_name: "Stussy Goods • Boxy Knitwear & Graphic Tees",
     commission_rate: 1500,
     campaign_type: "d2c_ecommerce",
-    deadline: "2026-12-15T00:00:00Z",
+    deadline: "2026-12-25T00:00:00Z",
     total_pool: 500000,
     product_url: "https://sellr.in/drop/stussy-dice",
+    image_url: "/thumbnails/camp_stussy_dice.webp",
     joined: false,
     active: true,
   },
   {
     id: 303,
+    name: "Angels Streetwear • Track Jackets & Baggy Denim",
     product_name: "Angels Streetwear • Track Jackets & Baggy Denim",
     commission_rate: 1200,
     campaign_type: "d2c_ecommerce",
     deadline: "2026-12-31T00:00:00Z",
     total_pool: 350000,
     product_url: "https://sellr.in/drop/angels-box",
+    image_url: "/thumbnails/camp_angels_box.webp",
     joined: false,
     active: true,
   },
 ];
+
+const CATEGORIES = [
+  { value: "all", label: "All Categories" },
+  { value: "promotional", label: "Promotional" },
+  { value: "fashion", label: "Fashion" },
+  { value: "beauty", label: "Beauty" },
+  { value: "electronics", label: "Electronics" },
+  { value: "home_kitchen", label: "Home & Kitchen" },
+  { value: "fitness_wellness", label: "Fitness & Wellness" },
+  { value: "software_tools", label: "Software Tools" },
+  { value: "gaming", label: "Gaming" },
+  { value: "education", label: "Education" },
+  { value: "finance_crypto", label: "Finance & Crypto" },
+];
+
+type FormatTab = "all" | "influencer" | "clipping" | "affiliate";
+type SortOption = "highest_rate" | "most_remaining" | "ending_soon" | "newest";
 
 interface MarketplaceExplorerProps {
   isAuthenticated?: boolean;
@@ -150,41 +169,29 @@ interface MarketplaceExplorerProps {
 
 export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuthenticated = false }) => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
   const [allCampaigns, setAllCampaigns] = useState<Campaign[]>([]);
   const [affiliateCampaigns, setAffiliateCampaigns] = useState<CreatorAffiliateCampaign[]>([]);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [usingShowcaseCampaigns, setUsingShowcaseCampaigns] = useState(false);
+  const [usingShowcaseAffiliate, setUsingShowcaseAffiliate] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
-  // Horizontal scroll container references
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const ugcScrollRef = useRef<HTMLDivElement>(null);
-  const clippingScrollRef = useRef<HTMLDivElement>(null);
-  const affiliateScrollRef = useRef<HTMLDivElement>(null);
+  const queryText = searchParams.get("q") || "";
+  const formatTab = (searchParams.get("format") as FormatTab) || "all";
+  const selectedCategory = searchParams.get("cat") || "all";
+  const sortBy = (searchParams.get("sort") as SortOption) || "highest_rate";
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!heroSectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-rise", {
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.08,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
-    }, heroSectionRef);
-    return () => ctx.revert();
-  }, []);
+  const updateParam = (key: string, value: string, defaultVal: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === defaultVal) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -196,23 +203,29 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
           getCreatorAffiliateCampaigns(),
         ]);
 
-        if (isMounted) {
-          if (campsRes.status === "fulfilled" && campsRes.value.length > 0) {
-            setAllCampaigns(campsRes.value);
-          } else {
-            setAllCampaigns([...SHOWCASE_UGC_CAMPAIGNS, ...SHOWCASE_CLIPPING_CAMPAIGNS]);
-          }
+        if (!isMounted) return;
 
-          if (affRes.status === "fulfilled" && affRes.value.length > 0) {
-            setAffiliateCampaigns(affRes.value);
-          } else {
-            setAffiliateCampaigns(SHOWCASE_AFFILIATE_CAMPAIGNS);
-          }
+        if (campsRes.status === "fulfilled" && campsRes.value.length > 0) {
+          setAllCampaigns(campsRes.value);
+          setUsingShowcaseCampaigns(false);
+        } else {
+          setAllCampaigns(SHOWCASE_CAMPAIGNS);
+          setUsingShowcaseCampaigns(true);
+        }
+
+        if (affRes.status === "fulfilled" && affRes.value.length > 0) {
+          setAffiliateCampaigns(affRes.value);
+          setUsingShowcaseAffiliate(false);
+        } else {
+          setAffiliateCampaigns(SHOWCASE_AFFILIATE);
+          setUsingShowcaseAffiliate(true);
         }
       } catch {
         if (isMounted) {
-          setAllCampaigns([...SHOWCASE_UGC_CAMPAIGNS, ...SHOWCASE_CLIPPING_CAMPAIGNS]);
-          setAffiliateCampaigns(SHOWCASE_AFFILIATE_CAMPAIGNS);
+          setAllCampaigns(SHOWCASE_CAMPAIGNS);
+          setAffiliateCampaigns(SHOWCASE_AFFILIATE);
+          setUsingShowcaseCampaigns(true);
+          setUsingShowcaseAffiliate(true);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -227,314 +240,299 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
 
   const todayStart = new Date(new Date().setHours(0, 0, 0, 0));
 
-  const ugcCampaigns = allCampaigns.filter(
-    (c) =>
-      c.campaign_type === "influencer" &&
-      (!c.deadline || new Date(c.deadline) >= todayStart)
-  );
+  const filteredVideoCampaigns = useMemo(() => {
+    if (formatTab === "affiliate") return [];
+    const q = queryText.trim().toLowerCase();
 
-  const clippingCampaigns = allCampaigns.filter(
-    (c) =>
-      c.campaign_type === "clipping" &&
-      (!c.deadline || new Date(c.deadline) >= todayStart)
-  );
+    const list = allCampaigns.filter((c) => {
+      const isOpen = !c.deadline || new Date(c.deadline) >= todayStart;
+      const matchesFormat =
+        formatTab === "all" || c.campaign_type === formatTab;
+      const cat = c.category || c.campaign_category || "";
+      const matchesCategory = selectedCategory === "all" || cat === selectedCategory;
+      const matchesQuery =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.platform.toLowerCase().includes(q);
+      return isOpen && matchesFormat && matchesCategory && matchesQuery;
+    });
 
-  const activeAffiliateCampaigns = affiliateCampaigns.filter(
-    (c) => !c.deadline || new Date(c.deadline) >= todayStart
-  );
+    return [...list].sort((a, b) => {
+      if (sortBy === "highest_rate") {
+        const rateA = a.cpv >= 10 ? a.cpv : a.cpv * 1000;
+        const rateB = b.cpv >= 10 ? b.cpv : b.cpv * 1000;
+        return rateB - rateA;
+      }
+      if (sortBy === "most_remaining") {
+        const remA = a.budget - (a.funds_distributed || 0);
+        const remB = b.budget - (b.funds_distributed || 0);
+        return remB - remA;
+      }
+      if (sortBy === "ending_soon") {
+        return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
+      }
+      return b.id - a.id;
+    });
+  }, [allCampaigns, formatTab, queryText, selectedCategory, sortBy]);
 
-  const handleScrollRail = (ref: React.RefObject<HTMLDivElement>, direction: "left" | "right") => {
-    if (ref.current) {
-      const scrollOffset = direction === "left" ? -380 : 380;
-      ref.current.scrollBy({ left: scrollOffset, behavior: "smooth" });
-    }
-  };
+  const filteredAffiliateCampaigns = useMemo(() => {
+    if (formatTab !== "all" && formatTab !== "affiliate") return [];
+    const q = queryText.trim().toLowerCase();
 
-  // Direct Seamless Transit: clicking a card routes to Google login with return intent
+    return affiliateCampaigns.filter((c) => {
+      const isOpen = !c.deadline || new Date(c.deadline) >= todayStart;
+      const cat = c.creator_requirements?.category || "";
+      const matchesCategory = selectedCategory === "all" || cat === selectedCategory;
+      const title = (c.name || c.product_name || "").toLowerCase();
+      const desc = (c.description || "").toLowerCase();
+      const matchesQuery = !q || title.includes(q) || desc.includes(q);
+      return isOpen && matchesCategory && matchesQuery;
+    });
+  }, [affiliateCampaigns, formatTab, queryText, selectedCategory]);
+
   const handleCardClick = (id: number) => {
-    const userId = getUserId();
-    if (!userId) {
-      navigate(`/login?role=creator&redirect=${encodeURIComponent(`/creator/dashboard/${id}`)}`);
-    } else {
-      navigate(`/creator/dashboard/${id}`);
+    if (usingShowcaseCampaigns && !getUserId()) {
+      navigate(`/login?role=creator&redirect=${encodeURIComponent("/creator/campaigns")}`);
+      return;
     }
+    navigate(`/creator/dashboard/${id}`);
   };
 
   const handleAffiliateCardClick = (id: number) => {
-    const userId = getUserId();
-    if (!userId) {
-      navigate(`/login?role=creator&redirect=${encodeURIComponent(`/creator/affiliate-campaigns/${id}`)}`);
-    } else {
-      navigate(`/creator/affiliate-campaigns/${id}`);
+    if (usingShowcaseAffiliate && !getUserId()) {
+      navigate(`/login?role=creator&redirect=${encodeURIComponent("/creator/affiliate-campaigns")}`);
+      return;
     }
+    navigate(`/creator/affiliate-campaigns/${id}`);
   };
 
-  const handleJoinAffiliate = async (id: number) => {
-    handleAffiliateCardClick(id);
-  };
+  const totalMatching = filteredVideoCampaigns.length + filteredAffiliateCampaigns.length;
+  const hasActiveFilters = Boolean(queryText || formatTab !== "all" || selectedCategory !== "all");
 
-  const totalDeals = ugcCampaigns.length + clippingCampaigns.length + activeAffiliateCampaigns.length;
+  const clearAllFilters = () => {
+    setSearchParams({}, { replace: true });
+  };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-ink selection:text-white">
-      {/* 1. Crisp Swiss Paper Navigation Bar */}
-      <header
-        className={`sticky top-0 z-40 w-full transition-colors duration-150 ${
-          isScrolled
-            ? "bg-white/95 backdrop-blur-md border-b border-black/10"
-            : "bg-white border-b border-black/[0.06]"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link to="/" className="flex items-center gap-1 shrink-0">
-              <span className="font-display text-2xl font-bold tracking-tight text-ink">
-                sellr<span className="text-lava">.</span>
+    <div className="min-h-dvh bg-canvas text-ink flex flex-col font-sans selection:bg-creator-pink/30 selection:text-ink overflow-x-hidden">
+      {/* Top Bar (64px desktop / 56px mobile) */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link
+              to="/creator"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl border border-black/10 bg-well hover:bg-black/[0.05] text-ink font-helvetica text-xs font-medium transition-colors duration-150 shrink-0"
+              aria-label="Back to Creator Home"
+            >
+              <HugeiconsIcon icon={ArrowLeft01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden sm:inline">Home</span>
+            </Link>
+            <Link to="/creator" className="flex items-center gap-1.5 shrink-0 min-h-[44px]">
+              <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink lowercase">
+                sellr<span className="text-cobalt">.</span>
               </span>
             </Link>
-            <div className="h-4 w-px bg-black/10 hidden sm:block" />
-            <span className="font-mono text-[10px] font-bold text-slate uppercase tracking-widest hidden sm:inline-block">
-              [{totalDeals} LIVE DEALS]
-            </span>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {!isAuthenticated ? (
+            {!isAuthenticated && !getUserId() ? (
               <Link
                 to={`/login?role=creator&redirect=${encodeURIComponent("/creator/campaigns")}`}
-                className="px-4 py-2 rounded-xl bg-ink hover:bg-charcoal text-white font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors duration-150"
+                className="min-h-[44px] px-4 rounded-xl bg-obsidian hover:bg-cobalt text-white font-display text-xs font-bold inline-flex items-center gap-2 transition-colors duration-150"
               >
-                <LogIn className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden xs:inline sm:inline">Connect with Google</span>
-                <span className="sm:hidden xs:hidden">Sign In</span>
+                <HugeiconsIcon icon={Login03Icon} size={15} strokeWidth={2} aria-hidden="true" />
+                <span>Sign In</span>
               </Link>
             ) : (
               <Link
                 to="/creator/dashboard"
-                className="font-mono text-xs font-bold text-ink uppercase tracking-wider hover:text-lava transition-colors duration-150"
+                className="min-h-[44px] px-4 rounded-xl bg-obsidian hover:bg-cobalt text-white font-display text-xs font-bold inline-flex items-center transition-colors duration-150"
               >
-                Go to Dashboard →
+                Creator Hub
               </Link>
             )}
           </div>
         </div>
       </header>
 
-      {/* 2. Hero-Matched Kinetic Editorial Header */}
-      <section
-        ref={heroSectionRef}
-        className="pt-10 pb-9 px-4 sm:px-6 lg:px-8 border-b border-black/10 bg-white overflow-x-clip"
-      >
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <p className="hero-rise font-mono text-[11px] uppercase tracking-[0.18em] text-steel font-bold">
-            VERIFIED CREATOR DEALS
-          </p>
-
-          <div className="flex justify-center">
-            <SquishyHeadline
-              lines={CAMPAIGNS_HEADLINE_LINES}
-              lineSize={() => "clamp(42px, 5.5vw, 68px)"}
-              containerRef={heroSectionRef}
-              highlightColor="bg-creator-pink/30"
-            />
+      {/* Main Content Container (1440px max width per Creator_DESIGN.md) */}
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Clean Editorial Header */}
+        <div className="pb-5 border-b border-black/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
+              DISCOVER // VERIFIED OPPORTUNITIES
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.15]">
+              Campaign{" "}
+              <HighlightedText
+                animated={false}
+                colorClass="bg-creator-pink/30"
+                textColorClass="font-serif italic font-normal text-ink-deep"
+              >
+                Marketplace
+              </HighlightedText>
+            </h1>
+            <p className="font-helvetica text-sm text-slate max-w-2xl leading-relaxed">
+              Browse active UGC pools, clipping bounties, and affiliate drops open to your channel.
+            </p>
           </div>
-
-          <p className="hero-rise font-body text-sm sm:text-base text-slate max-w-xl mx-auto leading-relaxed">
-            Pick a brand deal, post your reel or short, and get paid straight to UPI for every 1,000 verified views. Budget is locked before you shoot.
-          </p>
-
-          {/* Symmetrical 3-Part Hairline Trust Ledger */}
-          <div className="hero-rise pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11px] font-bold text-slate uppercase tracking-wider">
-            <span className="flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-emerald-600" />
-              ESCROW LOCKED UPFRONT
-            </span>
-            <span className="text-black/15 hidden sm:inline">•</span>
-            <span className="flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-emerald-600" />
-              DIRECT UPI PAYOUTS
-            </span>
-            <span className="text-black/15 hidden sm:inline">•</span>
-            <span className="flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-emerald-600" />
-              500+ FOLLOWERS TO START
-            </span>
-          </div>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink bg-white border border-black/[0.08] px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0 tabular-nums">
+            {totalMatching} {totalMatching === 1 ? "Campaign" : "Campaigns"}
+          </span>
         </div>
-      </section>
 
-      {/* 3. Horizontal Multi-Rail Showroom */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
-        
-        {/* SECTOR 01: Brand UGC Reels */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
-            <div className="flex flex-wrap items-baseline gap-2.5 min-w-0">
-              <span className="font-mono text-xs font-bold text-steel uppercase tracking-widest">
-                01 //
-              </span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Brand UGC Reels
-              </h2>
-              <span className="font-mono text-[10px] font-bold uppercase text-lava bg-lava/10 border border-lava/25 px-2 py-0.5 rounded-full tracking-wider">
-                {ugcCampaigns.length} OPEN
-              </span>
+        {/* Unified Search, Format Tabs, Category Toggle & Sort Controls */}
+        <div className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* Search Input (High-intent first control per Creator_DESIGN.md §9) */}
+            <div className="relative flex-1 max-w-md">
+              <HugeiconsIcon
+                icon={Search01Icon}
+                size={16}
+                strokeWidth={1.8}
+                className="text-steel absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={queryText}
+                onChange={(e) => updateParam("q", e.target.value, "")}
+                placeholder="Search brands, products, or platforms..."
+                className="pl-10 min-h-[44px] bg-white border-black/15 rounded-xl font-helvetica text-sm focus-visible:ring-cobalt/30"
+              />
             </div>
 
-            {ugcCampaigns.length > 0 && (
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => handleScrollRail(ugcScrollRef, "left")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll left"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <button
-                  onClick={() => handleScrollRail(ugcScrollRef, "right")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll right"
-                >
-                  <ChevronRight className="size-4" />
-                </button>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              {/* Format Filter Pills */}
+              <div className="flex items-center bg-well border border-black/[0.08] p-1 rounded-xl overflow-x-auto max-w-full">
+                {(
+                  [
+                    { key: "all", label: "All" },
+                    { key: "clipping", label: "Clipping" },
+                    { key: "influencer", label: "UGC Reels" },
+                    { key: "affiliate", label: "Affiliate" },
+                  ] as const
+                ).map((item) => {
+                  const active = formatTab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => updateParam("format", item.key, "all")}
+                      className={`px-3 min-h-[36px] rounded-lg font-helvetica text-xs whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                        active
+                          ? "bg-obsidian text-white font-semibold"
+                          : "text-slate hover:text-ink font-medium"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
-            )}
+
+              {/* Sort Select */}
+              <select
+                aria-label="Sort campaigns"
+                value={sortBy}
+                onChange={(e) => updateParam("sort", e.target.value, "highest_rate")}
+                className="min-h-[44px] px-3 rounded-xl border border-black/15 bg-white font-helvetica text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-cobalt/30 cursor-pointer"
+              >
+                <option value="highest_rate">Highest Rate</option>
+                <option value="most_remaining">Most Pool Left</option>
+                <option value="ending_soon">Ending Soon</option>
+                <option value="newest">Newest</option>
+              </select>
+
+              {/* Category Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setShowFilters((v) => !v)}
+                className={`min-h-[44px] px-3.5 rounded-xl border font-helvetica text-xs font-medium inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
+                  showFilters || selectedCategory !== "all"
+                    ? "bg-obsidian text-white border-obsidian"
+                    : "bg-white border-black/15 text-ink hover:bg-well"
+                }`}
+              >
+                <HugeiconsIcon icon={FilterHorizontalIcon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                <span>Categories</span>
+                {selectedCategory !== "all" && (
+                  <span className="size-2 rounded-full bg-creator-pink" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <div
-            ref={ugcScrollRef}
-            className="flex gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory scrollbar-none"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {ugcCampaigns.map((camp) => (
-              <div
-                key={camp.id}
-                className="w-[295px] sm:w-[340px] shrink-0 snap-start"
-                onClick={() => handleCardClick(camp.id)}
+          <CategoryFilter
+            categories={CATEGORIES}
+            selectedCategory={selectedCategory}
+            onSelectCategory={(val) => updateParam("cat", val, "all")}
+            isOpen={showFilters}
+            accent="creator"
+          />
+
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-helvetica">
+              <span className="text-slate">Showing {totalMatching} matching results</span>
+              {selectedCategory !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => updateParam("cat", "all", "all")}
+                  className="px-2.5 py-1 rounded-full bg-white border border-black/10 text-ink hover:border-cobalt/40 cursor-pointer"
+                >
+                  {CATEGORIES.find((c) => c.value === selectedCategory)?.label || selectedCategory} ×
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-cobalt hover:underline cursor-pointer ml-1"
               >
-                <CampaignCard {...camp} />
+                Clear all
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Marketplace Card Grid (repeat(auto-fit, minmax(min(100%, 280px), 1fr)), gap: 20px) */}
+        {loading ? (
+          <div className="flex flex-col items-center justify-center h-64 rounded-2xl border border-black/10 bg-white gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-cobalt" />
+            <p className="font-mono text-xs uppercase tracking-wider text-slate">
+              Loading Open Campaigns...
+            </p>
+          </div>
+        ) : totalMatching === 0 ? (
+          <div className="rounded-2xl border border-dashed border-black/15 bg-white p-12 text-center max-w-lg mx-auto space-y-3">
+            <p className="font-display text-lg font-bold text-ink">No matching campaigns</p>
+            <p className="font-helvetica text-sm text-slate">
+              Try clearing your search or switching formats to view all open opportunities.
+            </p>
+            <Button type="button" variant="creator" onClick={clearAllFilters} className="min-h-[44px] px-5">
+              Reset Filters
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+            {filteredVideoCampaigns.map((camp) => (
+              <div key={`vid-${camp.id}`} className="flex justify-center">
+                <CampaignCard {...camp} onClick={() => handleCardClick(camp.id)} />
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* SECTOR 02: Short-Form Clipping */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
-            <div className="flex flex-wrap items-baseline gap-2.5 min-w-0">
-              <span className="font-mono text-xs font-bold text-steel uppercase tracking-widest">
-                02 //
-              </span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Short-Form Clipping
-              </h2>
-              <span className="font-mono text-[10px] font-bold uppercase text-lava bg-lava/10 border border-lava/25 px-2 py-0.5 rounded-full tracking-wider">
-                {clippingCampaigns.length} OPEN
-              </span>
-            </div>
-
-            {clippingCampaigns.length > 0 && (
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => handleScrollRail(clippingScrollRef, "left")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll left"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <button
-                  onClick={() => handleScrollRail(clippingScrollRef, "right")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll right"
-                >
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div
-            ref={clippingScrollRef}
-            className="flex gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory scrollbar-none"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {clippingCampaigns.map((camp) => (
-              <div
-                key={camp.id}
-                className="w-[295px] sm:w-[340px] shrink-0 snap-start"
-                onClick={() => handleCardClick(camp.id)}
-              >
-                <CampaignCard {...camp} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* SECTOR 03: Affiliate & Product Drops */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
-            <div className="flex flex-wrap items-baseline gap-2.5 min-w-0">
-              <span className="font-mono text-xs font-bold text-steel uppercase tracking-widest">
-                03 //
-              </span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Affiliate & Product Drops
-              </h2>
-              <span className="font-mono text-[10px] font-bold uppercase text-lava bg-lava/10 border border-lava/25 px-2 py-0.5 rounded-full tracking-wider">
-                {activeAffiliateCampaigns.length} LIVE
-              </span>
-            </div>
-
-            {activeAffiliateCampaigns.length > 0 && (
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => handleScrollRail(affiliateScrollRef, "left")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll left"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <button
-                  onClick={() => handleScrollRail(affiliateScrollRef, "right")}
-                  className="size-8 rounded-full border border-black/10 hover:border-ink bg-white text-slate hover:text-ink flex items-center justify-center transition-colors duration-150 cursor-pointer"
-                  aria-label="Scroll right"
-                >
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div
-            ref={affiliateScrollRef}
-            className="flex gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory scrollbar-none"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {activeAffiliateCampaigns.map((camp) => (
-              <div
-                key={camp.id}
-                className="w-[295px] sm:w-[340px] shrink-0 snap-start"
-              >
+            {filteredAffiliateCampaigns.map((camp) => (
+              <div key={`aff-${camp.id}`} className="flex justify-center">
                 <AffiliateCampaignCard
                   campaign={camp}
-                  onJoin={handleJoinAffiliate}
+                  onJoin={async (id) => handleAffiliateCardClick(id)}
                   joiningId={null}
                   onCardClick={handleAffiliateCardClick}
-                  image_url={
-                    camp.id === 301
-                      ? "/thumbnails/camp_corteiz_oval.webp"
-                      : camp.id === 302
-                      ? "/thumbnails/camp_stussy_dice.webp"
-                      : "/thumbnails/camp_angels_box.webp"
-                  }
                 />
               </div>
             ))}
           </div>
-        </section>
+        )}
       </main>
-
-      
     </div>
   );
 };

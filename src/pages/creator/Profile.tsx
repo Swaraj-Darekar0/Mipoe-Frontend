@@ -26,8 +26,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import CreatorLayout from '@/layouts/CreatorLayout';
 import GuestLockedView from '@/components/creator/GuestLockedView';
-import Images from '@/assets/bg31.png';
-import { Badge } from "@/components/ui/badge";
+import { HugeiconsIcon } from '@hugeicons/react';
+import { InstagramIcon } from '@hugeicons/core-free-icons';
+import { Loader2 } from 'lucide-react';
 
 const Profile = () => {
   const [profile, setProfile] = useState<ApiCreatorProfile | null>(null);
@@ -229,25 +230,45 @@ const Profile = () => {
       <CreatorLayout>
         <GuestLockedView
           title="Creator Identity & Socials"
-          subtitle="Verified Channels & Audience Insights"
-          description="Sign in to link your Instagram, YouTube channels, and manage your public creator profile."
+          description="Sign in once with Google to verify your Instagram account, configure your public profile, and manage your workspace settings."
           returnUrl="/creator/profile"
-          icon={<Pencil className="w-8 h-8 text-orange-500" />}
+          icon={<Pencil className="w-7 h-7 text-ink" />}
         />
       </CreatorLayout>
     );
   }
 
   if (loadingProfile) {
-    return <div>Loading profile...</div>;
+    return (
+      <CreatorLayout>
+        <div className="flex items-center justify-center h-64 rounded-2xl border border-black/10 bg-white">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-slate">
+            <Loader2 className="h-4 w-4 animate-spin text-cobalt" />
+            Loading profile...
+          </div>
+        </div>
+      </CreatorLayout>
+    );
   }
 
   if (profileError) {
-    return <div className="text-red-500">Error: {profileError}</div>;
+    return (
+      <CreatorLayout>
+        <div className="rounded-2xl border border-rose-500/25 bg-rose-50 p-6 text-center text-sm font-medium text-rose-700">
+          Error: {profileError}
+        </div>
+      </CreatorLayout>
+    );
   }
 
   if (!profile) {
-    return <div>Profile data not found.</div>;
+    return (
+      <CreatorLayout>
+        <div className="rounded-2xl border border-black/10 bg-white p-6 text-center text-sm text-slate">
+          Profile data not found.
+        </div>
+      </CreatorLayout>
+    );
   }
 
   return (
@@ -269,52 +290,57 @@ const Profile = () => {
                 setAestheticTab("banner");
                 setShowAestheticModal(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/85 backdrop-blur-md text-white text-xs font-medium border border-white/20 shadow-md transition-all active:scale-95 cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian/80 hover:bg-obsidian backdrop-blur-md text-white text-xs font-helvetica font-medium border border-white/20 shadow-md transition-colors duration-150 cursor-pointer"
             >
-              <ImageIcon className="w-3.5 h-3.5 text-lava" />
+              <ImageIcon className="w-3.5 h-3.5 text-creator-pink" />
               <span>Customize Banner</span>
             </button>
           </div>
 
           {/* Centered Overlapping Avatar with Edit Button */}
           <div className="absolute inset-x-0 -bottom-10 sm:-bottom-12 flex justify-center z-20">
-            <div className="relative group/avatar cursor-pointer" onClick={() => {
-              setAestheticTab("avatar");
-              setShowAestheticModal(true);
-            }}>
+            <button
+              type="button"
+              aria-label="Change avatar"
+              className="relative group/avatar cursor-pointer bg-transparent border-0 p-0"
+              onClick={() => {
+                setAestheticTab("avatar");
+                setShowAestheticModal(true);
+              }}
+            >
               <Avatar className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg bg-white overflow-hidden ring-2 ring-black/5">
                 <AvatarImage 
                   src={profile.avatar_url || selectedAvatar} 
                   alt={profile.username}
                   className="object-cover" 
                 />
-                <AvatarFallback className="font-bold text-xl bg-lava text-white">
+                <AvatarFallback className="font-bold text-xl bg-obsidian text-white">
                   {profile.username ? profile.username.charAt(0).toUpperCase() : "C"}
                 </AvatarFallback>
               </Avatar>
 
               {/* Quick Avatar Edit Badge */}
               <div 
-                className="absolute -bottom-1 -right-1 p-1.5 rounded-xl bg-lava hover:bg-lava/90 text-white shadow-md border-2 border-white transition-transform active:scale-90"
+                className="absolute -bottom-1 -right-1 p-1.5 rounded-xl bg-obsidian hover:bg-cobalt text-white shadow-md border-2 border-white transition-colors duration-150"
                 title="Change Avatar"
               >
                 <Camera className="w-3.5 h-3.5" />
               </div>
-            </div>
+            </button>
           </div>
         </div>
 
         {/* Creator Identity Header */}
         <div className="pt-11 sm:pt-13 text-center space-y-1">
           <div className="flex items-center justify-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-zinc-900 tracking-tight">{profile.username}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">{profile.username}</h2>
             {profile.instagram_verified && (
               <span className="p-0.5 rounded-full bg-emerald-100 text-emerald-600" title="Verified Creator">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
             )}
           </div>
-          <div className="flex items-center justify-center gap-2 flex-wrap text-xs text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 flex-wrap text-xs text-slate font-helvetica">
             <span>@{profile.nickname || profile.username || 'creator'}</span>
             <span>&bull;</span>
             <button
@@ -323,7 +349,7 @@ const Profile = () => {
                 setAestheticTab("avatar");
                 setShowAestheticModal(true);
               }}
-              className="text-lava hover:underline font-medium inline-flex items-center gap-1"
+              className="text-cobalt hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               <Palette className="w-3 h-3" /> Customize Lookbook
             </button>
@@ -331,16 +357,16 @@ const Profile = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="col-span-1 md:col-span-2">
+          <Card className="col-span-1 md:col-span-2 border-black/[0.08]">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Public Identity</CardTitle>
+              <CardTitle className="font-display">Public Identity</CardTitle>
               {!isEditing && (
-                <Button variant="ghost" size="icon" onClick={() => setIsEditing(true)}>
-                  <Pencil className="h-5 w-5 text-gray-500" />
+                <Button variant="ghost" size="icon" className="min-h-[44px] min-w-[44px]" onClick={() => setIsEditing(true)}>
+                  <Pencil className="h-4 w-4 text-steel" />
                 </Button>
               )}
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 font-helvetica">
               <div className="space-y-2">
                 <Label htmlFor="nickname">Nickname</Label>
                 {isEditing ? (
@@ -350,7 +376,7 @@ const Profile = () => {
                     onChange={(e) => setNickname(e.target.value)}
                   />
                 ) : (
-                  <p className="text-muted-foreground">{nickname}</p>
+                  <p className="text-slate text-sm">{nickname || "Not set"}</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -364,10 +390,10 @@ const Profile = () => {
                     className="h-24"
                   />
                 ) : (
-                  <p className="text-muted-foreground">{bio}</p>
+                  <p className="text-slate text-sm">{bio || "No bio yet."}</p>
                 )}
                 {isEditing && (
-                  <p className="text-sm text-muted-foreground text-right">
+                  <p className="text-xs text-steel font-mono text-right">
                     {bio.length}/150
                   </p>
                 )}
@@ -375,26 +401,26 @@ const Profile = () => {
             </CardContent>
           </Card>
 
-          <Card className="col-span-1">
+          <Card className="col-span-1 border-black/[0.08]">
             <CardHeader>
-              <CardTitle>Social Connection</CardTitle>
+              <CardTitle className="font-display">Social Connection</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center space-y-4">
               {profile.instagram_verified ? (
-                <div className="w-full text-center">
-                  <div className="flex items-center justify-center space-x-2">
-                    <CheckCircle2 className="h-5 w-5 text-green-500" />
-                    <span className="font-semibold">@{profile.instagram_username}</span>
+                <div className="w-full text-center space-y-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-500/25">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span className="font-mono text-xs font-bold text-emerald-800">@{profile.instagram_username}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-4">Your account is verified.</p>
-                  <Button variant="outline" size="sm" onClick={handleDisconnectInstagram}>
+                  <p className="font-helvetica text-xs text-slate pb-2">Your account is verified.</p>
+                  <Button variant="outline" size="sm" onClick={handleDisconnectInstagram} className="min-h-[40px]">
                     Disconnect
                   </Button>
                 </div>
               ) : (
                 <>
-                  <p className="text-sm text-center text-muted-foreground">
-                    Connect your Instagram account to verify your creator status and access campaigns.
+                  <p className="font-helvetica text-xs text-center text-slate">
+                    Connect your Instagram account to verify creator eligibility and unlock campaigns.
                   </p>
                   <div className="w-full space-y-2">
                     <Label htmlFor="instagramUser">Instagram Username</Label>
@@ -405,8 +431,8 @@ const Profile = () => {
                       onChange={(e) => setInstagramUsername(e.target.value.replace('@', ''))}
                     />
                   </div>
-                  <Button variant="outline" className="w-full" onClick={handleVerify} disabled={isVerifying}>
-                    <img src="https://img.icons8.com/color/16/000000/instagram-new.png" alt="instagram" className="mr-2" />
+                  <Button variant="creator" className="w-full min-h-[44px]" onClick={handleVerify} disabled={isVerifying}>
+                    <HugeiconsIcon icon={InstagramIcon} size={16} strokeWidth={1.8} className="mr-2" aria-hidden="true" />
                     {isVerifying ? "Verifying..." : "Verify & Connect"}
                   </Button>
                 </>
@@ -415,14 +441,14 @@ const Profile = () => {
           </Card>
         </div>
 
-        <Card>
+        <Card className="border-black/[0.08]">
           <CardHeader>
-            <CardTitle>Private Contact Details</CardTitle>
+            <CardTitle className="font-display">Private Contact Details</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 font-helvetica">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <p className="text-muted-foreground">{profile.email}</p>
+              <p className="text-slate text-sm font-mono">{profile.email}</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
@@ -433,7 +459,7 @@ const Profile = () => {
                   onChange={(e) => setPhone(e.target.value)}
                 />
               ) : (
-                <p className="text-muted-foreground">{phone}</p>
+                <p className="text-slate text-sm font-mono">{phone || "Not set"}</p>
               )}
             </div>
           </CardContent>
@@ -441,8 +467,8 @@ const Profile = () => {
 
         {isEditing && (
           <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={handleCancel}>Discard</Button>
-            <Button onClick={handleSave}>Save Profile</Button>
+            <Button variant="outline" onClick={handleCancel} className="min-h-[44px]">Discard</Button>
+            <Button variant="creator" onClick={handleSave} className="min-h-[44px]">Save Profile</Button>
           </div>
         )}
 
@@ -471,7 +497,7 @@ const Profile = () => {
             </div>
           </CardHeader>
           <CardContent className="pt-0">
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <p className="font-helvetica text-xs text-slate leading-relaxed">
               Deleting your account immediately and permanently overwrites your personal identifiers (name, email, phone, Instagram handle, and PAN) with pseudonymized hashes in our active database. Blockchain ledger transactions on Base L2 remain immutable by mathematical design.
             </p>
           </CardContent>
@@ -479,20 +505,20 @@ const Profile = () => {
 
         {/* Delete Account Confirmation Dialog */}
         <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
-          <DialogContent className="bg-white border-zinc-200 text-zinc-900 sm:max-w-md">
+          <DialogContent className="bg-white border-black/10 text-ink sm:max-w-md">
             <DialogHeader>
-              <div className="flex items-center gap-2 text-red-600 mb-1">
+              <div className="flex items-center gap-2 text-rose-600 mb-1">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
-                <DialogTitle className="text-lg font-bold text-zinc-900">Permanently Delete Account?</DialogTitle>
+                <DialogTitle className="text-lg font-display font-bold text-ink">Permanently Delete Account?</DialogTitle>
               </div>
-              <DialogDescription className="text-xs text-zinc-500 leading-relaxed">
+              <DialogDescription className="font-helvetica text-xs text-slate leading-relaxed">
                 This action is permanent and cannot be undone. All your personal data, profile settings, and social links will be scrubbed under India's DPDP Act, 2023.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-3 py-2 text-xs">
               <div className="space-y-1.5">
-                <Label htmlFor="deleteReason" className="text-xs font-semibold text-zinc-700">Optional Reason for Leaving</Label>
+                <Label htmlFor="deleteReason" className="text-xs font-semibold text-charcoal">Optional Reason for Leaving</Label>
                 <Input
                   id="deleteReason"
                   placeholder="Tell us why you are leaving (optional)"
@@ -536,25 +562,25 @@ const Profile = () => {
           </DialogContent> </Dialog>
         {/* Aesthetic Lookbook (Avatar & Banner) Customization Modal */}
         <Dialog open={showAestheticModal} onOpenChange={setShowAestheticModal}>
-          <DialogContent className="bg-white border-zinc-200 text-zinc-900 sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-white border-black/10 text-ink sm:max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain">
             <DialogHeader>
-              <div className="flex items-center gap-2 text-lava mb-0.5">
+              <div className="flex items-center gap-2 text-cobalt mb-0.5">
                 <Palette className="w-5 h-5" />
-                <DialogTitle className="text-lg font-bold font-display text-zinc-900">Customize Profile Lookbook</DialogTitle>
+                <DialogTitle className="text-lg font-bold font-display text-ink">Customize Profile Lookbook</DialogTitle>
               </div>
-              <DialogDescription className="text-xs text-zinc-500">
-                Choose from curated Pinterest-inspired avatar aesthetics and Y2K banner headers.
+              <DialogDescription className="font-helvetica text-xs text-slate">
+                Choose from curated avatar presets and banner headers for your profile.
               </DialogDescription>
             </DialogHeader>
 
             {/* Customization Tabs */}
-            <div className="flex border-b border-black/10 gap-4 pt-1">
+            <div className="flex border-b border-black/10 gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setAestheticTab("avatar")}
-                className={`pb-2.5 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                className={`min-h-[44px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
                   aestheticTab === "avatar"
-                    ? "border-lava text-lava font-bold"
+                    ? "border-cobalt text-cobalt font-bold"
                     : "border-transparent text-slate hover:text-ink"
                 }`}
               >
@@ -564,9 +590,9 @@ const Profile = () => {
               <button
                 type="button"
                 onClick={() => setAestheticTab("banner")}
-                className={`pb-2.5 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                className={`min-h-[44px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
                   aestheticTab === "banner"
-                    ? "border-lava text-lava font-bold"
+                    ? "border-cobalt text-cobalt font-bold"
                     : "border-transparent text-slate hover:text-ink"
                 }`}
               >
@@ -579,77 +605,79 @@ const Profile = () => {
             <div className="py-3 space-y-4">
               {aestheticTab === "avatar" ? (
                 <div className="space-y-3">
-                  <p className="text-xs text-slate">Select a verified avatar preset to reflect your creator identity:</p>
+                  <p className="font-helvetica text-xs text-slate">Select an avatar preset for your creator identity:</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {PRESET_AVATARS.map((av) => {
                       const isSelected = selectedAvatar === av.url;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={av.id}
                           onClick={() => setSelectedAvatar(av.url)}
-                          className={`group relative rounded-2xl p-2.5 border-2 text-left cursor-pointer transition-all ${
+                          className={`group relative rounded-2xl p-2.5 border-2 text-left cursor-pointer transition-colors duration-150 ${
                             isSelected
-                              ? "border-lava bg-lava/5 shadow-xs ring-2 ring-lava/20"
+                              ? "border-cobalt bg-cobalt/[0.04] ring-2 ring-cobalt/20"
                               : "border-black/10 hover:border-black/25 bg-white"
                           }`}
                         >
                           <div className="relative aspect-square rounded-xl overflow-hidden bg-black/5 mb-2">
-                            <img src={av.url} alt={av.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                            <img src={av.url} alt={av.name} className="w-full h-full object-cover" />
                             {isSelected && (
-                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-lava text-white flex items-center justify-center shadow-xs">
+                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-cobalt text-white flex items-center justify-center shadow-xs">
                                 <Check className="w-3 h-3 stroke-[3]" />
                               </div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-lava bg-lava/10 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-ink-deep bg-creator-pink/25 px-1.5 py-0.5 rounded-full">
                               {av.tag}
                             </span>
-                            <h4 className="font-bold text-xs text-zinc-900 mt-1 truncate">{av.name}</h4>
-                            <p className="text-[10px] text-zinc-500 line-clamp-1">{av.description}</p>
+                            <h4 className="font-helvetica font-bold text-xs text-ink mt-1 truncate">{av.name}</h4>
+                            <p className="font-helvetica text-[10px] text-slate line-clamp-1">{av.description}</p>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs text-slate">Select a wide header banner for your public profile deck:</p>
+                  <p className="font-helvetica text-xs text-slate">Select a wide header banner for your public profile deck:</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {PRESET_BANNERS.map((bn) => {
                       const isSelected = selectedBanner === bn.url;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={bn.id}
                           onClick={() => setSelectedBanner(bn.url)}
-                          className={`group relative rounded-2xl overflow-hidden border-2 text-left cursor-pointer transition-all ${
+                          className={`group relative rounded-2xl overflow-hidden border-2 text-left cursor-pointer transition-colors duration-150 ${
                             isSelected
-                              ? "border-lava ring-2 ring-lava/20 shadow-xs"
+                              ? "border-cobalt ring-2 ring-cobalt/20"
                               : "border-black/10 hover:border-black/25"
                           }`}
                         >
                           <div
-                            className="h-24 sm:h-28 w-full bg-cover bg-center group-hover:scale-103 transition-transform duration-300 relative"
+                            className="h-24 sm:h-28 w-full bg-cover bg-center relative"
                             style={{ backgroundImage: `url(${bn.url})` }}
                           >
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
                             <div className="absolute inset-x-2.5 bottom-2 flex items-end justify-between text-white">
                               <div className="min-w-0">
-                                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-lava bg-white/90 px-1.5 py-0.5 rounded-full">
+                                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-ink-deep bg-white/95 px-1.5 py-0.5 rounded-full">
                                   {bn.tag}
                                 </span>
-                                <h4 className="font-bold text-xs text-white mt-1 truncate">{bn.name}</h4>
+                                <h4 className="font-helvetica font-bold text-xs text-white mt-1 truncate">{bn.name}</h4>
                                 <p className="text-[10px] text-zinc-300 truncate">{bn.description}</p>
                               </div>
                               {isSelected && (
-                                <div className="w-5 h-5 rounded-full bg-lava text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <div className="w-5 h-5 rounded-full bg-cobalt text-white flex items-center justify-center shrink-0 shadow-xs">
                                   <Check className="w-3 h-3 stroke-[3]" />
                                 </div>
                               )}
                             </div>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -657,24 +685,22 @@ const Profile = () => {
               )}
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t border-black/10">
+            <DialogFooter className="gap-2 pt-2 border-t border-black/10">
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => setShowAestheticModal(false)}
                 disabled={isSavingAesthetic}
-                className="text-xs"
+                className="min-h-[44px] text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="button"
                 variant="creator"
-                size="sm"
                 onClick={handleSaveAestheticModal}
                 disabled={isSavingAesthetic}
-                className="text-xs font-semibold"
+                className="min-h-[44px] text-xs font-semibold"
               >
                 {isSavingAesthetic ? "Saving Lookbook..." : "Apply & Save Lookbook"}
               </Button>

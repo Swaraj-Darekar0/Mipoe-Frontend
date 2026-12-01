@@ -496,7 +496,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                 setShowBudgetModal(true);
               }}
               disabled={freeBudget <= 0}
-              className="text-xs h-8 flex-1 sm:flex-none"
+              className="text-xs min-h-[40px] px-4 flex-1 sm:flex-none"
             >
               Reclaim
             </Button>
@@ -507,15 +507,15 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                 setBudgetAction("allocate");
                 setShowBudgetModal(true);
               }}
-              className="text-xs h-8 flex-1 sm:flex-none"
+              className="text-xs min-h-[40px] px-4 flex-1 sm:flex-none"
             >
               Add Funds
             </Button>
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Stats Grid - 2-up on mobile */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <MetricCell
             label="Allocated Funds"
             value={`₹${campaign.funds_allocated.toLocaleString()}`}

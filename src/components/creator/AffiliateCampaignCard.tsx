@@ -1,14 +1,13 @@
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Clock,
-  Coins,
-  Copy,
-  Check,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+  ArrowRight02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Copy01Icon,
+  Megaphone01Icon,
+} from "@hugeicons/core-free-icons";
 import { CreatorAffiliateCampaign } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
@@ -37,13 +36,12 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
 
   const isJoined = campaign.joined;
   const isSaas = campaign.campaign_type === "saas_subscription";
-  const displayName = campaign.name || campaign.product_name || "Affiliate Campaign";
+  const displayName = campaign.name || campaign.product_name || "Affiliate Program";
   const coverImage = image_url || campaign.image_url;
 
-  const daysLeft = Math.max(
-    0,
-    Math.ceil((new Date(campaign.deadline).getTime() - Date.now()) / (1000 * 3600 * 24))
-  );
+  const daysLeft = campaign.deadline
+    ? Math.max(0, Math.ceil((new Date(campaign.deadline).getTime() - Date.now()) / (1000 * 3600 * 24)))
+    : null;
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -53,9 +51,8 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
     navigator.clipboard.writeText(referralUrl);
     setCopied(true);
     toast({
-      title: "Link Copied!",
-      description: "Referral URL copied to your clipboard.",
-      className: "bg-emerald-600 border-emerald-500 text-white shadow-md",
+      title: "Referral Link Copied",
+      description: "Share it in your reels, bio, or storefront to earn commissions.",
     });
     setTimeout(() => setCopied(false), 2000);
   };
@@ -76,13 +73,13 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
             const valStr = data.type === "percentage" ? `${data.value}%` : `₹${data.value}`;
             return `${interval.charAt(0).toUpperCase() + interval.slice(1)}: ${valStr}`;
           })
-          .join(" | ");
+          .join(" · ");
       }
     }
     if (campaign.commission_value !== undefined) {
       return campaign.commission_type === "percentage"
         ? `${campaign.commission_value}% per sale`
-        : `₹${campaign.commission_value} per order`;
+        : `₹${campaign.commission_value.toLocaleString("en-IN")} per order`;
     }
     if (campaign.commission_rate !== undefined) {
       return `₹${campaign.commission_rate.toLocaleString("en-IN")} per sale`;
@@ -91,149 +88,176 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
   };
 
   return (
-    <div
+    <article
       onClick={() => onCardClick(campaign.id)}
-      className="group bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border border-zinc-200/80 hover:border-orange-300 transition-all duration-200 flex flex-col w-full cursor-pointer hover:-translate-y-0.5"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onCardClick(campaign.id);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View affiliate program ${displayName}`}
+      className="group w-full max-w-[380px] rounded-[22px] bg-surface-soft p-1.5 border border-black/[0.08] transition-[border-color,background-color] duration-150 [@media(hover:hover)]:hover:border-cobalt/35 [@media(hover:hover)]:hover:bg-[#eef1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 cursor-pointer"
     >
-      {/* Banner Cover matching Dashboard Affiliate Card */}
-      <div className="relative w-full aspect-video bg-zinc-100 overflow-hidden">
-        {coverImage && !imgError ? (
-          <img
-            src={coverImage}
-            alt={displayName}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300"
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-orange-50 via-zinc-50 to-zinc-100 flex flex-col items-center justify-center text-zinc-400 relative">
-            <Sparkles className="w-8 h-8 text-orange-400 mb-1.5" />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-              Affiliate Program
-            </span>
-          </div>
-        )}
-
-        {/* Overlay badges */}
-        <div className="absolute top-2.5 left-2.5 flex gap-1.5 flex-wrap">
-          {isSaas ? (
-            <Badge className="bg-orange-50/95 text-orange-700 border border-orange-200/80 backdrop-blur-sm shadow-xs text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">
-              SaaS Affiliate
-            </Badge>
+      <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden flex flex-col h-full">
+        {/* Clean 16:9 Media Banner */}
+        <div className="relative w-full aspect-video bg-surface-soft border-b border-black/[0.06] overflow-hidden shrink-0">
+          {coverImage && !imgError ? (
+            <img
+              src={coverImage}
+              alt={displayName}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover object-center"
+            />
           ) : (
-            <Badge className="bg-zinc-100/95 text-zinc-700 border border-zinc-200/80 backdrop-blur-sm shadow-xs text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">
-              Product Drop
-            </Badge>
-          )}
-
-          {campaign.application_status === "active" && (
-            <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-xs text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">
-              Active Partner
-            </Badge>
-          )}
-          {campaign.application_status === "applied" && (
-            <Badge className="bg-amber-50 text-amber-700 border border-amber-200/80 shadow-xs text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">
-              Applied (Reviewing)
-            </Badge>
-          )}
-          {campaign.application_status === "rejected" && (
-            <Badge className="bg-rose-50 text-rose-700 border border-rose-200/80 shadow-xs text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">
-              Rejected
-            </Badge>
+            <div className="w-full h-full bg-surface-soft flex flex-col items-center justify-center gap-1.5 text-steel">
+              <div className="size-9 rounded-xl bg-white border border-black/[0.08] flex items-center justify-center text-ink">
+                <HugeiconsIcon icon={Megaphone01Icon} size={17} strokeWidth={1.8} aria-hidden="true" />
+              </div>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
+                {isSaas ? "SAAS PARTNER" : "STORE DROP"}
+              </span>
+            </div>
           )}
         </div>
 
-        {/* Frosted Blur Timer Pill */}
-        <div className="absolute bottom-2.5 right-2.5 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-200/80 text-[10px] text-zinc-700 font-bold flex items-center gap-1.5 shadow-xs">
-          <Clock className="w-3.5 h-3.5 text-zinc-400" />
-          <span>{daysLeft > 0 ? `${daysLeft}d left` : "Ended"}</span>
-        </div>
-      </div>
+        {/* Content Core */}
+        <div className="p-4 sm:p-[18px] flex flex-col flex-1 justify-between gap-3.5">
+          <div className="space-y-3">
+            {/* Row 1: Identity & Approval Pill */}
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-well border border-black/[0.06] text-charcoal px-2 py-0.5 rounded-md truncate">
+                {isSaas ? "SAAS AFFILIATE" : "PRODUCT STORE"}
+              </span>
 
-      {/* Details Area */}
-      <div className="p-4 flex flex-col flex-1 justify-between gap-3.5">
-        <div className="space-y-1.5">
-          <h3
-            className="font-display font-bold text-zinc-900 text-base leading-snug line-clamp-1 group-hover:text-orange-600 transition-colors"
-            title={displayName}
-          >
-            {displayName}
-          </h3>
-          <p className="text-zinc-500 text-xs line-clamp-2 leading-relaxed">
-            {campaign.description ||
-              "Share your affiliate link and earn directly for every verified customer order."}
-          </p>
-        </div>
-
-        {/* Commission Box */}
-        <div className="bg-orange-50/50 border border-orange-100 rounded-xl p-3 flex items-center gap-3">
-          <div className="p-2 bg-orange-100 rounded-lg shrink-0">
-            <Coins className="w-4 h-4 text-orange-600" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">
-              Commission Rate
-            </span>
-            <span
-              className="font-bold text-xs text-orange-700 truncate block mt-0.5"
-              title={renderCommissionLabel()}
-            >
-              {renderCommissionLabel()}
-            </span>
-          </div>
-        </div>
-
-        {/* Action Button Area */}
-        <div className="pt-2 border-t border-zinc-100 flex gap-2">
-          {isJoined && campaign.affiliate_code ? (
-            <Button
-              onClick={handleCopyLink}
-              className={`w-full font-bold text-xs h-9 rounded-xl transition ${
-                copied
-                  ? "bg-emerald-600 hover:bg-emerald-600 text-white"
-                  : "bg-zinc-100 hover:bg-zinc-200 text-zinc-800"
-              }`}
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4 mr-1.5" />
-                  Copied Link
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4 mr-1.5" />
-                  Copy Referral Link
-                </>
+              {campaign.application_status === "active" && (
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={11} strokeWidth={2.2} aria-hidden="true" />
+                  Approved
+                </span>
               )}
-            </Button>
-          ) : campaign.application_status === "applied" ? (
-            <Button
-              disabled
-              className="w-full bg-zinc-50 text-zinc-400 font-medium text-xs h-9 rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed border border-zinc-200"
-            >
-              <Clock className="w-3.5 h-3.5 mr-1 text-zinc-400" />
-              Applied (Pending Approval)
-            </Button>
-          ) : campaign.application_status === "rejected" ? (
-            <Button
-              disabled
-              className="w-full bg-rose-50 text-rose-600 font-medium text-xs h-9 rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed border border-rose-200"
-            >
-              Application Rejected
-            </Button>
-          ) : (
-            <Button
-              disabled={joiningId === campaign.id}
-              onClick={handleJoinClick}
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-xs h-9 rounded-xl flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
-            >
-              {joiningId === campaign.id ? "Joining..." : "Join Program"}
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </Button>
-          )}
+              {campaign.application_status === "applied" && (
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  In Review
+                </span>
+              )}
+              {campaign.application_status === "rejected" && (
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  Closed
+                </span>
+              )}
+            </div>
+
+            {/* Row 2: Title & Concise Subtitle */}
+            <div className="space-y-1">
+              <h3
+                className="font-helvetica font-bold text-[15px] sm:text-[16px] leading-[1.3] text-ink line-clamp-2 min-h-[2.6rem] [@media(hover:hover)]:group-hover:text-cobalt transition-colors duration-150"
+                title={displayName}
+              >
+                {displayName}
+              </h3>
+              {campaign.description && (
+                <p className="font-helvetica text-[12.5px] text-slate line-clamp-2 leading-relaxed">
+                  {campaign.description}
+                </p>
+              )}
+            </div>
+
+            {/* Row 3: Recessed Commission & Timeline Well */}
+            <div className="rounded-xl bg-well border border-black/[0.06] p-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+                  Commission
+                </p>
+                <p
+                  className="font-mono font-bold tabular-nums text-[14.5px] text-emerald-600 truncate mt-0.5"
+                  title={renderCommissionLabel()}
+                >
+                  {renderCommissionLabel()}
+                </p>
+              </div>
+
+              <div className="text-right shrink-0">
+                <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+                  Window
+                </p>
+                <p className="font-mono font-semibold tabular-nums text-[12px] text-ink flex items-center justify-end gap-1 mt-0.5">
+                  <HugeiconsIcon icon={Clock01Icon} size={12} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
+                  {daysLeft === null ? "Ongoing" : daysLeft > 0 ? `${daysLeft}d left` : "Ended"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 4: Fitts Action Button */}
+          <div className="pt-1">
+            {isJoined && campaign.affiliate_code ? (
+              <Button
+                type="button"
+                onClick={handleCopyLink}
+                className={`w-full font-display font-bold text-[12.5px] min-h-[44px] rounded-xl transition-colors duration-150 ${
+                  copied
+                    ? "bg-emerald-600 hover:bg-emerald-600 text-white"
+                    : "bg-cobalt hover:bg-cobalt-hover text-white"
+                }`}
+              >
+                {copied ? (
+                  <>
+                    <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+                    Copied Referral Link
+                  </>
+                ) : (
+                  <>
+                    <HugeiconsIcon icon={Copy01Icon} size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+                    Copy Referral Link
+                  </>
+                )}
+              </Button>
+            ) : campaign.application_status === "applied" ? (
+              <Button
+                type="button"
+                disabled
+                variant="outline"
+                className="w-full bg-well text-steel font-helvetica font-medium text-xs min-h-[44px] rounded-xl cursor-not-allowed border-black/10"
+              >
+                <HugeiconsIcon icon={Clock01Icon} size={15} strokeWidth={1.8} className="mr-1.5" aria-hidden="true" />
+                Application Under Review
+              </Button>
+            ) : campaign.application_status === "rejected" ? (
+              <Button
+                type="button"
+                disabled
+                className="w-full bg-rose-50 text-rose-700 font-helvetica font-medium text-xs min-h-[44px] rounded-xl cursor-not-allowed border border-rose-200"
+              >
+                Application Closed
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="creator"
+                disabled={joiningId === campaign.id}
+                onClick={handleJoinClick}
+                className="w-full font-display font-bold text-[12.5px] min-h-[44px] rounded-xl flex items-center justify-between px-4"
+              >
+                <span>{joiningId === campaign.id ? "Joining..." : "View & Apply to Earn"}</span>
+                <span className="size-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                  <HugeiconsIcon
+                    icon={ArrowRight02Icon}
+                    size={13}
+                    strokeWidth={2.2}
+                    className="icon-action-nudge"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -79,16 +79,12 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
   return (
     <section
       id="calculator"
-      className="w-full min-h-[100svh] bg-canvas border-t border-hairline flex flex-col justify-center items-center pt-24 pb-14 sm:pt-28 sm:pb-20 md:pt-32 px-4 sm:px-6 md:px-8 relative select-none box-border overflow-visible"
+      className="w-full min-h-[100svh] lg:h-[100svh] lg:max-h-[100svh] bg-canvas border-t border-hairline flex flex-col justify-center items-center pt-[clamp(68px,8svh,92px)] pb-[clamp(16px,2.5svh,32px)] px-3.5 sm:px-6 md:px-8 relative select-none box-border overflow-hidden"
     >
-      <div className="max-w-3xl w-full mx-auto mt-6 sm:mt-10">
+      <div className="max-w-[740px] w-full mx-auto my-auto flex flex-col justify-center">
         {/* Dynamic Responsive Header with Squishy Physics & Signature Highlight */}
-        <div className="text-center max-w-xl mx-auto mb-4 sm:mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-hairline-strong text-charcoal text-[10.5px] font-mono font-semibold uppercase tracking-wider shadow-xs mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            {persona === "creator" ? "Earnings Calculator" : "ROI & Revenue Estimator"}
-          </div>
-          <h2 className="font-display font-black text-[24px] sm:text-[32px] md:text-[38px] leading-tight tracking-tight text-ink uppercase flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <div className="text-center max-w-xl mx-auto mb-[clamp(10px,2svh,20px)]">
+          <h2 className="font-display font-black text-[clamp(1.375rem,3.6svh,2.25rem)] leading-tight tracking-tight text-ink uppercase flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
             {persona === "creator" ? (
               <>
                 <SquishyWord text="HOW MUCH CAN YOU" />
@@ -105,36 +101,36 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
               </>
             )}
           </h2>
-          <p className="mt-2 text-[13px] sm:text-[14px] text-slate max-w-sm mx-auto leading-snug">
+          <p className="mt-1 sm:mt-1.5 text-[clamp(11.5px,1.5svh,13.5px)] text-slate max-w-sm mx-auto leading-tight">
             {calculatorSubtext}
           </p>
         </div>
 
         {/* Elevated Architectural White Card */}
-        <div className="relative bg-white rounded-[1.75rem] sm:rounded-[2rem] border border-hairline p-5 sm:p-6 md:p-8 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.06)] overflow-visible">
+        <div className="relative bg-white rounded-[1.5rem] sm:rounded-[1.75rem] border border-hairline p-[clamp(14px,2.4svh,26px)] shadow-[0_16px_40px_-15px_rgba(0,0,0,0.06)] overflow-hidden">
           {/* Dual Sliders */}
-          <div className="space-y-3.5 sm:space-y-4">
+          <div className="space-y-[clamp(8px,1.3svh,14px)]">
             {content.sliders.map((slider, idx) => {
               const value = values[idx];
               const setValue = setters[idx];
               return (
-                <div key={slider.label} className="bg-canvas/50 rounded-2xl p-4 sm:p-5 border border-hairline/60">
-                  <div className="flex items-center justify-between mb-3 min-w-0">
-                    <span className="text-[13px] sm:text-[14px] font-mono font-semibold text-ink truncate">
+                <div key={slider.label} className="bg-canvas/50 rounded-xl sm:rounded-2xl p-[clamp(10px,1.5svh,16px)] border border-hairline/60">
+                  <div className="flex items-center justify-between mb-1 min-w-0">
+                    <span className="text-[12px] sm:text-[13px] font-mono font-semibold text-ink truncate">
                       {slider.label}
                     </span>
-                    <span className="font-mono font-black text-[18px] sm:text-[22px] text-ink tracking-tight ml-2 shrink-0">
+                    <span className="font-mono font-black text-[clamp(15px,2.2svh,19px)] text-ink tracking-tight ml-2 shrink-0 tabular-nums">
                       {slider.formatValue(value)}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 sm:gap-4 pt-1">
-                    <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate/60 w-14 sm:w-16 shrink-0">
+                  <div className="flex items-center gap-2.5 sm:gap-4 pt-0.5">
+                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate/60 w-12 sm:w-16 shrink-0">
                       {slider.formatValue(slider.min)}
                     </span>
 
                     <SliderPrimitive.Root
-                      className="relative flex items-center flex-1 h-6 select-none touch-none cursor-pointer"
+                      className="relative flex items-center flex-1 h-11 select-none touch-none cursor-pointer"
                       min={slider.min}
                       max={slider.max}
                       step={slider.step}
@@ -145,7 +141,7 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                         <SliderPrimitive.Range className="absolute h-full rounded-full bg-ink" />
                       </SliderPrimitive.Track>
                       <SliderPrimitive.Thumb
-                        className="block h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-ink border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] focus:outline-none transition-transform hover:scale-115 active:scale-95 cursor-grab active:cursor-grabbing"
+                        className="relative block h-6 w-6 rounded-full bg-ink border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] focus:outline-none transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-110 active:scale-95 cursor-grab active:cursor-grabbing before:content-[''] before:absolute before:-inset-3"
                         aria-label={slider.label}
                       />
                     </SliderPrimitive.Root>
@@ -160,10 +156,10 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
           </div>
 
           {/* Dynamic GSAP Numeric Ticker Display */}
-          <div className="mt-8 sm:mt-10 pt-8 border-t border-hairline/80 text-center">
+          <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-hairline/80 text-center">
             {persona === "creator" ? (
               <div>
-                <p className="font-display text-[17px] sm:text-[22px] md:text-[25px] leading-[1.38] text-ink font-bold max-w-2xl mx-auto">
+                <p className="font-display text-[15px] sm:text-[18px] md:text-[21px] leading-[1.32] text-ink font-bold max-w-2xl mx-auto">
                   Creators like you on sellr earn between{" "}
                   <HighlightedText
                     colorClass="bg-orange-400/25"
@@ -173,7 +169,7 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                     <TickerValue
                       value={rawLow}
                       format={formatINR}
-                      className="inline-block text-[20px] sm:text-[26px] md:text-[30px] align-baseline"
+                      className="inline-block text-[17px] sm:text-[22px] md:text-[24px] align-baseline"
                     />
                   </HighlightedText>{" "}
                   and{" "}
@@ -185,13 +181,13 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                     <TickerValue
                       value={rawHigh}
                       format={formatINR}
-                      className="inline-block text-[20px] sm:text-[26px] md:text-[30px] align-baseline"
+                      className="inline-block text-[17px] sm:text-[22px] md:text-[24px] align-baseline"
                     />
                   </HighlightedText>{" "}
                   per month from verified views and brand collaborations combined.
                 </p>
-                <div className="mt-4 text-center">
-                  <p className="text-[12px] sm:text-[13px] font-mono text-charcoal/80 flex items-center justify-center gap-1.5 flex-wrap">
+                <div className="mt-2 text-center">
+                  <p className="text-[11px] sm:text-[12px] font-mono text-charcoal/80 flex items-center justify-center gap-1.5 flex-wrap">
                     <HighlightedText
                       colorClass="bg-emerald-400/25"
                       textColorClass="text-emerald-900 font-semibold font-mono"
@@ -205,7 +201,7 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
               </div>
             ) : (
               <div>
-                <div className="font-display text-[16px] sm:text-[19px] md:text-[22px] leading-[1.45] text-ink font-bold max-w-2xl mx-auto space-y-2 sm:space-y-1">
+                <div className="font-display text-[14px] sm:text-[17px] md:text-[19px] leading-[1.35] text-ink font-bold max-w-2xl mx-auto space-y-1">
                   <p className="block">
                     At this budget, your campaign reaches an estimated{" "}
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-baseline">
@@ -217,10 +213,10 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                         <TickerValue
                           value={rawViewsLow}
                           format={formatLakhViews}
-                          className="text-[17px] sm:text-[21px] md:text-[23px]"
+                          className="text-[15px] sm:text-[19px] md:text-[21px]"
                         />
                       </HighlightedText>
-                      <span className="text-slate-600 font-medium text-sm sm:text-base">to</span>
+                      <span className="text-slate-600 font-medium text-xs sm:text-sm">to</span>
                       <HighlightedText
                         colorClass="bg-blue-400/25"
                         textColorClass="text-blue-950 font-mono font-black"
@@ -229,7 +225,7 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                         <TickerValue
                           value={rawViewsHigh}
                           format={formatLakhViews}
-                          className="text-[17px] sm:text-[21px] md:text-[23px]"
+                          className="text-[15px] sm:text-[19px] md:text-[21px]"
                         />
                       </HighlightedText>
                     </span>{" "}
@@ -246,10 +242,10 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                         <TickerValue
                           value={rawRevLow}
                           format={formatINR}
-                          className="text-[17px] sm:text-[21px] md:text-[23px]"
+                          className="text-[15px] sm:text-[19px] md:text-[21px]"
                         />
                       </HighlightedText>
-                      <span className="text-slate-600 font-medium text-sm sm:text-base">to</span>
+                      <span className="text-slate-600 font-medium text-xs sm:text-sm">to</span>
                       <HighlightedText
                         colorClass="bg-emerald-400/25"
                         textColorClass="text-emerald-950 font-mono font-black"
@@ -258,15 +254,15 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                         <TickerValue
                           value={rawRevHigh}
                           format={formatINR}
-                          className="text-[17px] sm:text-[21px] md:text-[23px]"
+                          className="text-[15px] sm:text-[19px] md:text-[21px]"
                         />
                       </HighlightedText>
                     </span>{" "}
                     in attributed revenue.
                   </p>
                 </div>
-                <div className="mt-4 text-center">
-                  <p className="text-[12px] sm:text-[13px] font-mono text-charcoal/80 flex items-center justify-center gap-1.5 flex-wrap">
+                <div className="mt-2 text-center">
+                  <p className="text-[11px] sm:text-[12px] font-mono text-charcoal/80 flex items-center justify-center gap-1.5 flex-wrap">
                     <HighlightedText
                       colorClass="bg-blue-400/25"
                       textColorClass="text-blue-900 font-semibold font-mono"
@@ -278,15 +274,11 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                   </p>
                 </div>
               </div>
-            )}
-
-            <p className="mt-4 font-mono text-[11.5px] text-slate/70 max-w-lg mx-auto leading-relaxed">
-              {content.disclaimer}
-            </p>
+            )}         
 
             {/* CTA & Handle Pill */}
-            <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <span className="rounded-xl border border-dashed border-hairline-strong px-3.5 py-2 text-[12px] font-mono font-semibold text-slate bg-canvas/40 shadow-xs">
+            <div className="mt-3 sm:mt-4 flex flex-row items-center justify-center gap-2.5 sm:gap-3">
+              <span className="rounded-full border border-dashed border-hairline-strong px-3.5 py-2 text-xs font-mono font-semibold text-slate bg-canvas/40 shadow-xs hidden sm:inline-block">
                 {content.handlePreview}
               </span>
 

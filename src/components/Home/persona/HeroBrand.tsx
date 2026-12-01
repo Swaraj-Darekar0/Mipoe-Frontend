@@ -19,8 +19,8 @@ const HEADLINE_LINES: readonly HeadlineLine[] = [
 
 const LEADING = 0.94;
 const { lineSize, h1Factor } = opticalScale(HEADLINE_LINES, {
-  charEm: 0.5,
-  floorPx: 28,
+  charEm: 0.58,
+  floorPx: 22,
   capPx: 72,
   leading: LEADING,
   capVar: "--brand-line-cap",
@@ -122,7 +122,7 @@ const HeroBrand: React.FC = () => {
     <section
       ref={rootRef}
       id="hero"
-      className="relative w-full h-[100svh] min-h-[660px] bg-canvas overflow-hidden flex flex-col pt-[var(--nav-clear)] lg:block lg:pt-0"
+      className="relative w-full min-h-[100svh] lg:h-[100svh] lg:min-h-[660px] bg-canvas overflow-hidden flex flex-col pt-[calc(var(--nav-clear)+env(safe-area-inset-top))] pb-4 lg:pb-0 lg:pt-0"
       style={SCENE_CLEARANCE}
     >
       {/* Floating Video Cursor Follower (Desktop only: hidden lg:block to eliminate hover animations on mobile) */}
@@ -143,7 +143,7 @@ const HeroBrand: React.FC = () => {
           />
         </div>
 
-        <p className="hero-rise mt-4 md:mt-3.5 font-body text-[14px] md:text-[15px] leading-[1.5] text-slate max-w-[360px]">
+        <p className="hero-rise mt-4 md:mt-3.5 font-body text-[14px] md:text-[clamp(14.5px,1.15vw,17.5px)] leading-[1.5] text-slate max-w-[360px] md:max-w-[440px]">
           {content.hero.subheadline}
         </p>
 

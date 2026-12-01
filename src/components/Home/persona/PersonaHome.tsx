@@ -33,28 +33,47 @@ const PersonaBody: React.FC = () => {
   }, [persona]);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={persona}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.12, ease: "easeOut" }}
-      >
-        {persona === "creator" ? <HeroCreator /> : <HeroBrand />}
-        <SignalingCarousel persona={persona} label={content.carouselLabel} intro={content.carouselIntro} steps={content.steps} />
-        <FeaturedStackingReels />
-        <ServicesPillars />
-        <EarningsCalculator persona={persona} />
-        <FAQAccordion persona={persona} />
-      </motion.div>
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`top-${persona}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
+        >
+          {persona === "creator" ? <HeroCreator /> : <HeroBrand />}
+          <SignalingCarousel persona={persona} label={content.carouselLabel} intro={content.carouselIntro} steps={content.steps} />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Shared sections stay mounted across persona switches so videos and ScrollTriggers never tear down or re-buffer */}
+      <FeaturedStackingReels />
+      <ServicesPillars />
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`bottom-${persona}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
+        >
+          <EarningsCalculator persona={persona} />
+          <FAQAccordion persona={persona} />
+        </motion.div>
+      </AnimatePresence>
+    </>
   );
 };
 
-const PersonaHome: React.FC = () => {
+interface PersonaHomeProps {
+  initialPersona?: "creator" | "brand";
+}
+
+const PersonaHome: React.FC<PersonaHomeProps> = ({ initialPersona }) => {
   return (
-    <PersonaProvider>
+    <PersonaProvider initialPersona={initialPersona}>
       {/* The Index page wrapper still carries the legacy `font-mono` class for
           the sections below; reset back to the Notion-spec Inter stack here
           so the persona redesign doesn't inherit the old terminal typeface. */}

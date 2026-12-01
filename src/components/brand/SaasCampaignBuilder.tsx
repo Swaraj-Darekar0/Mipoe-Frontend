@@ -228,9 +228,9 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] overflow-hidden max-w-2xl w-full mx-auto">
+    <div className="bg-white rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden max-w-3xl w-full mx-auto">
       {/* Header Banner */}
-      <div className="bg-[#fafafb] border-b border-black/[0.08] p-5 sm:p-6">
+      <div className="bg-[#fafafb] border-b border-black/[0.08] p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-brand-blue/10 border border-brand-blue/20 text-brand-blue rounded-xl shrink-0">
             <Megaphone className="w-5 h-5" />
@@ -239,14 +239,14 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
             <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-ink">
               SaaS Affiliate Campaign
             </h3>
-            <p className="text-slate text-xs mt-0.5">
-              Launch recursive, interval-based commission models for your software subscribers.
+            <p className="font-helvetica text-slate text-xs mt-0.5">
+              Launch recurring, interval-based commission models for your software subscribers.
             </p>
           </div>
         </div>
       </div>
 
-      <form onSubmit={handleFormSubmit} className="p-5 sm:p-6 space-y-7 max-h-[75vh] overflow-y-auto">
+      <form onSubmit={handleFormSubmit} className="p-4 sm:p-5 space-y-6 max-h-[75vh] overflow-y-auto">
         {/* SECTION 1: General Info */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-black/[0.08]">
@@ -399,9 +399,9 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                       id="monthlyActive"
                       checked={monthlyActive}
                       onChange={(e) => setMonthlyActive(e.target.checked)}
-                      className="w-4 h-4 accent-[#2b5ce6] border-black/20 rounded focus:ring-brand-blue cursor-pointer"
+                      className="w-4 h-4 accent-brand-blue border-black/20 rounded focus:ring-brand-blue cursor-pointer"
                     />
-                    <label htmlFor="monthlyActive" className="text-xs font-bold text-ink cursor-pointer">
+                    <label htmlFor="monthlyActive" className="font-helvetica text-xs font-bold text-ink cursor-pointer">
                       Monthly Subscriptions
                     </label>
                   </div>
@@ -409,7 +409,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                   {monthlyActive && (
                     <div className="flex items-center gap-2">
                       <select
-                        className="h-8 px-2 rounded-lg border border-black/15 bg-white text-xs text-ink focus:outline-none focus:border-brand-blue"
+                        className="min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg border border-black/15 bg-white text-xs text-ink focus:outline-none focus:border-brand-blue"
                         value={monthlyCommType}
                         onChange={(e) => setMonthlyCommType(e.target.value as "percentage" | "fixed")}
                       >
@@ -421,7 +421,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                         placeholder="Rate"
                         value={monthlyCommValue}
                         onChange={(e) => setMonthlyCommValue(e.target.value)}
-                        className="w-24 h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
+                        className="w-24 min-h-[40px] sm:min-h-[34px] text-xs font-mono tabular-nums rounded-lg border-black/15"
                         required={monthlyActive}
                       />
                     </div>
@@ -444,9 +444,9 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                       id="yearlyActive"
                       checked={yearlyActive}
                       onChange={(e) => setYearlyActive(e.target.checked)}
-                      className="w-4 h-4 accent-[#2b5ce6] border-black/20 rounded focus:ring-brand-blue cursor-pointer"
+                      className="w-4 h-4 accent-brand-blue border-black/20 rounded focus:ring-brand-blue cursor-pointer"
                     />
-                    <label htmlFor="yearlyActive" className="text-xs font-bold text-ink cursor-pointer">
+                    <label htmlFor="yearlyActive" className="font-helvetica text-xs font-bold text-ink cursor-pointer">
                       Yearly Subscriptions
                     </label>
                   </div>
@@ -454,7 +454,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                   {yearlyActive && (
                     <div className="flex items-center gap-2">
                       <select
-                        className="h-8 px-2 rounded-lg border border-black/15 bg-white text-xs text-ink focus:outline-none focus:border-brand-blue"
+                        className="min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg border border-black/15 bg-white text-xs text-ink focus:outline-none focus:border-brand-blue"
                         value={yearlyCommType}
                         onChange={(e) => setYearlyCommType(e.target.value as "percentage" | "fixed")}
                       >
@@ -466,7 +466,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                         placeholder="Rate"
                         value={yearlyCommValue}
                         onChange={(e) => setYearlyCommValue(e.target.value)}
-                        className="w-24 h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
+                        className="w-24 min-h-[40px] sm:min-h-[34px] text-xs font-mono tabular-nums rounded-lg border-black/15"
                         required={yearlyActive}
                       />
                     </div>
@@ -650,7 +650,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
             variant="outline"
             onClick={onCancel}
             disabled={submitting || uploading}
-            className="w-full sm:w-auto text-xs"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] text-xs"
           >
             Cancel
           </Button>
@@ -658,7 +658,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
             type="submit"
             variant="brand"
             disabled={submitting || uploading}
-            className="w-full sm:w-auto text-xs"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] text-xs"
           >
             {uploading ? "Uploading Cover..." : submitting ? "Launching..." : "Launch SaaS Campaign"}
           </Button>

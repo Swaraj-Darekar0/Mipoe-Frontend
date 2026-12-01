@@ -9,8 +9,16 @@ import {
 import {
   buildCurvedCapsuleD,
   buildCapsuleCenterline,
+  findRibbonFlipPoints,
   type PathSamples,
+  type FlipPoint,
 } from "./brandCapsulePath";
+import {
+  RibbonMorphText,
+  applyRibbonMorphFrame,
+  type MorphMode,
+  type MorphFrameRefs,
+} from "./RibbonMorphText";
 import {
   type BrandMode,
   TRADITIONAL_CAPSULES,
@@ -74,14 +82,28 @@ export interface BrandRibbonProps {
   onToggleMode: () => void;
   hasInteractedPill: boolean;
   onPillInteraction: () => void;
+  morphMode?: MorphMode;
 }
+
+const resolveMorphMode = (propMode?: MorphMode): MorphMode => {
+  if (propMode) return propMode;
+  if (typeof window !== "undefined") {
+    const param = new URLSearchParams(window.location.search).get("morph");
+    if (param === "rotate" || param === "blur") return param;
+  }
+  return "blur";
+};
 
 export const BrandRibbon: React.FC<BrandRibbonProps> = ({
   mode,
   onToggleMode,
   hasInteractedPill,
   onPillInteraction,
+  morphMode: morphModeProp,
 }) => {
+  const morphMode = resolveMorphMode(morphModeProp);
+  const morphModeRef = useRef<MorphMode>(morphMode);
+  morphModeRef.current = morphMode;
   const isWide = useWideScene();
   const scene: BrandScene = isWide ? DESKTOP_BRAND_SCENE : COMPACT_BRAND_SCENE;
   const uid = useId().replace(/:/g, "");
@@ -99,11 +121,14 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
   const payoutSellrWidthRef = useRef<number>(isWide ? 1100 : 750);
 
   // SVG Layers for painter-order self-crossing
+  const containerRef = useRef<HTMLDivElement>(null);
   const underCapsulesRef = useRef<SVGGElement>(null);
   const overBandRef = useRef<SVGPathElement>(null);
   const overCapsulesRef = useRef<SVGGElement>(null);
   const pillRef = useRef<SVGGElement>(null);
   const hintBounceRef = useRef<SVGGElement>(null);
+  const isVisibleRef = useRef<boolean>(true);
+  const shiftRef = useRef<number>(0);
 
   // Payout text paths for seamless stream
   const payoutTradPathRef = useRef<SVGTextPathElement>(null);
@@ -112,6 +137,14 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
   const [strip, setStrip] = useState<StripInfo>(() =>
     isWide ? INITIAL_BRAND_STRIP_DESKTOP : INITIAL_BRAND_STRIP_COMPACT
   );
+  const [showHint, setShowHint] = useState(!hasInteractedPill);
+
+  useEffect(() => {
+    if (hasInteractedPill) {
+      setShowHint(false);
+    }
+  }, [hasInteractedPill]);
+
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
@@ -189,20 +222,41 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     setStrip(isWide ? INITIAL_BRAND_STRIP_DESKTOP : INITIAL_BRAND_STRIP_COMPACT);
   }, [isWide]);
 
-  // Floating bounce animation for the "try me" first-arrival hint
+  // Floating bounce animation for the "click me" first-arrival tooltip hint
   useEffect(() => {
-    if (hasInteractedPill || !hintBounceRef.current || prefersReducedMotion()) return;
-    const tween = gsap.to(hintBounceRef.current, {
-      y: -9,
-      repeat: -1,
-      yoyo: true,
-      duration: 0.7,
-      ease: "power1.inOut",
-    });
+    if (!showHint || !hintBounceRef.current || prefersReducedMotion()) return;
+
+    // Gentle pop-in entrance (scale 0.96 -> 1, opacity 0 -> 1)
+    gsap.fromTo(
+      hintBounceRef.current,
+      { opacity: 0, scale: 0.96, y: 3 },
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.28,
+        ease: "power2.out",
+        transformOrigin: "center bottom",
+        onComplete: () => {
+          if (!hintBounceRef.current) return;
+          // Calm, eased vertical bounce float
+          gsap.to(hintBounceRef.current, {
+            y: -6,
+            repeat: -1,
+            yoyo: true,
+            duration: 0.9,
+            ease: "sine.inOut",
+          });
+        },
+      }
+    );
+
     return () => {
-      tween.kill();
+      if (hintBounceRef.current) {
+        gsap.killTweensOf(hintBounceRef.current);
+      }
     };
-  }, [hasInteractedPill]);
+  }, [showHint]);
 
   // Measure path, split, and dual payout text metrics
   useEffect(() => {
@@ -291,24 +345,98 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
       `0 ${bandFrom.toFixed(1)} ${(strip.split - bandFrom).toFixed(1)} ${strip.total.toFixed(1)}`
     );
 
-    const capsules = [
-      ...(Array.from(underGroup.children) as SVGGElement[]),
-      ...(Array.from(overGroup.children) as SVGGElement[]),
-    ];
-    const inOver = capsules.map((c) => c.parentNode === overGroup);
+    const underNodes = Array.from(underGroup.children) as SVGGElement[];
+    const overNodes = Array.from(overGroup.children) as SVGGElement[];
+    const N = Math.min(underNodes.length, overNodes.length);
+    if (N === 0) return;
 
-    // Cache element references ONCE at mount to eliminate 80+ DOM queries per frame
-    const cached = capsules.map((el, i) => ({
+    const extractMorphRefs = (rootEl: SVGGElement | null, blurEl: SVGFEGaussianBlurElement | null, filterId: string): MorphFrameRefs | null => {
+      if (!rootEl) return null;
+      const outEl = rootEl.querySelector("text.morph-out-text") as SVGTextElement | null;
+      const inEl = rootEl.querySelector("text.morph-in-text") as SVGTextElement | null;
+      if (!outEl || !inEl) return null;
+      return {
+        rootEl,
+        outEl,
+        inEl,
+        outPathEl: outEl.querySelector("textPath.morph-out-path") as SVGTextPathElement | null,
+        inPathEl: inEl.querySelector("textPath.morph-in-path") as SVGTextPathElement | null,
+        blurEl,
+        filterId,
+      };
+    };
+
+    const mapNode = (el: SVGGElement, blurEl: SVGFEGaussianBlurElement | null, filterId: string) => ({
       el,
       pathEl: el.querySelector("path.capsule-outline") as SVGPathElement | null,
-      guidePath: document.getElementById(`capsule-guide-${uid}-${i}`) as SVGPathElement | null,
       thumbAnchor: el.querySelector("g.capsule-thumb-anchor") as SVGGElement | null,
       sepAnchor: el.querySelector("g.capsule-sep-anchor") as SVGGElement | null,
-    }));
+      tradMorph: extractMorphRefs(
+        el.querySelector("g.capsule-trad-view g.ribbon-morph-text") as SVGGElement | null,
+        blurEl,
+        filterId
+      ),
+      sellrMorph: extractMorphRefs(
+        el.querySelector("g.capsule-sellr-view g.ribbon-morph-text") as SVGGElement | null,
+        blurEl,
+        filterId
+      ),
+    });
+
+    // Cache element references ONCE at mount to eliminate 80+ DOM queries per frame.
+    // Both layers stay React-owned (never reparented via appendChild) and toggle visibility cleanly.
+    const cached = Array.from({ length: N }, (_, i) => {
+      const filterId = `capsule-morph-blur-${uid}-${i}`;
+      const blurEl = document.querySelector(`#${filterId} feGaussianBlur`) as SVGFEGaussianBlurElement | null;
+      return {
+        under: mapNode(underNodes[i], blurEl, filterId),
+        over: mapNode(overNodes[i], blurEl, filterId),
+        guideFromPath: document.getElementById(`capsule-guide-from-${uid}-${i}`) as unknown as SVGPathElement | null,
+        guideToPath: document.getElementById(`capsule-guide-to-${uid}-${i}`) as unknown as SVGPathElement | null,
+      };
+    });
+    const inOver = new Uint8Array(N);
+
+    // Precompute genuine flip points on the ribbon loop (hysteresis prevents mobile double-flips)
+    const flips: FlipPoint[] = findRibbonFlipPoints(
+      pathSamples,
+      strip.split,
+      scene.capsule.w,
+      scene.capsule.h
+    );
+    const morphHalfWin = isWide ? 24 : 15; // ~1.15–1.2s conversion window matching scene speed
+
+    const resolveOrientationSegment = (at: number): {
+      progress: number;
+      fromReversed: boolean;
+      toReversed: boolean;
+      rotateDir: 1 | -1;
+    } => {
+      if (flips.length === 0) {
+        return { progress: 0, fromReversed: false, toReversed: false, rotateDir: 1 };
+      }
+      for (let f = 0; f < flips.length; f++) {
+        const flip = flips[f];
+        const dist = at - flip.s;
+        if (Math.abs(dist) < morphHalfWin) {
+          const progress = (dist + morphHalfWin) / (2 * morphHalfWin);
+          return {
+            progress,
+            fromReversed: flip.fromReversed,
+            toReversed: flip.toReversed,
+            rotateDir: flip.toReversed ? 1 : -1,
+          };
+        }
+      }
+      let settled = flips[0].fromReversed;
+      for (let f = 0; f < flips.length; f++) {
+        if (at >= flips[f].s) settled = flips[f].toReversed;
+      }
+      return { progress: 0, fromReversed: settled, toReversed: settled, rotateDir: 1 };
+    };
 
     // Precalculate static widths and centers outside the RAF loop
     const G = scene.capsule.gap;
-    const N = capsules.length;
 
     const tradWidths = new Float32Array(N);
     const sellrWidths = new Float32Array(N);
@@ -344,12 +472,15 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
       for (let i = 0; i < N; i++) {
         const targetW = widths[i];
         const at = (centers[i] + shift) % P;
-        const over = (at + targetW / 2) >= bandFrom;
+        const over = (at + targetW / 2) >= bandFrom ? 1 : 0;
 
         if (over !== inOver[i]) {
-          (over ? overGroup : underGroup).appendChild(capsules[i]);
+          cached[i].under.el.style.visibility = over ? "hidden" : "visible";
+          cached[i].over.el.style.visibility = over ? "visible" : "hidden";
           inOver[i] = over;
         }
+
+        const active = over ? cached[i].over : cached[i].under;
 
         const curvedD = buildCurvedCapsuleD(
           pathSamples,
@@ -357,8 +488,8 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           targetW,
           scene.capsule.h
         );
-        if (cached[i].pathEl) {
-          cached[i].pathEl.setAttribute("d", curvedD);
+        if (active.pathEl) {
+          active.pathEl.setAttribute("d", curvedD);
         }
 
         const guide = buildCapsuleCenterline(
@@ -367,21 +498,72 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           targetW,
           scene.capsule.h
         );
-        if (cached[i].guidePath) {
-          cached[i].guidePath.setAttribute("d", guide.d);
+        const morphState = resolveOrientationSegment(at);
+        const fromD = morphState.fromReversed ? guide.reversedD : guide.forwardD;
+        const toD = morphState.toReversed ? guide.reversedD : guide.forwardD;
+
+        if (cached[i].guideFromPath) {
+          cached[i].guideFromPath.setAttribute("d", fromD);
+        }
+        if (cached[i].guideToPath) {
+          cached[i].guideToPath.setAttribute("d", toD);
         }
 
-        if (cached[i].thumbAnchor) {
-          cached[i].thumbAnchor.setAttribute(
+        const activeMorphMode = morphModeRef.current;
+        if (!isSellrNow && active.tradMorph) {
+          applyRibbonMorphFrame(active.tradMorph, morphState.progress, {
+            mode: activeMorphMode,
+            textColor: CREAM,
+            morphColor: "#f97316",
+            tint: 0.18,
+            softness: 0.75,
+            scale: 0.025,
+            centerX: guide.centerX,
+            centerY: guide.centerY,
+            fromOffset: "50%",
+            toOffset: "50%",
+            fromAnchor: "middle",
+            toAnchor: "middle",
+            rotateDirection: morphState.rotateDir,
+          });
+        }
+
+        if (isSellrNow && active.sellrMorph) {
+          const thumbPadPx = isWide ? 22 : 18;
+          const revOffsetPx = Math.max(thumbPadPx, guide.bodyLen - thumbPadPx);
+          const fromOffset = morphState.fromReversed ? `${revOffsetPx.toFixed(1)}px` : `${thumbPadPx}px`;
+          const toOffset = morphState.toReversed ? `${revOffsetPx.toFixed(1)}px` : `${thumbPadPx}px`;
+          const fromAnchor = morphState.fromReversed ? "end" : "start";
+          const toAnchor = morphState.toReversed ? "end" : "start";
+
+          applyRibbonMorphFrame(active.sellrMorph, morphState.progress, {
+            mode: activeMorphMode,
+            textColor: CREAM,
+            morphColor: "#ff77cd",
+            tint: 0.18,
+            softness: 0.75,
+            scale: 0.025,
+            centerX: guide.centerX,
+            centerY: guide.centerY,
+            fromOffset,
+            toOffset,
+            fromAnchor,
+            toAnchor,
+            rotateDirection: morphState.rotateDir,
+          });
+        }
+
+        if (active.thumbAnchor) {
+          active.thumbAnchor.setAttribute(
             "transform",
             `translate(${guide.thumbX.toFixed(1)} ${guide.thumbY.toFixed(1)}) rotate(${guide.thumbAngle.toFixed(1)})`
           );
         }
 
-        if (cached[i].sepAnchor) {
+        if (active.sepAnchor) {
           const sepAt = (centers[i] + targetW / 2 + G / 2 + shift) % P;
           if (sepAt >= strip.split || sepAt < 0) {
-            cached[i].sepAnchor.style.opacity = "0";
+            active.sepAnchor.style.opacity = "0";
           } else {
             const kSep = Math.min(
               pathSamples.xs.length - 1,
@@ -390,28 +572,28 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             const sepX = pathSamples.xs[kSep];
             const sepY = pathSamples.ys[kSep];
             const sepAngle = pathSamples.angles[kSep];
-            cached[i].sepAnchor.setAttribute(
+            active.sepAnchor.setAttribute(
               "transform",
               `translate(${sepX.toFixed(1)} ${sepY.toFixed(1)}) rotate(${sepAngle.toFixed(1)})`
             );
             const distToPill = strip.split - sepAt;
             if (distToPill < 45) {
-              cached[i].sepAnchor.style.opacity = Math.max(0, distToPill / 35).toFixed(2);
+              active.sepAnchor.style.opacity = Math.max(0, distToPill / 35).toFixed(2);
             } else {
-              cached[i].sepAnchor.style.opacity = "1";
+              active.sepAnchor.style.opacity = "1";
             }
           }
         }
 
         if (at >= strip.split) {
-          capsules[i].style.opacity = "0";
+          active.el.style.opacity = "0";
         } else {
           const distToPill = strip.split - at;
           if (distToPill < 60) {
             const op = Math.max(0, distToPill / 45);
-            capsules[i].style.opacity = op.toFixed(2);
+            active.el.style.opacity = op.toFixed(2);
           } else {
-            capsules[i].style.opacity = "1";
+            active.el.style.opacity = "1";
           }
         }
       }
@@ -427,32 +609,65 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
       }
     };
 
-    place(0);
+    // Initialize visibility deterministically
+    for (let i = 0; i < N; i++) {
+      cached[i].under.el.style.visibility = "visible";
+      cached[i].over.el.style.visibility = "hidden";
+    }
+
+    place(shiftRef.current);
 
     if (prefersReducedMotion()) return;
 
-    let shift = 0;
     const tickerCallback = (_time: number, deltaTime: number) => {
-      shift += scene.speed * (deltaTime / 1000);
-      place(shift);
+      if (!isVisibleRef.current) return;
+      shiftRef.current += scene.speed * (deltaTime / 1000);
+      place(shiftRef.current);
     };
 
     gsap.ticker.add(tickerCallback);
     return () => {
       gsap.ticker.remove(tickerCallback);
-      capsules.forEach((c) => {
-        if (c.parentNode === overGroup) {
-          underGroup.appendChild(c);
-        }
-      });
     };
-  }, [scene, strip]);
+  }, [scene, strip, isWide, uid]);
+
+  // Pause hero ribbon ticker work when scrolled offscreen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Pill flip animation handler
   const handlePillClick = () => {
-    if (!hasInteractedPill) {
+    if (showHint) {
+      if (hintBounceRef.current && !prefersReducedMotion()) {
+        gsap.to(hintBounceRef.current, {
+          opacity: 0,
+          scale: 0.94,
+          y: -4,
+          duration: 0.16,
+          ease: "power2.in",
+          onComplete: () => {
+            setShowHint(false);
+            onPillInteraction();
+          },
+        });
+      } else {
+        setShowHint(false);
+        onPillInteraction();
+      }
+    } else if (!hasInteractedPill) {
       onPillInteraction();
     }
+
     const el = pillRef.current;
     if (!el) {
       onToggleMode();
@@ -504,8 +719,116 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     ? Math.max(2, Math.ceil((strip.payoutTotal + strip.payoutUnitWidth * 2) / strip.payoutUnitWidth) + 1)
     : 3;
 
+  // Tooltip position directly anchored above the interactive pill
+  const tooltipCaretGap = isWide ? 8 : 6;
+  const tooltipX = scene.pill.cx;
+  const tooltipY = scene.pill.cy - scene.pill.h / 2 - tooltipCaretGap;
+
+  // Shared declarative capsule renderer for both under & over crossing layers (never reparented via DOM moves)
+  const renderCapsules = (layerPrefix: "under" | "over") =>
+    strip
+      ? Array.from({ length: strip.count }).map((_, i) => {
+          const tradItem = TRADITIONAL_CAPSULES[i % TRADITIONAL_CAPSULES.length];
+          const sellrItem = SELLR_CAPSULES[i % SELLR_CAPSULES.length];
+          return (
+            <g
+              key={`${layerPrefix}-capsule-${i}`}
+              className="pointer-events-none"
+              style={{ visibility: layerPrefix === "over" ? "hidden" : "visible" }}
+            >
+              {/* Cylindrical curved outline */}
+              <path
+                className="capsule-outline"
+                fill="rgba(16, 13, 12, 0.65)"
+                strokeWidth="1.5"
+              />
+
+              {/* Traditional Mode: curved text with MorphText transition across loop turns */}
+              <g className="capsule-trad-view">
+                <RibbonMorphText
+                  fromText={tradItem.text}
+                  toText={tradItem.text}
+                  fromPathHref={`#capsule-guide-from-${uid}-${i}`}
+                  toPathHref={`#capsule-guide-to-${uid}-${i}`}
+                  fromStartOffset="50%"
+                  toStartOffset="50%"
+                  fromTextAnchor="middle"
+                  toTextAnchor="middle"
+                  morphMode={morphMode}
+                  textColor={CREAM}
+                  morphColor="#f97316"
+                  fontSize={scene.fontSize}
+                  fontFamily="'Montserrat', 'Inter', sans-serif"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
+                  filterIdOverride={`capsule-morph-blur-${uid}-${i}`}
+                />
+              </g>
+
+              {/* sellr. Mode: fixed-anchor thumbnail + MorphText transition across loop turns */}
+              <g className="capsule-sellr-view">
+                <g className="capsule-thumb-anchor">
+                  <image
+                    href={sellrItem.imageUrl}
+                    x={-thumbSize / 2}
+                    y={-thumbSize / 2}
+                    width={thumbSize}
+                    height={thumbSize}
+                    preserveAspectRatio="xMidYMid slice"
+                    clipPath={`url(#clip-thumb-${uid}-${i % SELLR_CAPSULES.length})`}
+                  />
+                  <rect
+                    x={-thumbSize / 2}
+                    y={-thumbSize / 2}
+                    width={thumbSize}
+                    height={thumbSize}
+                    rx={thumbRadius}
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.8"
+                  />
+                </g>
+                <RibbonMorphText
+                  fromText={sellrItem.text}
+                  toText={sellrItem.text}
+                  fromPathHref={`#capsule-guide-from-${uid}-${i}`}
+                  toPathHref={`#capsule-guide-to-${uid}-${i}`}
+                  fromStartOffset={isWide ? "22px" : "18px"}
+                  toStartOffset={isWide ? "22px" : "18px"}
+                  fromTextAnchor="start"
+                  toTextAnchor="start"
+                  morphMode={morphMode}
+                  textColor={CREAM}
+                  morphColor="#ff77cd"
+                  fontSize={scene.fontSize}
+                  fontFamily="'Montserrat', 'Inter', sans-serif"
+                  fontWeight="600"
+                  letterSpacing="0.01em"
+                  filterIdOverride={`capsule-morph-blur-${uid}-${i}`}
+                />
+              </g>
+
+              {/* Separator star midway in the common gap between this capsule and trailing capsule */}
+              <g className="capsule-sep-anchor">
+                <text
+                  className="capsule-separator-star select-none pointer-events-none"
+                  dominantBaseline="central"
+                  textAnchor="middle"
+                  fontSize={scene.payoutFontSize}
+                  fontFamily="'Montserrat', 'Inter', sans-serif"
+                  fontWeight="600"
+                >
+                  ✦
+                </text>
+              </g>
+            </g>
+          );
+        })
+      : null;
+
   return (
-    <div className="relative w-full h-full select-none" style={{ isolation: "isolate" }}>
+    <div ref={containerRef} className="relative w-full h-full select-none" style={{ isolation: "isolate" }}>
       <svg
         viewBox={`0 0 ${scene.vbW} ${scene.vbH}`}
         data-mode={mode}
@@ -673,15 +996,33 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           {/* Payout output path (left-to-right geometry for upright textPath flow) */}
           <path ref={payoutGeomRef} d={payoutD} fill="none" id={`payout-geom-${uid}`} />
 
-          {/* Guide paths for curved capsule labels */}
+          {/* Guide paths & Gaussian blur filters for curved RibbonMorphText */}
           {strip &&
             Array.from({ length: strip.count }).map((_, i) => (
-              <path key={`capsule-guide-${i}`} id={`capsule-guide-${uid}-${i}`} d="" fill="none" />
+              <React.Fragment key={`capsule-guide-${i}`}>
+                <path id={`capsule-guide-from-${uid}-${i}`} d="" fill="none" />
+                <path id={`capsule-guide-to-${uid}-${i}`} d="" fill="none" />
+                <filter
+                  id={`capsule-morph-blur-${uid}-${i}`}
+                  filterUnits="userSpaceOnUse"
+                  x="-200"
+                  y="-200"
+                  width={scene.vbW + 400}
+                  height={scene.vbH + 400}
+                >
+                  <feGaussianBlur stdDeviation="0" />
+                </filter>
+              </React.Fragment>
             ))}
 
           {/* Pill shadow */}
           <filter id={`pill-shadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="4" stdDeviation="6" floodOpacity="0.18" />
+          </filter>
+
+          {/* Tooltip drop shadow */}
+          <filter id={`tooltip-shadow-${uid}`} x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#100d0c" floodOpacity="0.16" />
           </filter>
 
           {/* Inbound capsule clip path: clips anything extending past the pill into the left side */}
@@ -783,97 +1124,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
 
         {/* 2. Under-layer Capsules (clipped cleanly at the sellr. pill checkpoint) */}
         <g ref={underCapsulesRef} clipPath={`url(#capsule-inbound-clip-${uid})`}>
-          {strip &&
-            Array.from({ length: strip.count }).map((_, i) => {
-              const tradItem = TRADITIONAL_CAPSULES[i % TRADITIONAL_CAPSULES.length];
-              const sellrItem = SELLR_CAPSULES[i % SELLR_CAPSULES.length];
-              return (
-                <g key={`capsule-${i}`} className="pointer-events-none">
-                  {/* Cylindrical curved outline */}
-                  <path
-                    className="capsule-outline"
-                    fill="rgba(16, 13, 12, 0.65)"
-                    strokeWidth="1.5"
-                  />
-
-                  {/* Traditional Mode: curved text bending along the loop */}
-                  <g className="capsule-trad-view">
-                    <text
-                      dominantBaseline="central"
-                      fill={CREAM}
-                      fontSize={scene.fontSize}
-                      fontFamily="'Montserrat', 'Inter', sans-serif"
-                      fontWeight="600"
-                      letterSpacing="0.02em"
-                    >
-                      <textPath
-                        href={`#capsule-guide-${uid}-${i}`}
-                        startOffset="50%"
-                        textAnchor="middle"
-                      >
-                        {tradItem.text}
-                      </textPath>
-                    </text>
-                  </g>
-
-                  {/* sellr. Mode: thumbnail at left end + curved text bending along loop */}
-                  <g className="capsule-sellr-view">
-                    <g className="capsule-thumb-anchor">
-                      <image
-                        href={sellrItem.imageUrl}
-                        x={-thumbSize / 2}
-                        y={-thumbSize / 2}
-                        width={thumbSize}
-                        height={thumbSize}
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-thumb-${uid}-${i % SELLR_CAPSULES.length})`}
-                      />
-                      <rect
-                        x={-thumbSize / 2}
-                        y={-thumbSize / 2}
-                        width={thumbSize}
-                        height={thumbSize}
-                        rx={thumbRadius}
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeWidth="1.2"
-                        strokeOpacity="0.8"
-                      />
-                    </g>
-                    <text
-                      dominantBaseline="central"
-                      fill={CREAM}
-                      fontSize={scene.fontSize}
-                      fontFamily="'Montserrat', 'Inter', sans-serif"
-                      fontWeight="600"
-                      letterSpacing="0.01em"
-                    >
-                      <textPath
-                        href={`#capsule-guide-${uid}-${i}`}
-                        startOffset={isWide ? "22px" : "18px"}
-                        textAnchor="start"
-                      >
-                        {sellrItem.text}
-                      </textPath>
-                    </text>
-                  </g>
-
-                  {/* Separator star midway in the common gap between this capsule and trailing capsule */}
-                  <g className="capsule-sep-anchor">
-                    <text
-                      className="capsule-separator-star select-none pointer-events-none"
-                      dominantBaseline="central"
-                      textAnchor="middle"
-                      fontSize={scene.payoutFontSize}
-                      fontFamily="'Montserrat', 'Inter', sans-serif"
-                      fontWeight="600"
-                    >
-                      ✦
-                    </text>
-                  </g>
-                </g>
-              );
-            })}
+          {renderCapsules("under")}
         </g>
 
         {/* 3. Over-band restated stroke (paints over incoming tail at crossing) */}
@@ -888,7 +1139,9 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
         />
 
         {/* 4. Over-layer Capsules (descending flank & crossing, clipped at pill) */}
-        <g ref={overCapsulesRef} clipPath={`url(#capsule-inbound-clip-${uid})`} />
+        <g ref={overCapsulesRef} clipPath={`url(#capsule-inbound-clip-${uid})`}>
+          {renderCapsules("over")}
+        </g>
 
         {/* 5. Left-side Payout Stream (Continuous marquee with elegant typography and inline '✦' separator matching creator ribbon) */}
         <g clipPath={`url(#payout-clip-${uid})`} className="pointer-events-none">
@@ -956,9 +1209,21 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           tabIndex={0}
           role="button"
           aria-label={`Switch Brand mode from ${mode === "traditional" ? "Traditional to sellr." : "sellr. to Traditional"}`}
-          className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-full"
+          className="cursor-pointer outline-none group/pill"
           style={{ transformOrigin: `${scene.pill.cx}px ${scene.pill.cy}px` }}
         >
+          {/* Explicit SVG keyboard focus ring (works reliably across browsers on <g>) */}
+          <rect
+            x={-scene.pill.w / 2 - 4}
+            y={-scene.pill.h / 2 - 4}
+            width={scene.pill.w + 8}
+            height={scene.pill.h + 8}
+            rx={(scene.pill.h + 8) / 2}
+            fill="none"
+            stroke="#f97316"
+            strokeWidth="2"
+            className="opacity-0 group-focus-visible/pill:opacity-100 transition-opacity duration-150 pointer-events-none"
+          />
           {/* Luminous Ethereal Aura in sellr mode with dynamic rotating outer shadow movement */}
           {mode === "sellr" && (
             <g className="pill-aura-layer pointer-events-none">
@@ -1031,42 +1296,32 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           </text>
         </g>
 
-        {/* 7. First-Arrival Interactive Hint ("try me" / "click here" arrow pointing to pill) */}
-        {!hasInteractedPill && (
+        {/* 7. First-Arrival Interactive Hint (Bouncing Tooltip pointing to pill) */}
+        {showHint && (
           <g
-            transform={`translate(${scene.hint.x} ${scene.hint.y})`}
+            transform={`translate(${tooltipX} ${tooltipY})`}
             className="pointer-events-none"
           >
-            <g ref={hintBounceRef}>
-              {/* Hand-drawn curved arrow pointing toward pill */}
+            <g ref={hintBounceRef} style={{ transformOrigin: "0px 0px" }}>
+              {/* Tooltip bubble with seamless integrated downward caret */}
               <path
-                d="M -16 -24 Q 0 -12 0 10 M -6 2 L 0 10 L 6 2"
-                fill="none"
-                stroke="#000000"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Pill badge with 'try me! ✦' */}
-              <rect
-                x="-52"
-                y="-52"
-                width="104"
-                height="24"
-                rx="12"
-                fill="#f97316"
-                filter={`url(#pill-shadow-${uid})`}
+                d="M -5 -5 L -39 -5 A 7 7 0 0 1 -46 -12 L -46 -24 A 7 7 0 0 1 -39 -31 L 39 -31 A 7 7 0 0 1 46 -24 L 46 -12 A 7 7 0 0 1 39 -5 L 5 -5 L 0 0 Z"
+                fill="#ffffff"
+                stroke="#e4e4e7"
+                strokeWidth="1.2"
+                filter={`url(#tooltip-shadow-${uid})`}
               />
               <text
                 x="0"
-                y="-37"
+                y="-18"
                 textAnchor="middle"
-                dominantBaseline="middle"
+                dominantBaseline="central"
                 fill="#000000"
-                fontSize="11.5"
+                fontSize="11"
                 fontFamily="'Montserrat', 'Inter', sans-serif"
-                fontWeight="800"
+                fontWeight="700"
                 letterSpacing="0.02em"
+                className="select-none pointer-events-none"
               >
                 click me! ✦
               </text>

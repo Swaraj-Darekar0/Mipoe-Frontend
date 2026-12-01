@@ -16,13 +16,18 @@ import {
 } from "@/lib/api";
 import WalletOverview from "@/components/brand/WalletOverview";
 import { Button } from "@/components/ui/button";
-import { 
-  Building2, 
-  Lock, 
-  Loader2,
-  Instagram, 
-  Youtube 
-} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowUpRight01Icon,
+  Building03Icon,
+  Delete02Icon,
+  InstagramIcon,
+  LockIcon,
+  Search01Icon,
+  YoutubeIcon,
+} from "@hugeicons/core-free-icons";
 import { useToast } from "@/hooks/use-toast";
 import { BrandOnboarding } from "@/components/brand/BrandOnboarding";
 import { AffiliateOnboarding } from "@/components/brand/AffiliateOnboarding";
@@ -30,7 +35,7 @@ import { ProductCatalog } from "@/components/brand/ProductCatalog";
 import { AffiliateCampaigns } from "@/components/brand/AffiliateCampaigns";
 import { AffiliateCRM } from "@/components/brand/AffiliateCRM";
 import { TaxInvoicesTab } from "@/components/brand/TaxInvoicesTab";
-import { PortalPageHeader, StatusPill, ConfirmDialog } from "@/components/ui/PortalPrimitives";
+import { PortalPageHeader, MetricCell, StatusPill, ConfirmDialog } from "@/components/ui/PortalPrimitives";
 
 const BrandDashboard = () => {
   const cachedProfile = getCachedBrandProfile();
@@ -43,6 +48,8 @@ const BrandDashboard = () => {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmDeleteCampaign, setConfirmDeleteCampaign] = useState<Campaign | null>(null);
   const [walletBalance, setWalletBalance] = useState(0);
+  const [campaignQuery, setCampaignQuery] = useState("");
+  const [campaignStatusFilter, setCampaignStatusFilter] = useState<"all" | "active" | "pending" | "closed">("all");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -272,9 +279,37 @@ const BrandDashboard = () => {
       return <StatusPill tone="neutral" showDot>Inactive</StatusPill>;
     };
 
+    const totalLockedEscrow = campaigns.reduce((sum, c) => sum + (c.funds_allocated || 0), 0);
+    const activeCampaignCount = campaigns.filter(
+      (c) => c.campaign_approval === "approved" && c.is_active
+    ).length;
+    const totalVerifiedViews = campaigns.reduce((sum, c) => sum + (c.total_view_count || 0), 0);
+
+    const normalizedQuery = campaignQuery.trim().toLowerCase();
+    const filteredCampaigns = campaigns.filter((campaign) => {
+      if (campaignStatusFilter === "active" && !(campaign.campaign_approval === "approved" && campaign.is_active)) {
+        return false;
+      }
+      if (campaignStatusFilter === "pending" && campaign.campaign_approval !== "pending_approval") {
+        return false;
+      }
+      if (
+        campaignStatusFilter === "closed" &&
+        campaign.campaign_approval !== "rejected" &&
+        !(campaign.campaign_approval === "approved" && !campaign.is_active)
+      ) {
+        return false;
+      }
+      if (!normalizedQuery) return true;
+      return (
+        campaign.name?.toLowerCase().includes(normalizedQuery) ||
+        campaign.platform?.toLowerCase().includes(normalizedQuery)
+      );
+    });
+
     return (
       <BrandLayout>
-        <div className="w-full space-y-6">
+        <div className="w-full space-y-5">
           {activeTab === "campaigns" && (
             <>
               <PortalPageHeader
@@ -282,50 +317,129 @@ const BrandDashboard = () => {
                 title="Campaign"
                 highlighted="Performance"
                 accent="brand"
-                subtitle="Manage and track your creator marketing campaigns."
+                subtitle="Monitor active creator pools, locked escrow capital, and verified campaign views."
               />
               
               <WalletOverview balance={walletBalance} onRefresh={fetchBalance} />
+
+              {/* 4-Card Portfolio Escrow Summary */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <MetricCell
+                  label="Available Vault"
+                  value={`₹${walletBalance.toLocaleString("en-IN")}`}
+                  sublabel="Unallocated balance"
+                  valueClassName="text-ink"
+                />
+                <MetricCell
+                  label="Locked in Escrow"
+                  value={`₹${totalLockedEscrow.toLocaleString("en-IN")}`}
+                  sublabel="Across active pools"
+                  valueClassName="text-brand-blue"
+                />
+                <MetricCell
+                  label="Active Campaigns"
+                  value={activeCampaignCount}
+                  sublabel={`${campaigns.length} total campaigns`}
+                />
+                <MetricCell
+                  label="Verified Views"
+                  value={totalVerifiedViews.toLocaleString("en-IN")}
+                  sublabel="Cumulative reach"
+                  valueClassName="text-emerald-700"
+                />
+              </div>
               
-              <div className="bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] overflow-hidden mt-6">
+              <div className="bg-white rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+                {/* CRM Search & Status Filter Toolbar */}
+                {!loading && campaigns.length > 0 && (
+                  <div className="p-4 sm:px-5 border-b border-black/[0.08] bg-[#fafafb] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div className="relative flex-1 max-w-sm">
+                      <HugeiconsIcon
+                        icon={Search01Icon}
+                        size={16}
+                        strokeWidth={1.8}
+                        className="text-steel absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <Input
+                        type="search"
+                        value={campaignQuery}
+                        onChange={(e) => setCampaignQuery(e.target.value)}
+                        placeholder="Search campaigns by name or platform..."
+                        aria-label="Search campaigns"
+                        className="pl-9 min-h-[44px] sm:min-h-[38px] bg-white border-black/10 text-sm font-helvetica focus-visible:border-brand-blue"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                      {(
+                        [
+                          { id: "all", label: "All" },
+                          { id: "active", label: "Active" },
+                          { id: "pending", label: "Pending" },
+                          { id: "closed", label: "Paused / Rejected" },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setCampaignStatusFilter(tab.id)}
+                          className={`min-h-[40px] sm:min-h-[34px] px-3 rounded-xl font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap border transition-colors cursor-pointer ${
+                            campaignStatusFilter === tab.id
+                              ? "bg-brand-blue text-white border-brand-blue"
+                              : "bg-white text-slate border-black/10 hover:text-ink hover:border-black/25"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {error && <div className="text-rose-600 text-sm p-4 border-b border-black/10 bg-rose-50/50">{error}</div>}
                 {loading ? (
-                  <div className="p-10 text-center text-slate font-medium text-sm">Loading campaigns...</div>
+                  <div className="p-10 text-center text-slate font-helvetica text-sm">Loading campaigns...</div>
                 ) : campaigns.length === 0 ? (
                   <div className="p-10 sm:p-12 text-center text-slate">
-                    <Building2 className="w-10 h-10 mx-auto text-steel mb-3" />
+                    <HugeiconsIcon icon={Building03Icon} size={36} strokeWidth={1.6} className="mx-auto text-steel mb-3" aria-hidden="true" />
                     <p className="font-display font-bold text-lg text-ink">No campaigns created yet</p>
-                    <p className="text-slate text-sm mt-1 mb-5">Launch your first marketing campaign to get started.</p>
+                    <p className="font-helvetica text-slate text-sm mt-1 mb-5">Launch your first creator campaign to start generating verified views.</p>
                     <Link to="/brand/create">
-                      <Button variant="brand">Create Campaign</Button>
+                      <Button variant="brand" className="min-h-[44px]">Create Campaign</Button>
                     </Link>
+                  </div>
+                ) : filteredCampaigns.length === 0 ? (
+                  <div className="p-10 text-center space-y-2">
+                    <p className="font-display font-bold text-sm text-ink">No matching campaigns</p>
+                    <p className="font-helvetica text-xs text-slate">Try clearing your search or selecting another status filter.</p>
                   </div>
                 ) : (
                   <>
                     {/* Mobile Cards */}
                     <div className="divide-y divide-black/[0.06] sm:hidden">
-                      {Array.isArray(campaigns) && campaigns.map(campaign => (
+                      {filteredCampaigns.map(campaign => (
                         <div key={campaign.id} className="p-4 space-y-3">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               {campaign.campaign_approval === "approved" ? (
                                 <Link
                                   to={`/brand/dashboard/${campaign.id}`}
-                                  className="font-display font-bold text-sm text-brand-blue hover:underline block truncate"
+                                  className="group font-display font-bold text-sm text-brand-blue hover:underline inline-flex items-center gap-1 max-w-full"
                                 >
-                                  {campaign.name}
+                                  <span className="truncate">{campaign.name}</span>
+                                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} className="shrink-0 icon-action-lift" aria-hidden="true" />
                                 </Link>
                               ) : (
                                 <span className="text-sm font-semibold text-slate flex items-center gap-1.5 truncate">
-                                  <Lock className="w-3.5 h-3.5 text-steel shrink-0" />
+                                  <HugeiconsIcon icon={LockIcon} size={14} strokeWidth={1.8} className="text-steel shrink-0" aria-hidden="true" />
                                   <span className="truncate">{campaign.name}</span>
                                 </span>
                               )}
-                              <div className="flex items-center gap-2 mt-1 text-xs text-slate">
+                              <div className="flex items-center gap-2 mt-1 font-helvetica text-xs text-slate">
                                 {campaign.platform.toLowerCase() === "instagram" ? (
-                                  <Instagram className="w-3.5 h-3.5 text-ink" />
+                                  <HugeiconsIcon icon={InstagramIcon} size={14} strokeWidth={1.8} className="text-ink" aria-hidden="true" />
                                 ) : (
-                                  <Youtube className="w-3.5 h-3.5 text-rose-600" />
+                                  <HugeiconsIcon icon={YoutubeIcon} size={14} strokeWidth={1.8} className="text-rose-600" aria-hidden="true" />
                                 )}
                                 <span className="capitalize">{campaign.platform}</span>
                               </div>
@@ -345,28 +459,41 @@ const BrandDashboard = () => {
                               <span className="font-mono font-semibold tabular-nums text-slate">₹{campaign.cpv}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] font-mono text-steel uppercase block">Eyeballs</span>
+                              <span className="text-[10px] font-mono text-steel uppercase block">Verified Views</span>
                               <span className="font-mono font-semibold tabular-nums text-slate">
                                 {(campaign.total_view_count || 0).toLocaleString()}
                               </span>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between pt-2 border-t border-black/5 text-xs">
-                            <span className="font-mono text-steel">
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/5 text-xs">
+                            <span className="font-mono text-steel tabular-nums">
                               {campaign.deadline ? new Date(campaign.deadline).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'short',
                                 day: 'numeric'
-                              }) : "—"}
+                              }) : "No deadline"}
                             </span>
-                            <button
-                              className="text-rose-600 hover:text-rose-700 font-semibold hover:underline disabled:opacity-50"
-                              onClick={() => setConfirmDeleteCampaign(campaign)}
-                              disabled={deletingId === campaign.id}
-                            >
-                              {deletingId === campaign.id ? "Deleting..." : "Delete"}
-                            </button>
+                            <div className="flex items-center gap-2">
+                              {campaign.campaign_approval === "approved" && (
+                                <Link
+                                  to={`/brand/dashboard/${campaign.id}`}
+                                  className="min-h-[44px] px-3 rounded-xl bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[11px] font-bold inline-flex items-center gap-1"
+                                >
+                                  <span>Inspect</span>
+                                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} aria-hidden="true" />
+                                </Link>
+                              )}
+                              <button
+                                type="button"
+                                className="min-h-[44px] px-3 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-500/20 font-semibold inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                onClick={() => setConfirmDeleteCampaign(campaign)}
+                                disabled={deletingId === campaign.id}
+                              >
+                                <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                                <span>{deletingId === campaign.id ? "Deleting..." : "Delete"}</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -377,63 +504,66 @@ const BrandDashboard = () => {
                       <table className="min-w-full divide-y divide-black/10">
                         <thead>
                           <tr className="bg-black/[0.02] border-b border-black/10">
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Status</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Campaign</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Platform</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Funds Locked</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">CPV</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Total Eyeballs</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Deadline</th>
-                            <th className="px-6 py-4 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Actions</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Status</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Campaign</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Platform</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Funds Locked</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">CPV</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Verified Views</th>
+                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Deadline</th>
+                            <th className="px-5 py-3.5 text-right text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-black/[0.06] bg-white">
-                          {Array.isArray(campaigns) && campaigns.map(campaign => (
-                            <tr key={campaign.id} className="hover:bg-black/[0.02] transition-colors duration-150">
-                              <td className="px-6 py-4 font-semibold whitespace-nowrap">
+                          {filteredCampaigns.map(campaign => (
+                            <tr key={campaign.id} className="hover:bg-black/[0.02] transition-colors duration-150 group">
+                              <td className="px-5 py-3.5 font-semibold whitespace-nowrap">
                                 {renderApprovalPill(campaign)}
                               </td>
-                              <td className="px-6 py-4 font-semibold text-ink">
+                              <td className="px-5 py-3.5 font-helvetica font-semibold text-ink">
                                 {campaign.campaign_approval === "approved" ? (
-                                  <Link to={`/brand/dashboard/${campaign.id}`} className="hover:underline text-brand-blue font-semibold transition-colors duration-150">
-                                    {campaign.name}
+                                  <Link to={`/brand/dashboard/${campaign.id}`} className="inline-flex items-center gap-1 hover:underline text-brand-blue font-semibold transition-colors duration-150">
+                                    <span>{campaign.name}</span>
+                                    <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} className="icon-action-lift opacity-70 group-hover:opacity-100" aria-hidden="true" />
                                   </Link>
                                 ) : (
                                   <span className="text-slate cursor-not-allowed flex items-center gap-1.5 w-fit" title="Campaign is pending approval or rejected.">
-                                    <Lock className="w-3.5 h-3.5 text-steel" />
+                                    <HugeiconsIcon icon={LockIcon} size={14} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
                                     {campaign.name}
                                   </span>
                                 )}
                               </td>
-                              <td className="px-6 py-4 whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1.5 text-sm text-slate font-medium">
+                              <td className="px-5 py-3.5 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 font-helvetica text-sm text-slate font-medium">
                                   {campaign.platform.toLowerCase() === "instagram" ? (
-                                    <Instagram className="w-4 h-4 text-ink" />
+                                    <HugeiconsIcon icon={InstagramIcon} size={15} strokeWidth={1.8} className="text-ink" aria-hidden="true" />
                                   ) : (
-                                    <Youtube className="w-4 h-4 text-rose-600" />
+                                    <HugeiconsIcon icon={YoutubeIcon} size={15} strokeWidth={1.8} className="text-rose-600" aria-hidden="true" />
                                   )}
                                   <span className="capitalize">{campaign.platform}</span>
                                 </span>
                               </td>
-                              <td className="px-6 py-4 font-mono font-semibold tabular-nums text-ink whitespace-nowrap">
+                              <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-ink whitespace-nowrap">
                                 ₹{(campaign?.funds_allocated || 0).toLocaleString()}
                               </td>
-                              <td className="px-6 py-4 font-mono font-medium tabular-nums text-slate whitespace-nowrap">₹{campaign.cpv}</td>
-                              <td className="px-6 py-4 font-mono tabular-nums text-ink whitespace-nowrap">{(campaign.total_view_count || 0).toLocaleString()}</td>
-                              <td className="px-6 py-4 font-mono text-xs text-steel whitespace-nowrap">
+                              <td className="px-5 py-3.5 font-mono font-medium tabular-nums text-slate whitespace-nowrap">₹{campaign.cpv}</td>
+                              <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-ink whitespace-nowrap">{(campaign.total_view_count || 0).toLocaleString()}</td>
+                              <td className="px-5 py-3.5 font-mono text-xs text-steel whitespace-nowrap tabular-nums">
                                 {campaign.deadline ? new Date(campaign.deadline).toLocaleDateString('en-US', {
                                   year: 'numeric',
                                   month: 'short',
                                   day: 'numeric'
                                 }) : "—"}
                               </td>
-                              <td className="px-6 py-4 whitespace-nowrap">
+                              <td className="px-5 py-3.5 whitespace-nowrap text-right">
                                 <button
-                                  className="text-rose-600 hover:text-rose-700 text-xs font-semibold hover:underline disabled:opacity-50 transition-colors duration-150 cursor-pointer"
+                                  type="button"
+                                  className="text-rose-600 hover:text-rose-700 text-xs font-semibold hover:underline disabled:opacity-50 transition-colors duration-150 cursor-pointer inline-flex items-center gap-1"
                                   onClick={() => setConfirmDeleteCampaign(campaign)}
                                   disabled={deletingId === campaign.id}
                                 >
-                                  {deletingId === campaign.id ? "Deleting..." : "Delete"}
+                                  <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                                  <span>{deletingId === campaign.id ? "Deleting..." : "Delete"}</span>
                                 </button>
                               </td>
                             </tr>

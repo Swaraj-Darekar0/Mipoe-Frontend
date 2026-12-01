@@ -455,7 +455,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
         }}
       >
         {brandCategory?.toLowerCase().includes("saas") ? (
-          <DialogContent className="max-w-2xl p-0 border-0 bg-transparent shadow-none max-h-[92vh] overflow-y-auto [&>button]:hidden">
+          <DialogContent className="max-w-2xl p-0 border-0 bg-transparent shadow-none max-h-[92dvh] overflow-y-auto overscroll-contain [&>button]:hidden">
             <DialogTitle className="sr-only">
               Launch SaaS Affiliate Campaign
             </DialogTitle>
@@ -491,7 +491,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
             />
           </DialogContent>
         ) : (
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-black/10 rounded-2xl">
+          <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain bg-white border border-black/10 rounded-2xl">
             <DialogHeader>
               <DialogTitle className="font-display text-lg font-bold text-ink flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-brand-blue" />

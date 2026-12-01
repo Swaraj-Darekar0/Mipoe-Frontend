@@ -1,29 +1,61 @@
-// This utility function is designed to be called after a user successfully logs in.
-// It triggers the browser to start downloading the code for the main authenticated routes
-// in the background. By the time the user clicks a link to navigate, the code for
-// that page will likely already be downloaded, making the application feel faster.
+// Preload route chunks and critical persona assets in the background so
+// route transitions and persona toggles happen without network waterfalls.
+
+let publicPreloaded = false;
+let postLoginPreloaded = false;
+
+export const preloadPublicRoutes = () => {
+  if (publicPreloaded) return;
+  publicPreloaded = true;
+
+  // Warm public landing, discovery, and auth chunks
+  void import("../pages/Login");
+  void import("../pages/Register");
+  void import("../pages/creator/Campaigns");
+  void import("../pages/creator/MarketplaceExplorer");
+  void import("../pages/creator/AffiliateCampaigns");
+  void import("../components/policies/TermsConditions");
+  void import("../components/policies/PrivacyPolicy");
+  void import("../components/policies/CookiePolicy");
+
+  // Warm both persona hero mascots without triggering unused <link rel="preload"> warnings
+  if (typeof Image !== "undefined") {
+    for (const src of [
+      "/character_asset.webp",
+      "/brand_mascot_traditional.webp",
+      "/brand_mascot_sellr.webp",
+    ]) {
+      const img = new Image();
+      img.src = src;
+    }
+  }
+};
 
 export const preloadPostLoginRoutes = () => {
-  // We don't need to do anything with the imported modules; the act of importing
-  // is what triggers the browser to fetch the code-split chunks.
-  
+  if (postLoginPreloaded) return;
+  postLoginPreloaded = true;
+
   // Preload main dashboard components
-  import("../pages/brand/Dashboard");
-  import("../pages/creator/Dashboard");
+  void import("../pages/brand/Dashboard");
+  void import("../pages/creator/Dashboard");
 
   // Preload components for brands
-  import("../pages/brand/CreateCampaign");
-  import("../pages/brand/CampaignAnalytics");
-  import("../pages/brand/Transactions");
+  void import("../pages/brand/CreateCampaign");
+  void import("../pages/brand/CampaignAnalytics");
+  void import("../pages/brand/Transactions");
 
   // Preload components for creators
-  import("../pages/creator/CampaignView");
-  import("../pages/creator/SubmitClip");
-  import("../pages/creator/Profile");
-  import("../pages/creator/CompleteProfile");
-  import("../pages/creator/Wallet");
-  import("../pages/creator/Withdrawals");
-  
-  // Preload admin components if needed, could be a separate function
-  import("../pages/admin/Admin");
+  void import("../pages/creator/CampaignView");
+  void import("../pages/creator/SubmitClip");
+  void import("../pages/creator/Profile");
+  void import("../pages/creator/CompleteProfile");
+  void import("../pages/creator/Wallet");
+  void import("../pages/creator/Withdrawals");
+  void import("../pages/creator/Submissions");
+  void import("../pages/creator/AffiliateCampaignView");
+  void import("../pages/creator/AffiliateAnalytics");
+  void import("../pages/creator/StoreConfig");
+
+  // Preload admin components
+  void import("../pages/admin/Admin");
 };

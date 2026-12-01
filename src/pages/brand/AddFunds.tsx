@@ -3,7 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/PortalPrimitives";
-import { CreditCard, Copy, CheckCircle2, QrCode, ShieldCheck, Zap, ExternalLink, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowDown01Icon,
+  CheckmarkCircle02Icon,
+  Copy01Icon,
+  CreditCardIcon,
+  FlashIcon,
+  LinkSquare02Icon,
+  QrCodeIcon,
+  Shield01Icon,
+} from "@hugeicons/core-free-icons";
 import { createDepositOrder, getVirtualAccount, verifyDeposit, VirtualAccountResponse } from "@/lib/api";
 import { openOnrampWidget } from "@/utils/payments/onramp";
 import { useToast } from "@/hooks/use-toast";
@@ -17,6 +28,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [vaDetails, setVaDetails] = useState<VirtualAccountResponse | null>(null);
   const [walletAddress, setWalletAddress] = useState<string>("");
+  const [cryptoOpen, setCryptoOpen] = useState(false);
   const settledOrderRef = useRef<string | null>(null);
   const { toast } = useToast();
 
@@ -124,17 +136,18 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
   };
 
   const copyToClipboard = (text: string) => {
+    if (!text) return;
     navigator.clipboard.writeText(text);
-    toast({ description: "Address copied to clipboard" });
+    toast({ description: "Settlement address copied to clipboard" });
   };
 
-  const displayWallet = walletAddress || vaDetails?.account_number || "0x742d35Cc6634C0532925a3b844Bc454e4438f44e";
+  const displayWallet = walletAddress || vaDetails?.account_number || "";
   const parsedAmount = parseFloat(amount || "0");
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-      {/* LEFT: Option B Zero-Fee UPI Onramp */}
-      <Card className="h-full min-w-0 bg-white border border-black/10 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+    <div className="space-y-4">
+      {/* PRIMARY RAIL: Zero-Fee Instant UPI Deposit */}
+      <Card className="min-w-0 bg-white border border-black/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <CardHeader className="p-4 sm:p-5 pb-3 border-b border-black/[0.06]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
@@ -142,7 +155,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
                 01 // INSTANT INR RAIL
               </p>
               <CardTitle className="font-display text-base sm:text-lg font-bold tracking-tight flex items-center gap-2 text-ink">
-                <CreditCard className="w-4 h-4 text-brand-blue shrink-0" />
+                <HugeiconsIcon icon={CreditCardIcon} size={18} strokeWidth={1.8} className="text-brand-blue shrink-0" aria-hidden="true" />
                 <span>Instant UPI Deposit</span>
               </CardTitle>
             </div>
@@ -156,7 +169,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
               htmlFor="add-funds-amount"
               className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate"
             >
-              Enter Deposit Amount (INR)
+              Deposit Amount (INR)
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono font-bold text-steel text-base">
@@ -166,20 +179,20 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
                 id="add-funds-amount"
                 type="number"
                 placeholder="10000"
-                className="pl-8 font-mono font-bold text-base tabular-nums text-ink border-black/15 focus-visible:border-brand-blue"
+                className="min-h-[44px] pl-8 font-mono font-bold text-base tabular-nums text-ink border-black/15 focus-visible:border-brand-blue"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="flex gap-2 flex-wrap">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[5000, 10000, 25000, 50000].map((val) => (
               <button
                 key={val}
                 type="button"
                 onClick={() => setAmount(val.toString())}
-                className={`px-2.5 py-1.5 rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors duration-150 ${
+                className={`min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-xl border font-mono text-xs font-bold tabular-nums transition-colors duration-150 cursor-pointer ${
                   amount === val.toString()
                     ? "bg-brand-blue/10 border-brand-blue/40 text-brand-blue"
                     : "bg-black/[0.03] border-black/[0.08] text-charcoal hover:border-brand-blue/35 hover:text-brand-blue"
@@ -190,24 +203,24 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
             ))}
           </div>
 
-          {/* Option B Zero-Fee Explanation Well */}
+          {/* Zero-Fee Treasury Guarantee */}
           <div className="p-3.5 rounded-xl bg-brand-blue/[0.05] border border-brand-blue/20 space-y-1">
             <div className="flex items-center gap-1.5 font-display text-xs font-bold text-ink">
-              <Zap className="w-3.5 h-3.5 text-brand-blue shrink-0" />
-              <span>Option B: 100% Budget Guarantee</span>
+              <HugeiconsIcon icon={FlashIcon} size={15} strokeWidth={1.8} className="text-brand-blue shrink-0" aria-hidden="true" />
+              <span>Zero-Fee Treasury Guarantee</span>
             </div>
-            <p className="text-xs text-slate leading-relaxed">
-              Platform absorbs all onramp conversion fees. Your full deposit of{" "}
+            <p className="font-helvetica text-xs text-slate leading-relaxed">
+              Sellr absorbs all onramp conversion fees. Your full deposit of{" "}
               <strong className="font-mono tabular-nums text-ink">
                 ₹{Number.isFinite(parsedAmount) ? parsedAmount.toLocaleString("en-IN") : "0"}
               </strong>{" "}
-              is credited directly to your campaign vault.
+              credits directly to your campaign vault.
             </p>
           </div>
 
           <Button
             variant="brand"
-            className="w-full h-11 font-semibold"
+            className="w-full min-h-[44px] font-semibold"
             onClick={handleDeposit}
             disabled={loading}
           >
@@ -224,83 +237,105 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
           </Button>
 
           <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] text-steel text-center">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            <HugeiconsIcon icon={Shield01Icon} size={14} strokeWidth={1.8} className="text-emerald-700 shrink-0" aria-hidden="true" />
             <span>Supported rails: GPay, PhonePe, Paytm, BHIM UPI</span>
           </div>
         </CardContent>
       </Card>
 
-      {/* RIGHT: Direct Base L2 Smart Account */}
-      <Card className="h-full min-w-0 bg-white border border-black/10 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-        <CardHeader className="p-4 sm:p-5 pb-3 border-b border-black/[0.06]">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel mb-1">
-              02 // ON-CHAIN USDC RAIL
-            </p>
-            <CardTitle className="font-display text-base sm:text-lg font-bold tracking-tight flex items-center gap-2 text-ink">
-              <QrCode className="w-4 h-4 text-ink shrink-0" />
-              <span>Direct Base L2 USDC Deposit</span>
-            </CardTitle>
+      {/* SECONDARY RAIL (Progressive Disclosure): Direct Base L2 USDC Deposit */}
+      <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <button
+          type="button"
+          aria-expanded={cryptoOpen}
+          onClick={() => setCryptoOpen((prev) => !prev)}
+          className="w-full min-h-[48px] p-4 sm:px-5 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-lg bg-black/[0.04] border border-black/[0.06] text-ink shrink-0">
+              <HugeiconsIcon icon={QrCodeIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-bold text-ink truncate">
+                Alternative: Direct Base L2 USDC Transfer
+              </p>
+              <p className="font-helvetica text-xs text-slate truncate">
+                Fund directly with on-chain USDC on Base Network
+              </p>
+            </div>
           </div>
-        </CardHeader>
+          <HugeiconsIcon
+            icon={ArrowDown01Icon}
+            size={16}
+            strokeWidth={2}
+            className={`text-slate shrink-0 transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
+              cryptoOpen ? "rotate-180 text-ink" : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
 
-        <CardContent className="p-4 sm:p-5 space-y-4">
-          <div className="rounded-xl bg-black/[0.03] border border-black/[0.08] p-3.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel">
-                Non-Custodial Base Address
-              </span>
-              <StatusPill tone="brand">Base Network</StatusPill>
-            </div>
-            <div className="flex justify-between items-center gap-2 pt-0.5">
-              <span className="font-mono text-xs font-bold text-ink break-all select-all min-w-0">
-                {displayWallet}
-              </span>
-              <button
-                type="button"
-                onClick={() => copyToClipboard(displayWallet)}
-                className="p-1.5 rounded-lg border border-black/10 bg-white hover:bg-black/[0.04] text-charcoal hover:text-ink transition-colors duration-150 shrink-0"
-                title="Copy address"
-                aria-label="Copy Base address"
-              >
-                <Copy size={14} />
-              </button>
-            </div>
-            {displayWallet && displayWallet.startsWith("0x") && (
-              <div className="pt-1">
-                <a
-                  href={`https://sepolia.basescan.org/address/${displayWallet}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-brand-blue hover:underline"
-                >
-                  View on BaseScan Sepolia Explorer
-                  <ExternalLink size={11} />
-                </a>
+        <div className="inline-drawer-grid" data-open={cryptoOpen ? "true" : "false"} aria-hidden={!cryptoOpen}>
+          <div className="inline-drawer-inner">
+            <div className="p-4 sm:px-5 pt-0 space-y-4 border-t border-black/[0.06]">
+              <div className="rounded-xl bg-black/[0.03] border border-black/[0.08] p-3.5 space-y-2 mt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel">
+                    Non-Custodial Base Address
+                  </span>
+                  <StatusPill tone="brand">Base Network</StatusPill>
+                </div>
+                <div className="flex justify-between items-center gap-2 pt-0.5">
+                  <span className="font-mono text-xs font-bold text-ink break-all select-all min-w-0">
+                    {displayWallet || "Loading settlement address..."}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!displayWallet}
+                    onClick={() => copyToClipboard(displayWallet)}
+                    className="min-h-[44px] min-w-[44px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-lg border border-black/10 bg-white hover:bg-black/[0.04] text-charcoal hover:text-ink transition-colors duration-150 shrink-0 disabled:opacity-40 cursor-pointer"
+                    title="Copy address"
+                    aria-label="Copy Base address"
+                  >
+                    <HugeiconsIcon icon={Copy01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                </div>
+                {displayWallet && displayWallet.startsWith("0x") && (
+                  <div className="pt-1">
+                    <a
+                      href={`https://sepolia.basescan.org/address/${displayWallet}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-brand-blue hover:underline min-h-[36px]"
+                    >
+                      View on BaseScan Explorer
+                      <HugeiconsIcon icon={LinkSquare02Icon} size={12} strokeWidth={1.8} aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          <div className="p-3.5 rounded-xl bg-black/[0.03] border border-black/[0.06] space-y-1.5">
-            <p className="font-display text-xs font-bold text-ink">
-              Direct Crypto Transfer Instructions
-            </p>
-            <ul className="text-xs text-slate space-y-1 list-disc pl-4 leading-relaxed">
-              <li>
-                Send only <strong className="text-ink">USDC</strong> on the{" "}
-                <strong className="text-ink">Base Network</strong>.
-              </li>
-              <li>Deposits settle on-chain in 2 seconds with sub-cent gas fees.</li>
-              <li>Balance auto-credits to your INR dashboard at spot conversion.</li>
-            </ul>
-          </div>
+              <div className="p-3.5 rounded-xl bg-black/[0.03] border border-black/[0.06] space-y-1.5">
+                <p className="font-display text-xs font-bold text-ink">
+                  Transfer Requirements
+                </p>
+                <ul className="font-helvetica text-xs text-slate space-y-1 list-disc pl-4 leading-relaxed">
+                  <li>
+                    Send only <strong className="text-ink">USDC</strong> on the{" "}
+                    <strong className="text-ink">Base Network</strong>.
+                  </li>
+                  <li>Settlement credits to your INR balance at spot conversion rate.</li>
+                </ul>
+              </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] text-slate pt-1">
-            <CheckCircle2 size={14} className="text-emerald-700 shrink-0" />
-            <span>Secured by ERC-4337 Smart Account on Base.</span>
+              <div className="flex items-center gap-2 font-mono text-[11px] text-slate pb-1">
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={14} strokeWidth={1.8} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                <span>Secured by ERC-4337 Smart Account on Base.</span>
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };

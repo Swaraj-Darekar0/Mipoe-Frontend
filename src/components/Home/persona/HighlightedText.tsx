@@ -41,17 +41,17 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
     if (!container || !pill) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.set(pill, { scaleX: 1, rotate: -0.6 });
+      gsap.set(pill, { scaleX: 1, rotation: -0.6 });
       return;
     }
 
     // 1. Initial Marker Sweep Reveal Animation
     const sweepTween = gsap.fromTo(
       pill,
-      { scaleX: 0, rotate: -0.6, transformOrigin: "left center" },
+      { scaleX: 0, rotation: -0.6, transformOrigin: "left center" },
       {
         scaleX: 1,
-        rotate: -0.6,
+        rotation: -0.6,
         duration: 0.55,
         ease: "power3.out",
         delay: 0.1,
@@ -79,10 +79,11 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
     container.addEventListener("pointerdown", onPointerDown, { passive: true });
 
     // 2. Subtle local hover reaction on marker wash (no global scroll/pointer listeners)
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const hoverMql = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (hoverMql.matches) {
       const toX = gsap.quickTo(pill, "scaleX", { duration: 0.22, ease: "power2.out" });
       const toY = gsap.quickTo(pill, "scaleY", { duration: 0.22, ease: "power2.out" });
-      const toRot = gsap.quickTo(pill, "rotate", { duration: 0.22, ease: "power2.out" });
+      const toRot = gsap.quickTo(pill, "rotation", { duration: 0.22, ease: "power2.out" });
 
       const onMouseEnter = () => {
         toX(1.03);

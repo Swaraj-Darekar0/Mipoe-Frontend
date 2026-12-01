@@ -246,10 +246,9 @@ export default function StoreConfig() {
       <CreatorLayout>
         <GuestLockedView
           title="Creator Storefront & Merch Hub"
-          subtitle="Curate Your Custom Store & Product Shelf"
-          description="Sign in to customize your public creator store, showcase sponsored products, and earn affiliate commissions directly."
+          description="Sign in once with Google to customize your public storefront and showcase affiliate products."
           returnUrl="/creator/store"
-          icon={<Store className="w-8 h-8 text-lava" />}
+          icon={<Store className="w-7 h-7 text-ink" />}
         />
       </CreatorLayout>
     );
@@ -259,7 +258,7 @@ export default function StoreConfig() {
     return (
       <CreatorLayout>
         <div className="flex flex-col items-center justify-center h-64 rounded-2xl border border-black/10 bg-white gap-3">
-          <Loader2 className="w-6 h-6 animate-spin text-lava" />
+          <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
           <p className="font-mono text-xs uppercase tracking-wider text-slate">Loading storefront settings...</p>
         </div>
       </CreatorLayout>
@@ -270,25 +269,25 @@ export default function StoreConfig() {
     <CreatorLayout>
       <div className="space-y-6">
         <PortalPageHeader
-          eyebrow="01 // CREATOR STOREFRONT"
+          eyebrow="CREATOR STOREFRONT"
           title="My"
           highlighted="Storefront"
           accent="creator"
-          subtitle="Customize your personal storefront and manage active affiliate product drops."
+          subtitle="Customize your personal storefront and manage promoted affiliate drops."
           action={
             <div className="bg-white border border-black/10 rounded-xl p-3 flex items-center justify-between gap-3 w-full sm:w-auto sm:min-w-[260px]">
               <div className="space-y-0.5 min-w-0 flex-1">
                 <span className="font-mono text-[10px] text-steel font-bold uppercase tracking-wider block">Your Public Store Link</span>
-                <span className="text-xs font-mono font-bold text-lava truncate block">{getPublicStoreUrl()}</span>
+                <span className="text-xs font-mono font-bold text-cobalt truncate block">{getPublicStoreUrl()}</span>
               </div>
               <Button
                 size="icon"
                 variant="outline"
                 onClick={() => copyToClipboard(getPublicStoreUrl(), "Storefront")}
-                className="h-8 w-8 shrink-0"
+                className="min-h-[44px] min-w-[44px] shrink-0"
                 title="Copy public storefront URL"
               >
-                {copiedLink === getPublicStoreUrl() ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink === getPublicStoreUrl() ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
           }
@@ -314,9 +313,9 @@ export default function StoreConfig() {
           <TabsContent value="general" className="outline-none">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Left Column: Bio + Banner + Save */}
-              <div className="bg-white border border-black/10 p-5 rounded-2xl space-y-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="bg-white border border-black/[0.08] p-5 rounded-2xl space-y-4">
                 <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                  <Edit2 className="w-4 h-4 text-lava" />
+                  <Edit2 className="w-4 h-4 text-cobalt" />
                   Customize Profile
                 </h2>
                 
@@ -358,40 +357,44 @@ export default function StoreConfig() {
                 </form>
               </div>
 
-              {/* Right Column: Tips + Preview */}
-              <div className="bg-white border border-black/10 p-5 rounded-2xl space-y-4 flex flex-col justify-between shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-                <div>
-                  <h3 className="font-display text-base font-bold text-ink mb-3 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-lava" />
-                    Storefront Tips
+              {/* Right Column: Live Storefront Share & Launch Card */}
+              <div className="bg-white border border-black/[0.08] p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+                <div className="space-y-3">
+                  <h3 className="font-display text-base font-bold text-ink flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-cobalt" />
+                    Public Storefront Hub
                   </h3>
-                  <ul className="text-xs text-slate space-y-2.5">
-                    <li className="flex gap-2">
-                      <span className="text-lava font-bold">•</span>
-                      <span>Upload a high-quality widescreen banner that reflects your channel theme.</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="text-lava font-bold">•</span>
-                      <span>Keep your bio concise. Point out your referral codes or exclusive discount offers!</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="text-lava font-bold">•</span>
-                      <span>Paste your public storefront link directly in your Instagram, TikTok, or YouTube link-in-bio sections.</span>
-                    </li>
-                  </ul>
+                  <p className="font-helvetica text-sm text-slate leading-relaxed">
+                    Your storefront aggregates every product and SaaS tool you promote into one clean link-in-bio page with automatic affiliate attribution.
+                  </p>
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3.5 space-y-1">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel block">
+                      Live Public URL
+                    </span>
+                    <span className="font-mono text-xs font-bold text-ink break-all">
+                      {getPublicStoreUrl()}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="border-t border-black/10 pt-4">
-                  <p className="text-[11px] text-slate leading-normal mb-3">
-                    Visitor activities, referral link clicks, and campaign conversions are tracked inside your Analytics hub.
-                  </p>
+                <div className="border-t border-black/[0.08] pt-4 flex flex-col sm:flex-row gap-2.5">
                   <Button 
+                    type="button"
                     variant="outline"
-                    onClick={() => window.open(getPublicStoreUrl(), "_blank")}
-                    className="w-full text-xs h-9"
+                    onClick={() => copyToClipboard(getPublicStoreUrl(), "Storefront")}
+                    className="flex-1 text-xs min-h-[44px]"
                   >
-                    <Globe className="w-4 h-4 mr-2 text-steel" />
-                    Preview Live Store
+                    {copiedLink === getPublicStoreUrl() ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <Copy className="w-4 h-4 mr-1.5 text-steel" />}
+                    {copiedLink === getPublicStoreUrl() ? "Copied URL" : "Copy Link"}
+                  </Button>
+                  <Button 
+                    type="button"
+                    variant="creator"
+                    onClick={() => window.open(getPublicStoreUrl(), "_blank")}
+                    className="flex-1 text-xs min-h-[44px]"
+                  >
+                    <Globe className="w-4 h-4 mr-1.5" />
+                    Open Public Store
                   </Button>
                 </div>
               </div>
@@ -400,27 +403,27 @@ export default function StoreConfig() {
 
           {/* TAB 2: SHOWCASE PRODUCTS */}
           <TabsContent value="products" className="outline-none">
-            <div className="bg-white border border-black/10 p-5 sm:p-6 rounded-2xl space-y-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+            <div className="bg-white border border-black/[0.08] p-5 sm:p-6 rounded-2xl space-y-5">
               <div>
                 <h2 className="font-display text-xl font-bold text-ink flex items-center gap-2">
-                  <Package className="w-5 h-5 text-lava" />
+                  <Package className="w-5 h-5 text-cobalt" />
                   Showcase Campaign Products
                 </h2>
-                <p className="text-xs text-slate mt-1">
-                  Choose physical products from your joined campaigns to feature on your storefront. We will generate a unique affiliate referral link for every product you toggle.
+                <p className="font-helvetica text-xs text-slate mt-1">
+                  Choose physical products from your joined campaigns to feature on your storefront.
                 </p>
               </div>
 
               {productsLoading ? (
                 <div className="text-center py-12 text-slate">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-lava mb-2" />
-                  <p className="text-sm font-semibold">Fetching eligible products...</p>
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-cobalt mb-2" />
+                  <p className="font-mono text-xs uppercase tracking-wider">Fetching eligible products...</p>
                 </div>
               ) : products.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-black/15 rounded-2xl bg-black/[0.02]">
+                <div className="text-center py-12 border border-dashed border-black/15 rounded-2xl bg-well">
                   <Package className="w-10 h-10 text-steel mx-auto mb-3" />
                   <p className="font-display font-bold text-ink">No eligible products found</p>
-                  <p className="text-xs text-slate max-w-sm mx-auto mt-1">
+                  <p className="font-helvetica text-xs text-slate max-w-sm mx-auto mt-1">
                     Apply to join product-based affiliate campaigns first. Once approved, their products will appear here.
                   </p>
                 </div>
@@ -430,7 +433,7 @@ export default function StoreConfig() {
                     <div 
                       key={`${prod.affiliate_mapping_id}-${prod.product_id}`} 
                       className={`bg-white border rounded-2xl p-4 flex flex-col justify-between gap-4 transition-colors duration-150 ${
-                        prod.is_promoted ? "border-lava/50" : "border-black/10"
+                        prod.is_promoted ? "border-cobalt/40" : "border-black/10"
                       }`}
                     >
                       <div className="space-y-3">
@@ -447,19 +450,19 @@ export default function StoreConfig() {
                           </span>
                         </div>
                         <div>
-                          <h3 className="font-display text-sm font-bold text-ink line-clamp-1">{prod.name}</h3>
-                          <p className="font-mono text-xs font-bold tabular-nums text-lava mt-0.5">₹{prod.price.toLocaleString()}</p>
-                          <p className="text-[11px] text-slate line-clamp-2 mt-1 leading-normal">{stripHtml(prod.description) || "No product description."}</p>
+                          <h3 className="font-helvetica text-sm font-bold text-ink line-clamp-1">{prod.name}</h3>
+                          <p className="font-mono text-xs font-bold tabular-nums text-emerald-600 mt-0.5">₹{prod.price.toLocaleString()}</p>
+                          <p className="font-helvetica text-[11px] text-slate line-clamp-2 mt-1 leading-normal">{stripHtml(prod.description) || "No product description."}</p>
                         </div>
                       </div>
 
                       <div className="space-y-3 border-t border-black/10 pt-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold text-ink">Promote in Store</span>
+                          <span className="text-[11px] font-helvetica font-semibold text-ink">Promote in Store</span>
                           <Switch
                             checked={prod.is_promoted}
                             onCheckedChange={() => handleProductToggle(prod)}
-                            className="data-[state=checked]:bg-lava"
+                            className="data-[state=checked]:bg-cobalt"
                           />
                         </div>
 
@@ -489,27 +492,27 @@ export default function StoreConfig() {
 
           {/* TAB 3: SHOWCASE SAAS CAMPAIGNS */}
           <TabsContent value="saas" className="outline-none">
-            <div className="bg-white border border-black/10 p-5 sm:p-6 rounded-2xl space-y-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+            <div className="bg-white border border-black/[0.08] p-5 sm:p-6 rounded-2xl space-y-5">
               <div>
                 <h2 className="font-display text-xl font-bold text-ink flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-lava" />
+                  <Globe className="w-5 h-5 text-cobalt" />
                   Showcase SaaS Software (Blog Reviews)
                 </h2>
-                <p className="text-xs text-slate mt-1">
-                  Promote SaaS programs you have joined. These showcase items are displayed as feature blogs/reviews on your storefront. You can provide a custom description review and upload a customized card banner.
+                <p className="font-helvetica text-xs text-slate mt-1">
+                  Promote SaaS programs you have joined with custom reviews and hero banners on your storefront.
                 </p>
               </div>
 
               {saasLoading ? (
                 <div className="text-center py-12 text-slate">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-lava mb-2" />
-                  <p className="text-sm font-semibold">Fetching eligible SaaS programs...</p>
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-cobalt mb-2" />
+                  <p className="font-mono text-xs uppercase tracking-wider">Fetching eligible SaaS programs...</p>
                 </div>
               ) : saasCampaigns.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-black/15 rounded-2xl bg-black/[0.02]">
+                <div className="text-center py-12 border border-dashed border-black/15 rounded-2xl bg-well">
                   <Globe className="w-10 h-10 text-steel mx-auto mb-3" />
                   <p className="font-display font-bold text-ink">No eligible SaaS programs found</p>
-                  <p className="text-xs text-slate max-w-sm mx-auto mt-1">
+                  <p className="font-helvetica text-xs text-slate max-w-sm mx-auto mt-1">
                     Apply to join SaaS-based affiliate campaigns first. Once approved, they will appear here.
                   </p>
                 </div>
@@ -527,7 +530,7 @@ export default function StoreConfig() {
                       <div 
                         key={item.affiliate_mapping_id} 
                         className={`bg-white border rounded-2xl p-5 transition-colors duration-150 ${
-                          item.is_promoted ? "border-lava/50" : "border-black/10"
+                          item.is_promoted ? "border-cobalt/40" : "border-black/10"
                         }`}
                       >
                         <div className="flex flex-col lg:flex-row justify-between gap-6">
@@ -535,15 +538,15 @@ export default function StoreConfig() {
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div className="min-w-0 flex-1">
                                 <h3 className="font-display text-lg font-bold text-ink truncate">{item.campaign_name}</h3>
-                                <p className="text-xs text-slate truncate max-w-full sm:max-w-lg mt-0.5">{item.campaign_description || "No campaign description."}</p>
+                                <p className="font-helvetica text-xs text-slate truncate max-w-full sm:max-w-lg mt-0.5">{item.campaign_description || "No campaign description."}</p>
                               </div>
 
                               <div className="flex items-center gap-3 shrink-0">
-                                <span className="text-xs font-semibold text-ink">Showcase in Store</span>
+                                <span className="text-xs font-helvetica font-semibold text-ink">Showcase in Store</span>
                                 <Switch
                                   checked={item.is_promoted}
                                   onCheckedChange={() => handleSaaSToggle(item)}
-                                  className="data-[state=checked]:bg-lava"
+                                  className="data-[state=checked]:bg-cobalt"
                                 />
                               </div>
                             </div>

@@ -174,10 +174,9 @@ const SubmissionsPage = () => {
       <CreatorLayout>
         <GuestLockedView
           title="Submitted Clips & Performance"
-          subtitle="Real-Time View Tracking & Milestone Payouts"
-          description="Sign in to submit your UGC clips, track verified reel view counts, and claim automatic milestone earnings."
+          description="Sign in once with Google to submit UGC clips, track verified reel views, and claim milestone payouts."
           returnUrl="/creator/submissions"
-          icon={<Send className="w-8 h-8 text-lava" />}
+          icon={<Send className="w-7 h-7 text-ink" />}
         />
       </CreatorLayout>
     );
@@ -187,7 +186,7 @@ const SubmissionsPage = () => {
     return (
       <CreatorLayout>
         <div className="flex flex-col h-64 items-center justify-center gap-3">
-          <Loader2 className="h-7 w-7 animate-spin text-lava" />
+          <Loader2 className="h-6 w-6 animate-spin text-cobalt" />
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-steel">
             Loading clip submissions...
           </p>
@@ -260,10 +259,10 @@ const SubmissionsPage = () => {
                           key={option.value}
                           type="button"
                           onClick={() => setApprovalFilter(option.value as ApprovalFilter)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-mono font-bold transition-colors duration-150 cursor-pointer ${
+                          className={`rounded-lg border px-3 py-1.5 min-h-[36px] text-xs font-helvetica font-semibold transition-colors duration-150 cursor-pointer ${
                             approvalFilter === option.value
-                              ? "border-lava/40 bg-lava/10 text-lava"
-                              : "border-black/10 bg-black/[0.03] text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
+                              ? "border-obsidian bg-obsidian text-white"
+                              : "border-black/10 bg-well text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
                           }`}
                         >
                           {option.label}
@@ -280,10 +279,10 @@ const SubmissionsPage = () => {
                       <button
                         type="button"
                         onClick={() => setViewSort("high_to_low")}
-                        className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-mono font-bold transition-colors duration-150 cursor-pointer ${
+                        className={`inline-flex items-center rounded-lg border px-3 py-1.5 min-h-[36px] text-xs font-helvetica font-semibold transition-colors duration-150 cursor-pointer ${
                           viewSort === "high_to_low"
-                            ? "border-lava/40 bg-lava/10 text-lava"
-                            : "border-black/10 bg-black/[0.03] text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
+                            ? "border-obsidian bg-obsidian text-white"
+                            : "border-black/10 bg-well text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
                         }`}
                       >
                         <ArrowDownWideNarrow className="mr-1.5 h-3.5 w-3.5" />
@@ -292,10 +291,10 @@ const SubmissionsPage = () => {
                       <button
                         type="button"
                         onClick={() => setViewSort("low_to_high")}
-                        className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-mono font-bold transition-colors duration-150 cursor-pointer ${
+                        className={`inline-flex items-center rounded-lg border px-3 py-1.5 min-h-[36px] text-xs font-helvetica font-semibold transition-colors duration-150 cursor-pointer ${
                           viewSort === "low_to_high"
-                            ? "border-lava/40 bg-lava/10 text-lava"
-                            : "border-black/10 bg-black/[0.03] text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
+                            ? "border-obsidian bg-obsidian text-white"
+                            : "border-black/10 bg-well text-charcoal hover:border-black/25 hover:bg-black/[0.05]"
                         }`}
                       >
                         <ArrowUpNarrowWide className="mr-1.5 h-3.5 w-3.5" />
@@ -348,7 +347,7 @@ const SubmissionsPage = () => {
                           key={`${clip.campaignName}-${clip.id}`}
                           className="border-b border-black/[0.06] hover:bg-black/[0.02] transition-colors duration-150"
                         >
-                          <TableCell className="font-display font-semibold text-ink text-sm">
+                          <TableCell className="font-helvetica font-semibold text-ink text-sm">
                             {clip.campaignName}
                           </TableCell>
                           <TableCell className="font-mono text-xs tabular-nums text-slate">
@@ -359,7 +358,7 @@ const SubmissionsPage = () => {
                               href={clip.clip_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-lava hover:text-lava/80 hover:underline"
+                              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-cobalt hover:text-cobalt-hover hover:underline"
                             >
                               <span>View Clip</span>
                               <LinkIcon className="h-3 w-3" />
@@ -435,7 +434,7 @@ const SubmissionsPage = () => {
                             href={clip.clip_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-0.5 inline-flex items-center gap-1 font-mono text-xs font-bold text-lava hover:underline"
+                            className="mt-0.5 inline-flex items-center gap-1 font-mono text-xs font-bold text-cobalt hover:underline"
                           >
                             <span>Open</span>
                             <LinkIcon className="h-3 w-3 shrink-0" />
@@ -449,7 +448,7 @@ const SubmissionsPage = () => {
                           size="sm"
                           onClick={() => handleDeleteConfirmation(clip.id)}
                           disabled={deletingClipId === clip.id}
-                          className="h-8 text-xs font-mono font-bold text-rose-700 hover:bg-rose-50"
+                          className="min-h-[44px] px-3 text-xs font-mono font-bold text-rose-700 hover:bg-rose-50"
                         >
                           {deletingClipId === clip.id ? (
                             <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />

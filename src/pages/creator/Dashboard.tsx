@@ -57,8 +57,8 @@ const CreatorDashboard = () => {
             break;
           case 'withdrawal_initiated': 
             displayMessage = `Successfully initiated withdrawal of ₹${notif.amount?.toFixed(2)}.`; 
-            icon = <ArrowUpRight className="h-4 w-4 text-lava" />; 
-            colorClass = "bg-lava/10 border-lava/25";
+            icon = <ArrowUpRight className="h-4 w-4 text-cobalt" />; 
+            colorClass = "bg-cobalt/[0.08] border-cobalt/20";
             break;
         }
         return { ...notif, id: notif.id || `${notif.type}-${notif.timestamp}-${notif.clip_id || ''}`, displayMessage, icon, colorClass };
@@ -145,7 +145,7 @@ const CreatorDashboard = () => {
       <CreatorLayout>
         <div className="flex justify-center items-center h-64 rounded-2xl border border-black/10 bg-white">
           <div className="text-slate font-mono text-xs uppercase tracking-wider flex items-center gap-2.5">
-            <Loader2 className="w-4 h-4 animate-spin text-lava" />
+            <Loader2 className="w-4 h-4 animate-spin text-cobalt" />
             Loading Hub...
           </div>
         </div>
@@ -173,23 +173,23 @@ const CreatorDashboard = () => {
         />
 
         {!creatorId && (
-          <div className="bg-white border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-lava/10 border border-lava/25 text-lava flex items-center justify-center font-bold shrink-0">
+              <div className="size-10 rounded-xl bg-creator-pink/25 border border-creator-pink/40 text-ink flex items-center justify-center font-bold shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
                 <p className="font-display text-sm font-bold text-ink">Browsing Creator Hub in Guest Mode</p>
-                <p className="text-xs text-slate">Explore open campaigns and reward rates. Sign in anytime to claim slots and withdraw instant UPI earnings.</p>
+                <p className="font-helvetica text-xs text-slate">Explore open campaigns and reward rates. Sign in anytime to claim slots and withdraw instant UPI earnings.</p>
               </div>
             </div>
             <Button
               variant="creator"
               size="sm"
               onClick={() => navigate('/login?role=creator&redirect=/creator/dashboard')}
-              className="shrink-0"
+              className="shrink-0 min-h-[44px] px-4"
             >
-              Sign In with Google →
+              Sign In with Google 
             </Button>
           </div>
         )}
@@ -204,20 +204,19 @@ const CreatorDashboard = () => {
         </div>
 
         <section>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-black/10 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-black/[0.08] pb-3">
             <div className="flex items-baseline gap-2.5">
-              <span className="font-mono text-xs font-bold text-steel uppercase tracking-widest">02 //</span>
               <h2 className="text-xl font-bold font-display text-ink tracking-tight">Your Joined Campaigns</h2>
             </div>
             {yourCampaigns.length > 0 && (
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-lava bg-lava/10 px-2.5 py-1 rounded-full border border-lava/25">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-cobalt bg-cobalt/[0.08] px-2.5 py-1 rounded-full border border-cobalt/20">
                 {yourCampaigns.length} Active
               </span>
             )}
           </div>
 
           {yourCampaigns.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
               {yourCampaigns.map(camp => {
                 const isEnded = Boolean(
                   camp.is_deadline_ended ||
@@ -226,13 +225,7 @@ const CreatorDashboard = () => {
                 return (
                   <div
                     key={camp.id}
-                    onClick={() => {
-                      if (!isEnded) {
-                        handleCardClick(camp.id);
-                      }
-                    }}
-                    className={isEnded ? "cursor-default select-none" : "cursor-pointer"}
-                    title={isEnded ? "Campaign deadline has ended. You cannot open this campaign." : "Click to view campaign"}
+                    className="flex justify-center"
                   >
                     <CampaignCard
                       {...camp}
@@ -241,19 +234,20 @@ const CreatorDashboard = () => {
                       submitted={true}
                       hideStatusActions={true}
                       total_view_count={camp.total_view_count}
+                      onClick={!isEnded ? () => handleCardClick(camp.id) : undefined}
                     />
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="text-center py-12 px-6 bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-              <div className="size-12 rounded-xl bg-lava/10 text-lava flex items-center justify-center mx-auto mb-3 border border-lava/25">
+            <div className="text-center py-12 px-6 bg-white rounded-2xl border border-black/[0.08]">
+              <div className="size-12 rounded-xl bg-creator-pink/25 text-ink flex items-center justify-center mx-auto mb-3 border border-creator-pink/40">
                 <Sparkles size={20} />
               </div>
               <p className="font-display text-ink font-bold text-base">You haven't joined any campaigns yet.</p>
-              <p className="text-slate text-xs mt-1 max-w-md mx-auto">Explore high-payout brand campaigns and start earning for your content today.</p>
-              <Button variant="creator" onClick={() => navigate('/creator/campaigns')} className="mt-5">
+              <p className="font-helvetica text-slate text-xs mt-1 max-w-md mx-auto">Explore verified brand campaigns and start earning per 1,000 views today.</p>
+              <Button variant="creator" onClick={() => navigate('/creator/campaigns')} className="mt-5 min-h-[44px] px-5">
                 Explore Campaigns
               </Button>
             </div>

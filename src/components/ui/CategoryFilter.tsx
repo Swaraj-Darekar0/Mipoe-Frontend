@@ -29,9 +29,9 @@ const ACCENT_STYLES: Record<
   }
 > = {
   creator: {
-    clearText: "text-lava hover:text-ink",
-    activeDot: "bg-lava",
-    inactiveHoverBorder: "hover:border-lava/35",
+    clearText: "text-cobalt hover:text-ink",
+    activeDot: "bg-creator-pink",
+    inactiveHoverBorder: "hover:border-cobalt/35",
   },
   brand: {
     clearText: "text-brand-blue hover:text-ink",
@@ -148,11 +148,11 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
                   type="button"
                   onClick={() => onSelectCategory(cat.value)}
                   className={cn(
-                    "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 font-mono text-[11px] tracking-wide whitespace-nowrap transition-colors duration-150 cursor-pointer",
+                    "inline-flex h-9 min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 font-helvetica text-[12px] whitespace-nowrap transition-colors duration-150 cursor-pointer",
                     isSelected
-                      ? "bg-ink text-white border-ink font-bold"
+                      ? "bg-obsidian text-white border-obsidian font-semibold"
                       : cn(
-                          "bg-black/[0.03] border-black/10 text-charcoal font-medium hover:text-ink hover:bg-black/[0.06]",
+                          "bg-well border-black/10 text-charcoal font-medium hover:text-ink hover:bg-black/[0.06]",
                           accentStyle.inactiveHoverBorder
                         )
                   )}

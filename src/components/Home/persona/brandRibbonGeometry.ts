@@ -129,7 +129,7 @@ export const COMPACT_BRAND_SCENE: BrandScene = {
   fontSize: 10,
   payoutFontSize: 14,
   speed: 26,
-  pill: { cx: 190, cy: 371, w: 114, h: 44, fontSize: 18 },
+  pill: { cx: 190, cy: 371, w: 128, h: 44, fontSize: 16 },
   character: { cx: 190, bottom: 372, width: 290 },
   hint: { x: 190, y: 326 },
   bandFrom: 980,

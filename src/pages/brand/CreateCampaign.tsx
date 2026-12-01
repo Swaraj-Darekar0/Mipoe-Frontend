@@ -7,7 +7,9 @@ import { PortalPageHeader } from "@/components/ui/PortalPrimitives";
 import { Button } from "@/components/ui/button";
 import { getBrandProfile } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft01Icon, ScissorIcon, SparklesIcon } from "@hugeicons/core-free-icons";
 
 const CreateCampaign: React.FC = () => {
   const navigate = useNavigate();
@@ -60,8 +62,8 @@ const CreateCampaign: React.FC = () => {
   const isClipping = campaignTypeParam === "clipping";
 
   return (
-    <BrandLayout>
-      <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 space-y-6">
+    <BrandLayout fullWidth>
+      <div className="w-full max-w-[1440px] mx-auto py-2 sm:py-3 space-y-5">
         <PortalPageHeader
           eyebrow="CAMPAIGN STUDIO"
           title={isClipping ? "Clipping" : "Influencer UGC"}
@@ -73,15 +75,45 @@ const CreateCampaign: React.FC = () => {
           }
           accent="brand"
           action={
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate("/brand/dashboard")}
-              className="w-full sm:w-auto gap-1.5"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              {/* Studio Mode Toggle (Hick-Hyman instant mode switch) */}
+              <div className="inline-flex items-center p-1 rounded-xl bg-[#f4f4f6] border border-black/10">
+                <button
+                  type="button"
+                  onClick={() => navigate("/brand/create?type=influencer")}
+                  className={`min-h-[38px] px-3 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    !isClipping
+                      ? "bg-white text-brand-blue shadow-xs border border-black/10"
+                      : "text-slate hover:text-ink"
+                  }`}
+                >
+                  <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                  UGC Reels
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/brand/create?type=clipping")}
+                  className={`min-h-[38px] px-3 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    isClipping
+                      ? "bg-white text-brand-blue shadow-xs border border-black/10"
+                      : "text-slate hover:text-ink"
+                  }`}
+                >
+                  <HugeiconsIcon icon={ScissorIcon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Clipping Pool
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate("/brand/dashboard")}
+                className="group hidden sm:inline-flex min-h-[44px] gap-1.5"
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={1.8} className="icon-action-back" aria-hidden="true" />
+                Back to Dashboard
+              </Button>
+            </div>
           }
         />
 

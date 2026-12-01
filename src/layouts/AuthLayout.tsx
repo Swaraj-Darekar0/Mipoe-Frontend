@@ -82,10 +82,10 @@ const AuthLayout = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-canvas text-ink flex overflow-x-hidden">
+    <div className="min-h-dvh w-full bg-canvas text-ink flex overflow-x-hidden">
       {/* Left Panel - Hidden on mobile & portrait tablets (< 1024px); strictly aspect-ratio preserved on desktop without cropping */}
       <div
-        className="hidden lg:flex lg:h-screen lg:aspect-[9/16] shrink-0 relative bg-surface-soft border-r border-black/10 select-none overflow-hidden sticky top-0 items-center justify-center"
+        className="hidden lg:flex lg:h-dvh lg:aspect-[9/16] shrink-0 relative bg-surface-soft border-r border-black/10 select-none overflow-hidden sticky top-0 items-center justify-center"
         style={{ aspectRatio: "9/16" }}
       >
         <video
@@ -100,13 +100,13 @@ const AuthLayout = ({
         />
       </div>
 
-      {/* Right Panel - Light Paper Canvas architectural form container */}
+      {/* Right Panel - Light Paper Canvas architectural form container; my-auto prevents flex-center top clipping on keyboard open */}
       <div
-        className={`flex-1 min-w-0 flex flex-col items-center justify-center px-4 py-8 sm:px-8 md:px-12 lg:px-16 overflow-y-auto min-h-screen bg-canvas transition-opacity duration-150 ${
+        className={`flex-1 min-w-0 flex flex-col items-center px-4 py-6 sm:py-8 sm:px-8 md:px-12 lg:px-16 overflow-y-auto overscroll-contain min-h-dvh bg-canvas transition-opacity duration-150 ${
           isSuccessVideoPlaying ? "pointer-events-none select-none opacity-90" : ""
         }`}
       >
-        <div className="w-full max-w-[440px] mx-auto">
+        <div className="w-full max-w-[440px] mx-auto my-auto">
           {children}
         </div>
       </div>

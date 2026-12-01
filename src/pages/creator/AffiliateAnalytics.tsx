@@ -63,10 +63,9 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
       <CreatorLayout>
         <GuestLockedView
           title="Affiliate Performance & Commission Tracking"
-          subtitle="Real-Time Clicks, Conversions & Earnings"
-          description="Sign in to monitor your affiliate link traffic, active attribution conversions, and unlock direct commission payouts."
+          description="Sign in once with Google to monitor your referral link traffic, attribution conversions, and unlock commission payouts."
           returnUrl="/creator/affiliate-analytics"
-          icon={<TrendingUp className="w-8 h-8 text-lava" />}
+          icon={<TrendingUp className="w-7 h-7 text-ink" />}
         />
       </CreatorLayout>
     );
@@ -76,8 +75,8 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
     return (
       <CreatorLayout>
         <div className="flex flex-col items-center justify-center h-[60vh] text-slate">
-          <Loader2 className="w-8 h-8 animate-spin text-lava mb-3" />
-          <p className="font-semibold text-sm">Aggregating affiliate intelligence metrics...</p>
+          <Loader2 className="w-6 h-6 animate-spin text-cobalt mb-3" />
+          <p className="font-mono text-xs uppercase tracking-wider">Aggregating affiliate metrics...</p>
         </div>
       </CreatorLayout>
     );
@@ -106,25 +105,25 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
           accent="creator"
           subtitle="Monitor your affiliate applications, tracking code conversion success, and recurring payouts."
           action={
-            <div className="bg-white border border-black/10 px-4 py-3 rounded-2xl flex items-center gap-3 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] shrink-0">
-              <div className="p-2 bg-lava/10 border border-lava/20 rounded-xl">
-                <Coins className="w-4 h-4 text-lava" />
+            <div className="bg-white border border-black/[0.08] px-4 py-3 rounded-2xl flex items-center gap-3 shrink-0">
+              <div className="p-2 bg-emerald-50 border border-emerald-500/20 rounded-xl">
+                <Coins className="w-4 h-4 text-emerald-600" />
               </div>
               <div>
                 <span className="text-[10px] font-mono text-steel font-bold block uppercase tracking-widest">Wallet Balance</span>
-                <span className="font-mono font-bold tabular-nums text-base text-ink">₹{walletBalance.toLocaleString()}</span>
+                <span className="font-mono font-bold tabular-nums text-base text-ink">₹{walletBalance.toLocaleString("en-IN")}</span>
               </div>
             </div>
           }
         />
 
-        {/* Analytics stats banner */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Analytics stats banner - 2-up on mobile */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <MetricCell
             label="Total Affiliate Earnings"
-            value={`₹${totalEarnings.toLocaleString()}`}
+            value={`₹${totalEarnings.toLocaleString("en-IN")}`}
             sublabel="Attributed commissions"
-            valueClassName="text-lava"
+            valueClassName="text-emerald-600"
           />
           <MetricCell
             label="Approved Programs"
@@ -150,9 +149,9 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Applications list */}
           <div className="lg:col-span-2">
-            <div className="bg-white border border-black/10 rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
               <h3 className="font-display font-bold text-ink text-base flex items-center gap-2">
-                <Layers className="w-5 h-5 text-lava" />
+                <Layers className="w-5 h-5 text-cobalt" />
                 Applied Programs & Payouts ({appliedCampaigns.length})
               </h3>
 
@@ -192,14 +191,14 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
                               </StatusPill>
                             </div>
                           </div>
-                          <span className="font-mono font-bold tabular-nums text-sm text-lava shrink-0">
+                          <span className="font-mono font-bold tabular-nums text-sm text-emerald-600 shrink-0">
                             ₹{getCampaignEarnings(c.id).toLocaleString()}
                           </span>
                         </div>
                         <div className="pt-2 border-t border-black/5 flex justify-end">
                           <Link
                             to={`/creator/affiliate-campaigns/${c.id}`}
-                            className="text-xs text-lava hover:text-lava-hover font-semibold hover:underline"
+                            className="text-xs text-cobalt hover:text-cobalt-hover font-helvetica font-semibold hover:underline"
                           >
                             View Stats
                           </Link>
@@ -246,13 +245,13 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
                                   : "Rejected"}
                               </StatusPill>
                             </td>
-                            <td className="py-3.5 px-4 font-mono font-bold tabular-nums text-lava">
+                            <td className="py-3.5 px-4 font-mono font-bold tabular-nums text-emerald-600">
                               ₹{getCampaignEarnings(c.id).toLocaleString()}
                             </td>
                             <td className="py-3.5 px-4 text-right">
                               <Link
                                 to={`/creator/affiliate-campaigns/${c.id}`}
-                                className="text-lava hover:text-lava-hover font-semibold hover:underline"
+                                className="text-cobalt hover:text-cobalt-hover font-helvetica font-semibold hover:underline"
                               >
                                 View Stats
                               </Link>
@@ -269,26 +268,26 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
 
           {/* Conversions summary list */}
           <div>
-            <div className="bg-white border border-black/10 rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
               <h3 className="font-display font-bold text-ink text-base flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-lava" />
+                <Briefcase className="w-5 h-5 text-cobalt" />
                 Recent Conversions
               </h3>
 
               {conversions.length === 0 ? (
-                <p className="text-xs text-slate bg-black/[0.02] p-4 border border-dashed border-black/15 rounded-xl">
+                <p className="font-helvetica text-xs text-slate bg-well p-4 border border-dashed border-black/15 rounded-xl">
                   No conversions logged yet.
                 </p>
               ) : (
                 <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1">
                   {conversions.slice(0, 5).map(conv => (
-                    <div key={conv.id} className="bg-black/[0.02] border border-black/10 p-3.5 rounded-xl flex items-center justify-between gap-4">
+                    <div key={conv.id} className="bg-well border border-black/[0.08] p-3.5 rounded-xl flex items-center justify-between gap-4">
                       <div className="min-w-0">
-                        <span className="font-bold text-ink text-xs block truncate">{conv.product_name || "General Conversion"}</span>
+                        <span className="font-helvetica font-bold text-ink text-xs block truncate">{conv.product_name || "General Conversion"}</span>
                         <span className="text-[10px] text-steel block mt-0.5 font-mono truncate">{conv.order_id}</span>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-mono font-bold tabular-nums text-lava text-xs block">₹{conv.commission_amount}</span>
+                        <span className="font-mono font-bold tabular-nums text-emerald-600 text-xs block">+₹{conv.commission_amount}</span>
                         <span className="text-[10px] text-steel font-mono block mt-0.5">{new Date(conv.created_at || conv.timestamp).toLocaleDateString()}</span>
                       </div>
                     </div>

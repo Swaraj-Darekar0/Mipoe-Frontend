@@ -22,6 +22,15 @@ const Register = () => {
   const hasNavigatedRef = useRef(false);
   const navigate = useNavigate();
 
+  const handleBackToHome = () => {
+    const fromParam = searchParams.get("from");
+    if (fromParam) {
+      navigate(fromParam);
+      return;
+    }
+    navigate(role === "brand" ? "/brand" : "/creator");
+  };
+
   const [consentGiven, setConsentGiven] = useState(false);
 
   // Avatar interactivity states
@@ -100,10 +109,12 @@ const Register = () => {
     >
       <div className="w-full">
         <button
-          onClick={() => navigate("/")}
-          className="inline-flex items-center text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-6"
+          type="button"
+          onClick={handleBackToHome}
+          className="inline-flex items-center text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors duration-150 active:scale-95 mb-6 group cursor-pointer"
         >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+          <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to {role === "brand" ? "Brand" : "Creator"} Home</span>
         </button>
 
         <div className="text-center mb-8">
@@ -262,17 +273,17 @@ const Register = () => {
                 />
               </div>
 
-              <div className="flex items-start gap-2.5 pt-1">
+              <div className="flex items-start gap-2.5 pt-1 min-h-[44px]">
                 <input
                   id="consent"
                   type="checkbox"
                   disabled={loading || isSuccessVideoPlaying}
                   checked={consentGiven}
                   onChange={(e) => setConsentGiven(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-[#FF5C00] focus:ring-[#FF5C00]/20 accent-[#FF5C00] disabled:opacity-50"
+                  className="mt-1 h-4 w-4 rounded border-black/25 text-lava focus:ring-lava/20 accent-[#ff5500] disabled:opacity-50"
                   required
                 />
-                <label htmlFor="consent" className="text-xs text-zinc-500 leading-normal select-none">
+                <label htmlFor="consent" className="py-0.5 text-xs text-slate leading-normal select-none cursor-pointer">
                   I agree to the secure storage of login cookies as detailed in the{" "}
                   <Link
                     to="/cookie-policy"

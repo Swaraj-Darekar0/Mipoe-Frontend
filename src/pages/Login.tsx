@@ -43,6 +43,15 @@ const Login = () => {
   } | null>(null);
   const [isConfirmingRole, setIsConfirmingRole] = useState(false);
 
+  const handleBackToHome = () => {
+    const fromParam = searchParams.get("from");
+    if (fromParam) {
+      navigate(fromParam);
+      return;
+    }
+    navigate(role === "brand" ? "/brand" : "/creator");
+  };
+
   // Google Popup & Auth State Machine
   const [googleAuthState, setGoogleAuthState] = useState<"idle" | "popup_open" | "verifying" | "success" | "failed">("idle");
   const isHoveredOnGoogleBtn = useRef(false);
@@ -418,6 +427,13 @@ const Login = () => {
           cancel_on_tap_outside: true,
         });
 
+        const computeGsiWidth = () => {
+          const targetEl = creatorGoogleButtonRef.current || brandGoogleButtonRef.current;
+          const parentWidth = targetEl?.parentElement?.clientWidth;
+          const fallbackWidth = typeof window !== "undefined" ? window.innerWidth - 48 : 380;
+          return Math.min(380, Math.max(240, parentWidth || fallbackWidth));
+        };
+
         const buttonConfig: any = {
           type: "standard",
           theme: "outline",
@@ -425,7 +441,7 @@ const Login = () => {
           text: "continue_with",
           shape: "rectangular",
           logo_alignment: "left",
-          width: 380,
+          width: computeGsiWidth(),
           click_listener: () => {
             triggerGooglePopupState();
           },
@@ -535,35 +551,37 @@ const Login = () => {
         {isSuccessVideoPlaying || isOAuthSyncing ? (
           <div className="w-full py-12 flex flex-col items-center justify-center text-center space-y-6 animate-in fade-in duration-300">
             <div className="relative flex items-center justify-center">
-              <div className="w-16 h-16 rounded-full border-3 border-orange-100 border-t-[#FF5C00] animate-spin" />
+              <div className="w-16 h-16 rounded-full border-3 border-lava/15 border-t-lava animate-spin" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-[#FF5C00] animate-pulse" />
+                <Sparkles className="w-5 h-5 text-lava" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-xl font-bold tracking-tight text-zinc-900">
+              <h2 className="text-xl font-bold tracking-tight text-ink">
                 {role === "brand" ? "Entering Brand Portal..." : "Entering Creator Workspace..."}
               </h2>
-              <p className="text-xs text-zinc-500 max-w-[280px] mx-auto leading-relaxed">
+              <p className="text-xs text-slate max-w-[280px] mx-auto leading-relaxed">
                 {isOAuthSyncing
                   ? "Securing your Google session and synchronizing your account..."
                   : "Finalizing your credentials and loading your dashboard..."}
               </p>
             </div>
 
-            {/* Subtle animated progress indicator */}
-            <div className="w-48 h-1.5 bg-zinc-100 rounded-full overflow-hidden mx-auto">
-              <div className="h-full bg-gradient-to-r from-[#FF5C00] to-amber-500 rounded-full animate-pulse w-full" />
+            {/* Crisp progress track */}
+            <div className="w-48 h-1.5 bg-black/10 rounded-full overflow-hidden mx-auto">
+              <div className="h-full bg-lava rounded-full w-2/3 transition-all duration-300" />
             </div>
           </div>
         ) : (
           <>
             <button
-              onClick={() => navigate("/")}
-              className="inline-flex items-center text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-6"
+              type="button"
+              onClick={handleBackToHome}
+              className="min-h-[44px] inline-flex items-center text-sm font-medium text-slate hover:text-ink transition-colors duration-150 mb-5 group cursor-pointer"
             >
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+              <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+              <span>Back to {role === "brand" ? "Brand" : "Creator"} Home</span>
             </button>
 
             <div className="text-center mb-8">
@@ -738,17 +756,17 @@ const Login = () => {
                     />
                   </div>
 
-                  <div className="flex items-start gap-2.5 pt-1">
+                  <div className="flex items-start gap-2.5 pt-1 min-h-[44px]">
                     <input
                       id="consent"
                       type="checkbox"
                       disabled={loading || isSuccessVideoPlaying}
                       checked={consentGiven}
                       onChange={(e) => setConsentGiven(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-[#FF5C00] focus:ring-[#FF5C00]/20 accent-[#FF5C00] disabled:opacity-50"
+                      className="mt-1 h-4 w-4 rounded border-black/25 text-lava focus:ring-lava/20 accent-[#ff5500] disabled:opacity-50"
                       required
                     />
-                    <label htmlFor="consent" className="text-xs text-zinc-500 leading-normal select-none">
+                    <label htmlFor="consent" className="py-0.5 text-xs text-slate leading-normal select-none cursor-pointer">
                       I agree to the{" "}
                       <Link
                         to="/privacy"

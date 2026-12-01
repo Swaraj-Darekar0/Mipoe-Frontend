@@ -1,89 +1,72 @@
-import React, { useLayoutEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
 
-// Registered at module scope. ScrollSmoother is built ON ScrollTrigger, so both
-// have to be registered before any instance exists, and registration is
-// idempotent — doing it here rather than inside the effect means it has already
-// happened for anything else on the page that reaches for ScrollTrigger.
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+// Ensure ScrollTrigger is registered and immune to mobile URL-bar resizes
+gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 interface SmoothScrollProps {
   children: React.ReactNode;
-  /** Seconds the content takes to catch up to the real scroll position. */
+  /** Seconds the content takes to catch up to the real scroll position. Defaults to 1.1 */
   smooth?: number;
 }
 
 /**
- * Page-level smooth scrolling.
+ * Global smooth scrolling powered by Lenis.
+ * Synchronized directly with GSAP's ticker and ScrollTrigger.
  *
- * ScrollSmoother works by fixing a wrapper to the viewport and TRANSFORMING the
- * content inside it, letting the transform lag the real scroll position. That
- * transform has one consequence worth knowing before adding anything to the
- * page: it makes `#smooth-content` the containing block for every `fixed`
- * descendant, and it removes the scrolling ancestor `sticky` needs. So
- * position: fixed and position: sticky DO NOT WORK inside here. Anything that
- * has to stay put belongs outside the wrapper — PersonaNavbar portals itself to
- * <body> for exactly this reason.
+ * Unlike ScrollSmoother, Lenis does not transform a DOM wrapper with CSS translate3d,
+ * meaning standard `position: fixed` and `position: sticky` work natively everywhere,
+ * and ScrollTrigger pinning operates with zero jitter on both desktop and mobile viewports.
  */
 const SmoothScroll: React.FC<SmoothScrollProps> = ({ children, smooth = 1.1 }) => {
-  const wrapper = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
-  // useLayoutEffect, not useEffect: the smoother measures the content and takes
-  // the scroll position over. After paint would mean one frame rendered against
-  // the un-smoothed layout, which shows up as a jump on load.
-  useLayoutEffect(() => {
-    // Under reduced motion the smoother is simply never created, and that is
-    // the whole fallback: ScrollSmoother applies its own fixed-wrapper CSS at
-    // create time, so with no instance these two divs are inert and the page
-    // scrolls natively. No second code path to keep in step.
+  useEffect(() => {
+    // Under prefers-reduced-motion, allow native scrolling without Lenis interpolation
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const smoother = ScrollSmoother.create({
-      wrapper: wrapper.current!,
-      content: content.current!,
-      smooth,
-      // Enables data-speed / data-lag on descendants, so a section can opt into
-      // parallax later without this component changing.
-      effects: true,
-      // Touch keeps the platform's own momentum. Smoothing it fights the
-      // gesture, and it would fight the lanyard hardest: that canvas is
-      // full-bleed and hands vertical panning back to the browser through
-      // `touch-action: pan-y`, which only works if the browser is still the
-      // one scrolling.
-      smoothTouch: false,
-      // normalizeScroll takes wheel and touch input over globally. The brand
-      // hero is a WebGL canvas doing its own pointer capture for the card drag,
-      // so input stays where the browser put it.
-      normalizeScroll: false,
-      // The heroes are sized in svh. A mobile address bar sliding away is
-      // therefore not a layout change, and not worth re-measuring the page for.
-      ignoreMobileResize: true,
+    const lenis = new Lenis({
+      duration: smooth,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      touchMultiplier: 1.2,
+      infinite: false,
+    });
+    lenisRef.current = lenis;
+
+    // Direct synchronization: when Lenis scrolls, notify ScrollTrigger
+    lenis.on("scroll", ScrollTrigger.update);
+
+    // Sync GSAP ticker with Lenis raf
+    const updateTicker = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(updateTicker);
+    gsap.ticker.lagSmoothing(0);
+
+    // Refresh ScrollTrigger once fonts and assets load
+    document.fonts?.ready.then(() => {
+      ScrollTrigger.refresh();
     });
 
-    // The scroll range is MEASURED, not live, and a good deal of this page's
-    // height lands after first layout: Abril Fatface sets the creator headline
-    // at a size derived from the container, and the brand hero's lanyard is a
-    // lazy chunk that then pulls a GLB.
-    let alive = true;
-    const refresh = () => {
-      if (alive) ScrollTrigger.refresh();
-    };
-    document.fonts?.ready.then(refresh);
-
     return () => {
-      alive = false;
-      smoother.kill();
+      gsap.ticker.remove(updateTicker);
+      lenis.destroy();
+      lenisRef.current = null;
     };
   }, [smooth]);
 
-  // Neither div may carry margin or padding: ScrollSmoother measures against
-  // them, so any offset here is baked into every scroll position on the page.
   return (
-    <div id="smooth-wrapper" ref={wrapper}>
-      <div id="smooth-content" ref={content}>
+    <div id="smooth-wrapper" className="w-full min-h-dvh">
+      <div id="smooth-content" className="w-full min-h-dvh">
         {children}
       </div>
     </div>

@@ -52,10 +52,15 @@ export const PortalPageHeader: React.FC<PortalPageHeaderProps> = ({
 }) => {
   const highlightColor =
     accent === "creator"
-      ? "bg-lava/20"
+      ? "bg-creator-pink/30"
       : accent === "brand"
       ? "bg-brand-blue/15"
       : "bg-highlight/50";
+
+  const highlightTextColor =
+    accent === "creator" || accent === "brand"
+      ? "font-serif italic font-normal text-ink-deep"
+      : "text-ink";
 
   return (
     <div
@@ -75,7 +80,7 @@ export const PortalPageHeader: React.FC<PortalPageHeaderProps> = ({
           {highlighted && (
             <>
               {" "}
-              <HighlightedText animated={false} colorClass={highlightColor} textColorClass="text-ink">
+              <HighlightedText animated={false} colorClass={highlightColor} textColorClass={highlightTextColor}>
                 {highlighted}
               </HighlightedText>
             </>
@@ -83,7 +88,7 @@ export const PortalPageHeader: React.FC<PortalPageHeaderProps> = ({
           {afterTitle && <> {afterTitle}</>}
         </h1>
         {subtitle && (
-          <p className="text-sm text-slate max-w-2xl leading-relaxed">{subtitle}</p>
+          <p className="font-helvetica text-sm text-slate max-w-2xl leading-relaxed">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0 flex items-center gap-2 flex-wrap">{action}</div>}
@@ -160,8 +165,8 @@ const STATUS_STYLES: Record<StatusTone, { badge: string; dot: string }> = {
     dot: "bg-brand-blue",
   },
   creator: {
-    badge: "bg-lava/10 text-lava border-lava/25",
-    dot: "bg-lava",
+    badge: "bg-cobalt/[0.08] text-cobalt border-cobalt/20",
+    dot: "bg-cobalt",
   },
   neutral: {
     badge: "bg-black/[0.04] text-charcoal border-black/10",

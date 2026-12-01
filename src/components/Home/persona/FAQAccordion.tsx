@@ -49,10 +49,10 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({ persona }) => {
       <div className="max-w-3xl mx-auto px-5 sm:px-6 md:px-8">
         {/* Section Header with Squishy Physics & Signature Highlight */}
         <div className="text-center mb-10 sm:mb-14 select-none">
-          <p className="font-serif italic text-charcoal/80 text-xl sm:text-2xl mb-1.5 tracking-normal">
+          <p className="font-serif italic text-charcoal/80 text-[clamp(1rem,2.2vw,1.5rem)] mb-1.5 tracking-normal">
             Got Questions?
           </p>
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-black uppercase tracking-tight text-ink leading-tight flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <h2 className="text-[clamp(1.75rem,4.5vw,3.75rem)] font-display font-black uppercase tracking-tight text-ink leading-tight flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <SquishyWord text="FREQUENTLY ASKED" />
             <HighlightedText colorClass={accentColor} textColorClass="text-ink-deep">
               QUESTIONS
@@ -68,10 +68,10 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({ persona }) => {
             return (
               <div
                 key={i}
-                className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+                className={`rounded-2xl border transition-[background-color,border-color,box-shadow] duration-200 overflow-hidden ${
                   isOpen
                     ? "bg-white border-black/15 shadow-[0_12px_36px_rgba(0,0,0,0.06)]"
-                    : "bg-white/70 hover:bg-white border-hairline hover:border-black/10 shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
+                    : "bg-white/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-black/10 shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
                 }`}
               >
                 <button

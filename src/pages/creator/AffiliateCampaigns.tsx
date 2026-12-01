@@ -12,15 +12,9 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { 
-  Coins, 
-  Search, 
-  SlidersHorizontal, 
-  Loader2, 
-  Megaphone
-} from "lucide-react";
+import { Coins, Search, SlidersHorizontal, Loader2, Megaphone } from "lucide-react";
 import { CategoryFilter } from "@/components/ui/CategoryFilter";
-import { PortalPageHeader, MetricCell } from "@/components/ui/PortalPrimitives";
+import { PortalPageHeader } from "@/components/ui/PortalPrimitives";
 
 const CreatorAffiliateCampaignsPage: React.FC = () => {
   const { toast } = useToast();
@@ -135,22 +129,24 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
           accent="creator"
           subtitle="Partner with brands, promote SaaS subscriptions or product orders, and earn ongoing commissions on conversions."
           action={
-            <div className="bg-white border border-black/10 p-4 rounded-2xl flex items-center gap-3.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] w-full md:w-auto md:min-w-[210px] shrink-0">
-              <div className="p-2.5 bg-lava/10 border border-lava/20 rounded-xl">
-                <Coins className="w-5 h-5 text-lava" />
+            <div className="bg-white border border-black/10 p-4 rounded-2xl flex items-center gap-3.5 w-full md:w-auto md:min-w-[210px] shrink-0">
+              <div className="p-2.5 bg-emerald-50 border border-emerald-500/20 rounded-xl">
+                <Coins className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <span className="text-[10px] font-mono text-steel font-bold block uppercase tracking-widest">Your Balance</span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel block">
+                  Wallet Balance
+                </span>
                 <span className="font-mono font-bold tabular-nums text-xl text-ink block mt-0.5">
-                  ₹{walletBalance.toLocaleString()}
+                  ₹{walletBalance.toLocaleString("en-IN")}
                 </span>
               </div>
             </div>
           }
         />
 
-        {/* Stats Summary Panel */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Stats Summary Panel - 2-up compact grid on mobile */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           <MetricCell
             label="Live Affiliate Drops"
             value={campaigns.length}
@@ -166,28 +162,31 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
             label="Explore Options"
             value={exploreCount}
             sublabel="Available to join"
-            valueClassName="text-lava"
+            valueClassName="text-cobalt"
+            className="col-span-2 sm:col-span-1"
           />
         </div>
 
         {/* Tabs & Search Filter Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 border-t border-black/10">
-          <div className="flex bg-black/[0.04] p-1 rounded-xl border border-black/10 w-full sm:w-fit">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pt-4 border-t border-black/10">
+          <div className="flex bg-well p-1 rounded-xl border border-black/[0.08] w-full sm:w-fit">
             <button
+              type="button"
               onClick={() => setActiveTab("explore")}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg font-helvetica text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 activeTab === "explore" 
-                  ? "bg-white text-ink shadow-xs border border-black/5" 
+                  ? "bg-obsidian text-white" 
                   : "text-slate hover:text-ink"
               }`}
             >
               Explore ({exploreCount})
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab("joined")}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg font-helvetica text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 activeTab === "joined" 
-                  ? "bg-white text-ink shadow-xs border border-black/5" 
+                  ? "bg-obsidian text-white" 
                   : "text-slate hover:text-ink"
               }`}
             >
@@ -197,29 +196,25 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-steel absolute left-3 top-3" />
+              <Search className="w-4 h-4 text-steel absolute left-3 top-3.5" />
               <Input
                 type="text"
                 placeholder="Search programs..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-white border-black/10 rounded-xl pl-9 text-xs h-10 text-ink placeholder:text-steel focus:border-lava"
+                className="bg-white border-black/15 rounded-xl pl-9 font-helvetica text-base md:text-xs min-h-[44px] text-ink placeholder:text-steel focus-visible:ring-cobalt/30"
               />
             </div>
 
             <Button
               variant={showFilters ? "creator" : "outline"}
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 h-10 px-4 rounded-xl text-xs font-semibold shrink-0"
+              className="flex items-center gap-2 min-h-[44px] px-4 rounded-xl font-helvetica text-xs font-semibold shrink-0"
             >
               <SlidersHorizontal size={14} />
               <span>Filters</span>
               {selectedCategory !== "all" && (
-                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-mono font-bold ${
-                  showFilters ? "bg-white text-lava" : "bg-lava text-white"
-                }`}>
-                  1
-                </span>
+                <span className="flex size-2 rounded-full bg-creator-pink shrink-0" />
               )}
             </Button>
           </div>
@@ -238,14 +233,14 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
         {/* Content list */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate">
-            <Loader2 className="w-8 h-8 animate-spin text-lava mb-3" />
-            <p className="font-semibold text-sm">Syncing affiliate marketplace campaigns...</p>
+            <Loader2 className="w-6 h-6 animate-spin text-cobalt mb-3" />
+            <p className="font-mono text-xs uppercase tracking-wider">Syncing affiliate campaigns...</p>
           </div>
         ) : filteredCampaigns.length === 0 ? (
           <div className="bg-white border border-dashed border-black/15 rounded-2xl p-10 sm:p-12 text-center max-w-xl mx-auto">
             <Megaphone className="w-10 h-10 text-steel mx-auto mb-3" />
             <h3 className="font-display font-bold text-ink text-base">No programs found</h3>
-            <p className="text-slate text-xs mt-1.5 leading-relaxed">
+            <p className="font-helvetica text-slate text-xs mt-1.5 leading-relaxed">
               {activeTab === "joined" 
                 ? "You haven't joined any affiliate campaign programs yet. Switch to the Explore tab to discover active campaigns."
                 : "No matching campaigns discovered. Try checking other categories or modify your search."}
@@ -254,22 +249,23 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
               <Button
                 variant="creator"
                 onClick={() => setActiveTab("explore")}
-                className="mt-5 text-xs rounded-xl"
+                className="mt-5 text-xs rounded-xl min-h-[44px] px-5"
               >
                 Explore Campaign Marketplace
               </Button>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
             {filteredCampaigns.map((camp) => (
-              <AffiliateCampaignCard
-                key={camp.id}
-                campaign={camp}
-                onJoin={handleJoinCampaign}
-                joiningId={joiningId}
-                onCardClick={handleCardClick}
-              />
+              <div key={camp.id} className="flex justify-center">
+                <AffiliateCampaignCard
+                  campaign={camp}
+                  onJoin={handleJoinCampaign}
+                  joiningId={joiningId}
+                  onCardClick={handleCardClick}
+                />
+              </div>
             ))}
           </div>
         )}

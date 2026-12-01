@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { 
-  ArrowLeft, 
-  LayoutGrid, 
-  Users, 
-  LogOut, 
-  Menu 
-} from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowLeft01Icon,
+  DashboardSquare01Icon,
+  Logout01Icon,
+  MenuTwoLineIcon,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons";
 import { getBrandProfile, BrandProfile, logout as logoutApi } from "@/lib/api";
 import {
   Sheet,
@@ -67,11 +68,11 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
   return (
     <div className="flex flex-col h-full text-ink">
       {/* Brand Header */}
-      <div className="flex items-center gap-2 mb-4 pt-1">
-        <Link to="/brand/dashboard" onClick={onNavigate} className="flex items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+      <div className="flex items-center gap-2 mb-4 pt-1 pr-10 md:pr-0">
+        <Link to="/brand/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-h-[44px]">
+          <span className="font-display text-2xl font-bold tracking-tight text-ink lowercase">
             sellr<span className="text-brand-blue">.</span>
-          </h1>
+          </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
             Brand
           </span>
@@ -82,9 +83,15 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
       <Link
         to="/brand/dashboard"
         onClick={onNavigate}
-        className="flex items-center gap-2 text-xs font-medium text-charcoal hover:text-ink bg-black/[0.03] hover:bg-black/[0.06] px-3 py-2.5 rounded-xl transition-colors duration-150 mb-4 border border-black/[0.08]"
+        className="group min-h-[44px] flex items-center gap-2 text-xs font-helvetica font-medium text-charcoal hover:text-ink bg-black/[0.03] hover:bg-black/[0.06] px-3 py-2.5 rounded-xl transition-colors duration-150 mb-4 border border-black/[0.08]"
       >
-        <ArrowLeft className="w-4 h-4 text-slate" />
+        <HugeiconsIcon
+          icon={ArrowLeft01Icon}
+          size={16}
+          strokeWidth={1.8}
+          className="text-slate icon-action-back shrink-0"
+          aria-hidden="true"
+        />
         <span>Back to Dashboard</span>
       </Link>
 
@@ -115,20 +122,26 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
           01 // Campaign Views
         </span>
       </div>
-      <nav className="flex flex-col gap-1 flex-grow pr-1">
+      <nav className="flex flex-col gap-1 flex-grow overflow-y-auto overscroll-contain pr-1">
         <button
           type="button"
           onClick={() => {
             onTabChange("overview");
             onNavigate?.();
           }}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 text-left cursor-pointer ${
+          className={`group w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-helvetica font-medium transition-colors duration-150 text-left cursor-pointer ${
             activeTab === "overview"
               ? "bg-brand-blue/[0.08] text-ink font-semibold border-r-2 border-brand-blue"
               : "text-slate hover:bg-black/[0.03] hover:text-ink"
           }`}
         >
-          <LayoutGrid className={`w-4 h-4 ${activeTab === "overview" ? "text-brand-blue" : "text-slate"}`} />
+          <HugeiconsIcon
+            icon={DashboardSquare01Icon}
+            size={16}
+            strokeWidth={1.8}
+            className={`shrink-0 icon-action-nudge ${activeTab === "overview" ? "text-brand-blue" : "text-slate"}`}
+            aria-hidden="true"
+          />
           <span>Overview & Rules</span>
         </button>
 
@@ -138,14 +151,20 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
             onTabChange("partners");
             onNavigate?.();
           }}
-          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 text-left cursor-pointer ${
+          className={`group w-full min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-helvetica font-medium transition-colors duration-150 text-left cursor-pointer ${
             activeTab === "partners"
               ? "bg-brand-blue/[0.08] text-ink font-semibold border-r-2 border-brand-blue"
               : "text-slate hover:bg-black/[0.03] hover:text-ink"
           }`}
         >
           <div className="flex items-center gap-3">
-            <Users className={`w-4 h-4 ${activeTab === "partners" ? "text-brand-blue" : "text-slate"}`} />
+            <HugeiconsIcon
+              icon={UserMultipleIcon}
+              size={16}
+              strokeWidth={1.8}
+              className={`shrink-0 icon-action-nudge ${activeTab === "partners" ? "text-brand-blue" : "text-slate"}`}
+              aria-hidden="true"
+            />
             <span>Creators & Applications</span>
           </div>
           {pendingPartnersCount > 0 && (
@@ -183,9 +202,9 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
         <button
           type="button"
           onClick={handleLogout}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate hover:bg-rose-50 hover:text-rose-700 transition-colors w-full cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate hover:bg-rose-50 hover:text-rose-700 transition-colors w-full min-h-[44px] cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <HugeiconsIcon icon={Logout01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
           <span>Logout</span>
         </button>
       </div>
@@ -197,16 +216,16 @@ export const MobileAffiliateCampaignSidebar: React.FC<AffiliateCampaignSidebarPr
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between h-14 px-4 bg-white/95 backdrop-blur-md border-b border-black/10">
-      <div className="w-10 flex items-center justify-start shrink-0">
+    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between min-h-[3.5rem] px-3 sm:px-4 bg-white/95 backdrop-blur-md border-b border-black/10">
+      <div className="flex items-center justify-start gap-0.5 shrink-0">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button
               type="button"
               aria-label="Open Navigation Menu"
-              className="p-2 -ml-2 rounded-lg text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
+              className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
             >
-              <Menu className="w-5 h-5" />
+              <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={2} aria-hidden="true" />
             </button>
           </SheetTrigger>
           <SheetContent side="left" className="p-5 w-72 bg-white border-r border-black/10 flex flex-col h-full overflow-hidden">
@@ -214,29 +233,28 @@ export const MobileAffiliateCampaignSidebar: React.FC<AffiliateCampaignSidebarPr
             <AffiliateCampaignSidebarContent {...props} onNavigate={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
+        <Link
+          to="/brand/dashboard"
+          className="group min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate hover:text-ink hover:bg-black/[0.04] transition-colors"
+          title="Back to Dashboard"
+          aria-label="Back to Dashboard"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} className="icon-action-back" aria-hidden="true" />
+        </Link>
       </div>
 
       <div className="flex items-center justify-center">
-        <Link to="/brand/dashboard" className="flex items-center gap-2">
-          <h1 className="font-display text-xl font-bold tracking-tight text-ink">
+        <Link to="/brand/dashboard" className="flex items-center gap-2 min-h-[44px]">
+          <span className="font-display text-xl font-bold tracking-tight text-ink lowercase">
             sellr<span className="text-brand-blue">.</span>
-          </h1>
+          </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
             Brand
           </span>
         </Link>
       </div>
 
-      <div className="w-10 flex items-center justify-end shrink-0">
-        <Link
-          to="/brand/dashboard"
-          className="p-2 -mr-2 rounded-lg text-slate hover:text-ink hover:bg-black/[0.04] transition-colors"
-          title="Back to Dashboard"
-          aria-label="Back to Dashboard"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-      </div>
+      <div className="w-11 shrink-0" aria-hidden="true" />
     </header>
   );
 };
@@ -247,7 +265,7 @@ export const AffiliateCampaignSidebar: React.FC<AffiliateCampaignSidebarProps> =
   }
 
   return (
-    <aside className="fixed top-0 left-0 z-40 h-full w-64 flex-col border-r border-black/10 bg-white p-5 hidden md:flex">
+    <aside className="fixed top-0 left-0 z-40 h-full w-[248px] flex-col border-r border-black/10 bg-white p-5 hidden md:flex">
       <AffiliateCampaignSidebarContent {...props} />
     </aside>
   );

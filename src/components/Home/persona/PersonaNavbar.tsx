@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePersona } from "./PersonaContext";
 import type { Persona } from "./personaContent";
@@ -55,9 +56,9 @@ const PersonaNavbar: React.FC = () => {
     // the nav is a control, not a container, so it gets no more width than the
     // wordmark plus the switch need. `font-body` is set here rather than
     // inherited, because the portal puts this outside the page's font wrapper.
-    <div className="fixed inset-x-0 top-3 md:top-4 z-50 px-4 font-body pointer-events-none">
+    <div className="fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] md:top-4 z-50 px-4 font-body pointer-events-none">
       <nav
-        className={`pointer-events-auto mx-auto flex h-11 md:h-12 w-fit max-w-full items-center gap-3 md:gap-5
+        className={`pointer-events-auto mx-auto flex h-12 md:h-13 w-fit max-w-full items-center gap-3 md:gap-5
                    rounded-full border pl-3.5 pr-1.5 md:pl-4 md:pr-2 backdrop-blur-md transition-colors duration-300
                    ${
                      isDarkSection
@@ -65,21 +66,22 @@ const PersonaNavbar: React.FC = () => {
                        : "bg-canvas/85 border-hairline text-ink-deep shadow-[0_1px_2px_rgba(15,15,15,0.04),0_10px_28px_-16px_rgba(15,15,15,0.16)]"
                    }`}
       >
-        <a
-          href="#"
-          className={`font-bold text-[20px] md:text-[23px] leading-none tracking-[-0.02em] shrink-0 whitespace-nowrap transition-colors duration-300 ${
+        <Link
+          to={persona === "brand" ? "/brand" : "/creator"}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className={`min-h-[40px] inline-flex items-center font-bold text-[20px] md:text-[23px] leading-none tracking-[-0.02em] shrink-0 whitespace-nowrap transition-colors duration-300 active:scale-[0.97] ${
             isDarkSection ? "text-white" : "text-ink-deep"
           }`}
         >
           sellr.
-        </a>
+        </Link>
 
         {/* Segmented switch. The active segment is the persona currently on
             screen, so the highlight doubles as a "you are here" marker. */}
         <div
           role="group"
           aria-label="Choose your view"
-          className={`relative flex h-8 md:h-9 shrink-0 items-center rounded-full p-[3px] transition-colors duration-300 ${
+          className={`relative flex h-9 md:h-10 shrink-0 items-center rounded-full p-[3px] transition-colors duration-300 ${
             isDarkSection ? "bg-white/10" : "bg-surface"
           }`}
         >
@@ -92,8 +94,8 @@ const PersonaNavbar: React.FC = () => {
                 onClick={() => setPersona(id)}
                 aria-pressed={active}
                 className="relative flex h-full items-center justify-center rounded-full
-                           px-3 md:px-4 text-[12.5px] md:text-[13px] font-medium leading-none
-                           whitespace-nowrap outline-none
+                           px-3.5 md:px-4.5 text-[12.5px] md:text-[13.5px] font-medium leading-none
+                           whitespace-nowrap outline-none cursor-pointer transition-transform duration-100 active:scale-[0.97]
                            focus-visible:ring-2 focus-visible:ring-ink-deep/25
                            focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
               >
@@ -118,8 +120,8 @@ const PersonaNavbar: React.FC = () => {
                         ? "text-black font-bold"
                         : "text-canvas"
                       : isDarkSection
-                      ? "text-white/70 hover:text-white"
-                      : "text-steel hover:text-ink"
+                      ? "text-white/70 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
+                      : "text-steel [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                   }`}
                 >
                   {label}

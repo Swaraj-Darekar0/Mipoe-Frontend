@@ -32,12 +32,12 @@ const ACCENT_STYLES: Record<
     horizontalLabelActive: 'text-brand-blue font-bold',
   },
   creator: {
-    eyebrowText: 'text-lava',
-    badge: 'bg-lava/10 text-lava border border-lava/25',
-    sidebarActive: 'border-lava bg-lava/[0.06] text-ink font-semibold',
-    circleActive: 'bg-lava text-white border border-lava',
-    barActive: 'bg-lava',
-    horizontalLabelActive: 'text-lava font-bold',
+    eyebrowText: 'text-cobalt',
+    badge: 'bg-creator-pink/25 text-ink-deep border border-creator-pink/50',
+    sidebarActive: 'border-cobalt bg-creator-pink/15 text-ink font-semibold',
+    circleActive: 'bg-obsidian text-white border border-obsidian',
+    barActive: 'bg-cobalt',
+    horizontalLabelActive: 'text-cobalt font-bold',
   },
 };
 
@@ -274,13 +274,13 @@ export function Stepper({
   return (
     <div
       className={cn(
-        'flex w-full min-h-screen flex-col md:flex-row bg-canvas text-ink',
+        'flex w-full min-h-dvh flex-col md:flex-row bg-canvas text-ink',
         className
       )}
       {...rest}
     >
       {/* Left panel: Vertical Steps Tracker */}
-      <aside className="hidden md:flex flex-col w-full md:w-[300px] lg:w-[320px] shrink-0 md:min-h-screen p-4 sm:p-6 justify-between bg-white border-r border-black/10">
+      <aside className="hidden md:flex flex-col w-full md:w-[300px] lg:w-[320px] shrink-0 md:min-h-dvh p-4 sm:p-6 justify-between bg-white border-r border-black/10">
         <div className="space-y-6 min-w-0">
           {/* Header section (e.g. Profile banner) */}
           {sidebarHeader && (

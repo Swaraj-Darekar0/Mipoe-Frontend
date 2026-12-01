@@ -197,7 +197,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
       disclaimer:
         "*Projections modeled at ₹85 per 1,000 verified views with ~60% organic reach on short-form reels, plus creator base fees. Payouts transfer directly via UPI or bank transfer once views are verified.",
       handlePreview: "sellr.in/your_handle",
-      ctaLabel: "Join as a Creator →",
+      ctaLabel: "Join as a Creator",
     },
     faq: [
       {
@@ -328,7 +328,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
       disclaimer:
         "*Projections based on an average rate of ₹60–₹100 per 1,000 verified views and historical 3–6x ROAS. All campaign funds stay in escrow, with unspent budget refundable to your bank or UPI at any time.",
       handlePreview: "sellr.in/your-brand",
-      ctaLabel: "Launch a Campaign →",
+      ctaLabel: "Launch a Campaign",
     },
     faq: [
       {

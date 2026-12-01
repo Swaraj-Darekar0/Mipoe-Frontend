@@ -1,7 +1,9 @@
 import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Play, Volume2, Flame, Heart, Eye, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Play, Volume2, Flame, Heart, Eye, Sparkles } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 
 export interface UGCClip {
   id: string;
@@ -291,10 +293,16 @@ const UGCShowcase: React.FC<UGCShowcaseProps> = ({ clips = DEFAULT_CLIPS }) => {
           {/* Call to Action Button */}
           <a
             href="login?role=creator"
-            className="group flex items-center gap-2 text-blue-500 hover:text-primary transition-colors uppercase tracking-widest font-bold"
+            className="group flex items-center gap-2 text-blue-500 hover:text-primary active:scale-[0.97] transition-[transform,color] duration-150 uppercase tracking-widest font-bold"
           >
-            <span>Browse Live Campaigns →</span>
-            <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+            <span>Browse Live Campaigns</span>
+            <HugeiconsIcon
+              icon={ArrowUpRight01Icon}
+              size={16}
+              strokeWidth={2.2}
+              className="icon-action-launch shrink-0"
+              aria-hidden="true"
+            />
           </a>
         </div>
 

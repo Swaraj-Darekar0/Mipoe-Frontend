@@ -1,6 +1,13 @@
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Instagram, Youtube, ImageOff, Clock, Eye, Wallet } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowRight02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  ScissorIcon,
+  SparklesIcon,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons";
 
 export interface CampaignCardProps {
   id: number;
@@ -23,6 +30,7 @@ export interface CampaignCardProps {
   is_deadline_ended?: boolean;
   earned?: number;
   onClick?: () => void;
+  ctaLabel?: string;
 }
 
 export const CampaignCard: React.FC<CampaignCardProps> = ({
@@ -41,23 +49,44 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
   is_deadline_ended = false,
   earned,
   onClick,
+  ctaLabel,
 }) => {
   const [imgError, setImgError] = useState(false);
 
   const views = total_view_count;
   const totalBudget = budget;
   const amountDistributed = funds_distributed;
+  const remainingBudget = Math.max(0, totalBudget - amountDistributed);
 
   const payoutPercent =
     totalBudget > 0 ? Math.min(Math.round((amountDistributed / totalBudget) * 100), 100) : 0;
 
   const ratePer1K = cpv >= 10 ? Math.round(cpv) : Math.round(cpv * 1000);
 
+  const daysLeft = deadline
+    ? Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / (1000 * 3600 * 24)))
+    : null;
+
   const formatNumber = (num: number) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
-    if (num >= 1000) return (num / 1000).toFixed(1) + "K";
-    return num.toString();
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toLocaleString("en-IN");
   };
+
+  const platformTag =
+    platform.toLowerCase() === "instagram"
+      ? "IG REELS"
+      : platform.toLowerCase() === "youtube"
+      ? "YT SHORTS"
+      : platform.toUpperCase();
+
+  const resolvedCta =
+    ctaLabel ||
+    (is_deadline_ended
+      ? "View Results"
+      : !hideStatusActions && submitted
+      ? "Submit Clip"
+      : "View Brief & Join");
 
   return (
     <article
@@ -71,129 +100,160 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       aria-label={`View deal for ${name}`}
-      className={`group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-zinc-200/80 hover:border-orange-300 transition-all flex flex-col w-full ${
+      className={`group w-full max-w-[380px] rounded-[22px] bg-surface-soft p-1.5 border border-black/[0.08] transition-[border-color,background-color] duration-150 [@media(hover:hover)]:hover:border-cobalt/35 [@media(hover:hover)]:hover:bg-[#eef1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 ${
         onClick ? "cursor-pointer" : ""
       }`}
     >
-      {/* Visual Header matching Dashboard Card with frosted blur badges */}
-      <div className="relative w-full aspect-video bg-zinc-100 overflow-hidden">
-        {image_url && !imgError ? (
-          <img
-            src={image_url}
-            alt={name}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-orange-50 via-pink-50 to-purple-50 flex flex-col items-center justify-center text-zinc-400">
-            <ImageOff size={28} className="mb-1.5 opacity-40 text-orange-400" />
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-400">
-              {name.substring(0, 2)}
-            </span>
-          </div>
-        )}
-
-        {/* Subtle bottom depth scrim */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/20 via-black/5 to-transparent pointer-events-none"
-          aria-hidden="true"
-        />
-
-        {/* Circular Frosted Blur Platform Badge */}
-        <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-md p-1.5 rounded-full shadow-xs border border-zinc-200/80">
-          {platform === "Instagram" ? (
-            <Instagram size={15} className="text-pink-600" />
-          ) : platform === "YouTube" ? (
-            <Youtube size={15} className="text-red-600" />
-          ) : (
-            <span className="text-[10px] font-bold text-zinc-700 px-1">{platform[0]}</span>
-          )}
-        </div>
-
-        {/* Left Status & Category Frosted Blur Badges */}
-        <div className="absolute top-2.5 left-2.5 flex gap-1.5 flex-wrap">
-          {is_deadline_ended && (
-            <Badge className="bg-zinc-800/90 text-zinc-100 border-none shadow-xs backdrop-blur-sm text-[10px] px-2 py-0.5 font-bold">
-              Deadline Ended
-            </Badge>
-          )}
-          {!hideStatusActions && submitted && (
-            <Badge className="bg-emerald-500/95 hover:bg-emerald-600 text-white border-none shadow-xs backdrop-blur-sm text-[10px] px-2 py-0.5 font-bold">
-              Applied
-            </Badge>
-          )}
-          {campaign_type === "influencer" && follower_range && (
-            <Badge className="bg-purple-100/90 text-purple-700 hover:bg-purple-200 border-purple-200/80 shadow-xs backdrop-blur-sm text-[10px] px-2 py-0.5 font-bold">
-              {follower_range}
-            </Badge>
-          )}
-        </div>
-      </div>
-
-      {/* Content Details */}
-      <div className="p-4 flex flex-col gap-3">
-        {/* Title & Payout Rate Pill */}
-        <div className="flex justify-between items-start gap-2">
-          <h3
-            className="font-display font-bold text-zinc-900 text-base leading-snug line-clamp-1 group-hover:text-orange-600 transition-colors"
-            title={name}
-          >
-            {name}
-          </h3>
-          <Badge
-            variant="secondary"
-            className="bg-orange-50 text-orange-600 hover:bg-orange-100 border-orange-200/80 whitespace-nowrap font-mono font-bold text-xs shrink-0"
-          >
-            ₹{ratePer1K} / 1K
-          </Badge>
-        </div>
-
-        {earned !== undefined && (
-          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-xs font-semibold text-emerald-800">
-            <span className="text-[11px] font-medium text-emerald-700">Your Profit Earned</span>
-            <span className="font-mono font-bold text-emerald-900">₹{earned.toLocaleString()}</span>
-          </div>
-        )}
-
-        {/* Utilization Progress Bar */}
-        <div className="space-y-1">
-          <div className="flex justify-between text-[10px] uppercase font-mono font-bold tracking-wider text-zinc-400">
-            <span>Budget Used</span>
-            <span className="text-orange-600">{payoutPercent}%</span>
-          </div>
-          <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500 rounded-full"
-              style={{ width: `${payoutPercent}%` }}
+      <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden flex flex-col justify-between h-full">
+        {/* 16:9 Media Zone (Zero floating badge clutter) */}
+        <div className="relative w-full aspect-video bg-surface-soft border-b border-black/[0.06] overflow-hidden shrink-0">
+          {image_url && !imgError ? (
+            <img
+              src={image_url}
+              alt={name}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover object-top"
             />
-          </div>
+          ) : (
+            <div className="w-full h-full bg-surface-soft flex flex-col items-center justify-center gap-1.5 px-4 text-center">
+              <div className="size-9 rounded-xl bg-white border border-black/[0.08] flex items-center justify-center text-ink">
+                <HugeiconsIcon
+                  icon={campaign_type === "clipping" ? ScissorIcon : SparklesIcon}
+                  size={17}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              </div>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-steel">
+                {name.slice(0, 2).toUpperCase()} · {platformTag}
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Logistics Grid */}
-        <div className="grid grid-cols-3 gap-2 pt-2.5 mt-0.5 border-t border-zinc-100">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] text-zinc-400 uppercase font-mono font-semibold flex items-center gap-1">
-              <Wallet size={10} className="text-orange-500" /> Budget
-            </span>
-            <span className="text-xs font-bold text-zinc-800">₹{formatNumber(budget)}</span>
+        {/* Content Body (16px mobile / 18px desktop padding per Creator_DESIGN.md) */}
+        <div className="p-4 sm:p-[18px] flex flex-col flex-1 justify-between gap-3.5">
+          <div className="space-y-3">
+            {/* Row 1: Format Identity & Clean Status */}
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-well border border-black/[0.06] text-charcoal px-2 py-0.5 rounded-md truncate">
+                  {platformTag}
+                </span>
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-steel truncate">
+                  {campaign_type === "clipping" ? "Clipping" : "UGC"}
+                </span>
+              </div>
+
+              {!hideStatusActions && submitted ? (
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={11} strokeWidth={2.2} aria-hidden="true" />
+                  Joined
+                </span>
+              ) : is_deadline_ended ? (
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0">
+                  Ended
+                </span>
+              ) : null}
+            </div>
+
+            {/* Row 2: Clean 2-Line Helvetica Title */}
+            <h3
+              className="font-helvetica font-bold text-[15px] sm:text-[16px] leading-[1.3] text-ink line-clamp-2 min-h-[2.6rem] [@media(hover:hover)]:group-hover:text-cobalt transition-colors duration-150"
+              title={name}
+            >
+              {name}
+            </h3>
+
+            {/* Row 3: Gestalt Proximity Reward & Pool Well */}
+            <div className="rounded-xl bg-well border border-black/[0.06] p-3 space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+                    Payout Rate
+                  </p>
+                  <p className="font-mono font-bold tabular-nums text-[15px] sm:text-base text-emerald-600 leading-tight mt-0.5 truncate">
+                    ₹{ratePer1K.toLocaleString("en-IN")} <span className="text-[11px] font-medium text-emerald-700/80">/ 1K views</span>
+                  </p>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+                    Pool Left
+                  </p>
+                  <p className="font-mono font-bold tabular-nums text-[13.5px] text-ink leading-tight mt-0.5">
+                    ₹{formatNumber(remainingBudget)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="h-1.5 w-full bg-black/[0.07] rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-300 ${
+                      payoutPercent >= 85 ? "bg-amber-500" : "bg-cobalt"
+                    }`}
+                    style={{ width: `${payoutPercent}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-steel tabular-nums">
+                  <span>{payoutPercent}% claimed</span>
+                  <span>of ₹{formatNumber(totalBudget)}</span>
+                </div>
+              </div>
+            </div>
+
+            {earned !== undefined && (
+              <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-500/20 text-xs">
+                <span className="font-helvetica font-medium text-emerald-800">Earned on campaign</span>
+                <span className="font-mono font-bold tabular-nums text-emerald-700">
+                  ₹{earned.toLocaleString("en-IN")}
+                </span>
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] text-zinc-400 uppercase font-mono font-semibold flex items-center gap-1">
-              <Eye size={10} className="text-purple-500" /> Views
-            </span>
-            <span className="text-xs font-bold text-zinc-800">{formatNumber(views)}</span>
-          </div>
+          {/* Row 4 & Row 5: Metadata & Fitts Primary CTA */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2 text-[11.5px] font-helvetica text-slate min-w-0">
+              <span className="inline-flex items-center gap-1 truncate">
+                <HugeiconsIcon icon={UserMultipleIcon} size={13} strokeWidth={1.8} className="text-steel shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {campaign_type === "influencer" && follower_range ? follower_range : "Open to all"}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 shrink-0 font-mono text-[11px] tabular-nums">
+                <HugeiconsIcon icon={Clock01Icon} size={13} strokeWidth={1.8} className="text-steel shrink-0" aria-hidden="true" />
+                {is_deadline_ended
+                  ? "Closed"
+                  : daysLeft !== null
+                  ? `${daysLeft}d left`
+                  : `${formatNumber(views)} views`}
+              </span>
+            </div>
 
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] text-zinc-400 uppercase font-mono font-semibold flex items-center gap-1">
-              <Clock size={10} className="text-pink-500" /> Ends
-            </span>
-            <span className="text-xs font-bold text-zinc-800 truncate">
-              {new Date(deadline).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-            </span>
+            <div
+              className={`w-full min-h-[44px] px-4 rounded-xl flex items-center justify-between text-[12.5px] font-display font-bold tracking-wide transition-colors duration-150 ${
+                is_deadline_ended
+                  ? "bg-black/[0.05] text-slate"
+                  : !hideStatusActions && submitted
+                  ? "bg-cobalt text-white [@media(hover:hover)]:group-hover:bg-cobalt-hover"
+                  : "bg-obsidian text-white [@media(hover:hover)]:group-hover:bg-cobalt"
+              }`}
+            >
+              <span>{resolvedCta}</span>
+              <span className="size-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  size={13}
+                  strokeWidth={2.2}
+                  className="icon-action-nudge"
+                  aria-hidden="true"
+                />
+              </span>
+            </div>
           </div>
         </div>
       </div>

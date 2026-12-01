@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { 
   Trash2, 
-  ImageOff, 
   Link as LinkIcon, 
   Loader2, 
   Send, 
@@ -14,8 +13,9 @@ import {
   LogIn,
   ShieldCheck
 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import CreatorLayout from "@/layouts/CreatorLayout";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -324,7 +324,7 @@ const CampaignView = () => {
     const spinner = (
       <div className="flex items-center justify-center h-72 rounded-2xl border border-black/10 bg-white">
         <div className="text-slate font-mono text-xs uppercase tracking-wider flex items-center gap-2.5">
-          <Loader2 className="w-5 h-5 animate-spin text-lava" />
+          <Loader2 className="w-5 h-5 animate-spin text-cobalt" />
           Loading Brief...
         </div>
       </div>
@@ -333,8 +333,8 @@ const CampaignView = () => {
       return (
         <div className="min-h-screen bg-canvas flex flex-col">
           <header className="h-16 border-b border-black/10 bg-white px-4 flex items-center justify-between">
-            <Link to="/" className="font-display text-2xl font-bold text-ink">
-              sellr<span className="text-lava">.</span>
+            <Link to="/" className="font-display text-2xl font-bold text-ink lowercase">
+              sellr<span className="text-cobalt">.</span>
             </Link>
           </header>
           <div className="flex-1 flex items-center justify-center px-4">
@@ -364,8 +364,8 @@ const CampaignView = () => {
       return (
         <div className="min-h-screen bg-canvas flex flex-col">
           <header className="h-16 border-b border-black/10 bg-white px-4 flex items-center justify-between">
-            <Link to="/" className="font-display text-2xl font-bold text-ink">
-              sellr<span className="text-lava">.</span>
+            <Link to="/" className="font-display text-2xl font-bold text-ink lowercase">
+              sellr<span className="text-cobalt">.</span>
             </Link>
           </header>
           <div className="flex-1 px-4">
@@ -432,98 +432,94 @@ const CampaignView = () => {
 
   const campaignContent = (
     <div className="max-w-6xl mx-auto space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           
-          {/* Left Column: Media & Campaign Info */}
-          <div className="lg:col-span-8 space-y-5">
+          {/* Left Column on desktop / Second on mobile so Payout + Action CTA surface first */}
+          <div className="order-2 lg:order-1 w-full lg:col-span-8 space-y-5">
             
-            {/* Banner Cover */}
-            <div className="w-full aspect-video sm:aspect-[21/9] bg-black/[0.03] border border-black/10 overflow-hidden relative rounded-2xl">
-              {campaign.image_url && !imgError ? (
-                <img
-                  src={campaign.image_url}
-                  alt={campaign.name}
-                  className="w-full h-full object-cover object-top"
-                  onError={() => setImgError(true)}
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-steel gap-2 text-xs font-mono uppercase tracking-wider">
-                  <ImageOff size={32} className="text-black/20" />
-                  <span>No Campaign Banner</span>
-                </div>
-              )}
-            </div>
-
-            {/* Campaign Header Details */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-4 flex-wrap">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight leading-tight flex-1 min-w-[200px]">
-                  {campaign.name}
-                </h1>
-                <div className="flex gap-2 flex-wrap items-center">
-                  {campaign.campaign_type && (
-                    <span className={`inline-flex items-center px-2.5 py-1 text-[11px] font-mono font-bold uppercase tracking-wider rounded-lg border ${
-                      campaign.campaign_type === 'clipping' 
-                        ? 'border-lava/25 text-lava bg-lava/10' 
-                        : 'border-black/10 text-ink bg-black/[0.04]'
-                    }`}>
-                      {campaign.campaign_type === 'clipping' ? 'Clipping' : 'Influencer'}
-                    </span>
-                  )}
-                  {campaign.category && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-black/10 bg-black/[0.03] text-slate text-xs font-medium">
-                      {formatCategory(campaign.category)}
-                    </span>
-                  )}
-                  {campaign.campaign_type === 'influencer' && campaign.follower_range && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-black/10 bg-black/[0.04] text-ink font-mono text-[11px] font-bold">
-                      Req: {campaign.follower_range}
-                    </span>
-                  )}
+            {/* Hero Cover (Collapses gracefully into sleek Brand Header when banner_url is absent) */}
+            {campaign.image_url && !imgError ? (
+              <div className="rounded-[22px] bg-surface-soft p-1.5 border border-black/[0.08]">
+                <div className="w-full aspect-video sm:aspect-[21/9] max-h-[280px] bg-well overflow-hidden relative rounded-2xl border border-black/[0.06]">
+                  <img
+                    src={campaign.image_url}
+                    alt={campaign.name}
+                    className="w-full h-full object-cover object-top"
+                    onError={() => setImgError(true)}
+                  />
                 </div>
               </div>
+            ) : null}
+
+            {/* Campaign Header Details */}
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6 space-y-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {campaign.campaign_type && (
+                  <span className={`inline-flex items-center px-2.5 py-0.5 text-[10.5px] font-mono font-bold uppercase tracking-wider rounded-full border ${
+                    campaign.campaign_type === 'clipping' 
+                      ? 'border-creator-pink/50 text-ink-deep bg-creator-pink/25' 
+                      : 'border-cobalt/20 text-cobalt bg-cobalt/[0.08]'
+                  }`}>
+                    {campaign.campaign_type === 'clipping' ? 'Clipping Pool' : 'UGC Reels'}
+                  </span>
+                )}
+                {campaign.category && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-black/[0.08] bg-well text-slate font-mono text-[10.5px] font-medium uppercase tracking-wider">
+                    {formatCategory(campaign.category)}
+                  </span>
+                )}
+                {campaign.campaign_type === 'influencer' && campaign.follower_range && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-black/10 bg-well text-ink font-mono text-[10.5px] font-bold">
+                    Req: {campaign.follower_range}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight leading-[1.18]">
+                {campaign.name}
+              </h1>
 
               {campaign.asset_link ? (
                 <a
                   href={campaign.asset_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-lava hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-helvetica font-semibold text-cobalt hover:underline"
                 >
-                  <span>Download campaign asset materials</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <span>Download brand asset materials</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               ) : null}
             </div>
 
             {/* Description Card */}
             {campaign.description && (
-              <Card className="p-5 sm:p-6 space-y-2">
+              <Card className="p-5 sm:p-6 space-y-2.5 border-black/[0.08]">
                 <h2 className="font-display text-sm sm:text-base font-bold text-ink">
-                  Campaign Description
+                  Campaign Brief
                 </h2>
-                <p className="text-xs sm:text-sm text-slate whitespace-pre-wrap leading-relaxed">
+                <p className="font-helvetica text-sm text-charcoal whitespace-pre-wrap leading-relaxed">
                   {campaign.description}
                 </p>
               </Card>
             )}
 
             {/* Requirements Card */}
-            <Card className="p-5 sm:p-6 space-y-3">
+            <Card className="p-5 sm:p-6 space-y-3 border-black/[0.08]">
               <h2 className="font-display text-sm sm:text-base font-bold text-ink">
-                Participation Guidelines & Requirements
+                Deliverables & Guidelines
               </h2>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate">
+              <ul className="space-y-2.5 font-helvetica text-sm text-charcoal">
                 {campaignRequirements.map((req, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="size-1.5 rounded-full bg-lava mt-2 shrink-0" />
+                  <li key={index} className="flex items-start gap-2.5">
+                    <span className="size-1.5 rounded-full bg-cobalt mt-2 shrink-0" />
                     <span>{req}</span>
                   </li>
                 ))}
                 {campaign.hashtag && (
                   <li className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs">
                     <span className="text-steel font-semibold">Mandatory Hashtag:</span>
-                    <span className="px-2 py-0.5 rounded-md bg-lava/10 text-lava border border-lava/25 font-bold">
+                    <span className="px-2.5 py-0.5 rounded-md bg-creator-pink/25 text-ink-deep border border-creator-pink/40 font-bold">
                       {campaign.hashtag}
                     </span>
                   </li>
@@ -531,7 +527,7 @@ const CampaignView = () => {
                 {campaign.audio && (
                   <li className="flex flex-wrap items-center gap-2 font-mono text-xs">
                     <span className="text-steel font-semibold">Required Audio:</span>
-                    <span className="px-2 py-0.5 rounded-md bg-black/[0.04] text-ink border border-black/10 font-bold break-all">
+                    <span className="px-2.5 py-0.5 rounded-md bg-well text-ink border border-black/10 font-bold break-all">
                       {campaign.audio}
                     </span>
                   </li>
@@ -540,20 +536,20 @@ const CampaignView = () => {
             </Card>
 
             {/* Your Submissions List Card */}
-            <Card className="p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
+            <Card className="p-5 sm:p-6 space-y-4 border-black/[0.08]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-3">
                 <div>
                   <h2 className="font-display text-base font-bold text-ink">
                     Your Submissions ({allClips.length})
                   </h2>
-                  <p className="text-xs text-slate">Clips submitted for this campaign.</p>
+                  <p className="font-helvetica text-xs text-slate">Reels submitted for this campaign.</p>
                 </div>
                 {allClips.length > 0 && qualifies && (
                   <Button
                     size="sm"
-                    variant="ink"
+                    variant="creator"
                     onClick={handleOpenSubmitDialog}
-                    className="h-8 text-xs"
+                    className="h-9 text-xs px-3.5"
                   >
                     Submit Another Clip
                   </Button>
@@ -564,19 +560,19 @@ const CampaignView = () => {
                 <div className="py-10 text-center text-steel text-xs">
                   <Send className="w-8 h-8 text-black/20 mx-auto mb-2" />
                   <p className="font-display font-bold text-ink text-sm">No clips submitted yet</p>
-                  <p className="text-slate mt-1 max-w-sm mx-auto">
+                  <p className="font-helvetica text-slate mt-1 max-w-sm mx-auto">
                     {!userId
-                      ? "Sign in with Google to view your submission history and track live view counts."
-                      : "Submit your first Instagram Reel link to begin tracking views."}
+                      ? "Sign in with Google to view your submission history and track verified views."
+                      : "Submit your first Instagram Reel link to start earning on verified views."}
                   </p>
                   {!userId && (
                     <Button
                       onClick={handleOpenSubmitDialog}
                       variant="outline"
                       size="sm"
-                      className="mt-3 text-xs"
+                      className="mt-3 text-xs min-h-[40px]"
                     >
-                      <LogIn className="w-3.5 h-3.5 mr-1.5 text-lava" />
+                      <LogIn className="w-3.5 h-3.5 mr-1.5 text-cobalt" />
                       Sign In to Submit
                     </Button>
                   )}
@@ -586,14 +582,14 @@ const CampaignView = () => {
                   {allClips.map((clip) => (
                     <div
                       key={clip.id}
-                      className="p-4 rounded-xl border border-black/10 bg-black/[0.02] hover:bg-black/[0.04] transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-4 rounded-xl border border-black/[0.08] bg-well hover:bg-black/[0.04] transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex-1 min-w-0 space-y-1">
                         <a
                           href={clip.clip_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-ink hover:text-lava text-sm inline-flex items-center gap-1.5 max-w-full transition-colors duration-150"
+                          className="font-helvetica font-semibold text-ink hover:text-cobalt text-sm inline-flex items-center gap-1.5 max-w-full transition-colors duration-150"
                         >
                           <span className="truncate block min-w-0 max-w-full sm:max-w-sm">{clip.clip_url}</span>
                           <LinkIcon className="h-3 w-3 shrink-0 text-steel" />
@@ -628,7 +624,7 @@ const CampaignView = () => {
                           size="icon"
                           onClick={() => handleDeleteClip(clip.id, clip.status === "accepted")}
                           disabled={deletingClipId === clip.id}
-                          className="h-8 w-8 text-steel hover:text-rose-700 hover:bg-rose-50 rounded-lg"
+                          className="min-h-[44px] min-w-[44px] text-steel hover:text-rose-700 hover:bg-rose-50 rounded-lg"
                           title="Delete clip submission"
                         >
                           {deletingClipId === clip.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -685,8 +681,8 @@ const CampaignView = () => {
 
           </div>
 
-          {/* Right Column: Campaign Budget, CPV & Action Sidebar */}
-          <div className="lg:col-span-4">
+          {/* Right Column on desktop / First on mobile: CPV, Remaining Budget & Action CTA */}
+          <div className="order-1 lg:order-2 w-full lg:col-span-4">
             <Card className="p-5 sm:p-6 flex flex-col gap-5 lg:sticky lg:top-6">
               
               {/* Primary Action Button */}
@@ -725,57 +721,82 @@ const CampaignView = () => {
                     {!hasInstagram && (
                       <Link
                         to="/creator/profile"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-lava hover:underline"
+                        className="group inline-flex items-center gap-1.5 min-h-[44px] px-2 font-helvetica text-xs font-semibold text-cobalt hover:underline"
                       >
-                        Connect Instagram in Profile &rarr;
+                        <span>Connect Instagram in Profile</span>
+                        <HugeiconsIcon
+                          icon={LinkSquare02Icon}
+                          size={12}
+                          strokeWidth={2}
+                          className="icon-action-lift shrink-0"
+                          aria-hidden="true"
+                        />
                       </Link>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="h-px bg-black/10 w-full" />
+              <div className="h-px bg-black/[0.08] w-full" />
 
               {/* Metrics Breakdown */}
-              <div className="space-y-4 text-xs">
-                <div className="rounded-xl bg-black/[0.03] border border-black/[0.06] p-3.5">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-1">
-                    Total Budget Pool
-                  </span>
-                  <span className="font-mono text-2xl font-bold text-ink tabular-nums block">
-                    ₹{campaign.budget.toLocaleString()}
-                  </span>
+              <div className="space-y-3.5 text-xs">
+                <div className="rounded-xl bg-well border border-black/[0.06] p-3.5 flex items-baseline justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-0.5">
+                      Payout Rate
+                    </span>
+                    <span className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                      ₹{campaign.cpv}
+                    </span>
+                    <span className="font-mono text-[11px] text-emerald-700/80 ml-1">/ 1K views</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-0.5">
+                      Pool Left
+                    </span>
+                    <span className="font-mono text-base font-bold text-ink tabular-nums">
+                      ₹{Math.max(0, totalBudget - fundsDistributed).toLocaleString("en-IN")}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-black/[0.03] border border-black/[0.06] p-3">
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-1">
-                      CPV (1k Views)
+                      Total Pool
                     </span>
-                    <span className="font-mono text-base font-bold text-ink tabular-nums block">
-                      ₹{campaign.cpv}
+                    <span className="font-mono text-sm font-bold text-ink tabular-nums block">
+                      ₹{campaign.budget.toLocaleString("en-IN")}
                     </span>
                   </div>
-                  <div className="rounded-xl bg-black/[0.03] border border-black/[0.06] p-3">
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-1">
                       Deadline
                     </span>
-                    <span className="font-semibold text-xs text-ink block mt-0.5">
+                    <span className="font-helvetica font-semibold text-xs text-ink block mt-0.5">
                       {campaign.deadline ? formatDate(campaign.deadline) : "Ongoing"}
                     </span>
                   </div>
                 </div>
 
-                <div className="border-t border-black/10 pt-4 space-y-2">
+                <div className="border-t border-black/[0.08] pt-3.5 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono font-semibold">
-                    <span className="text-steel uppercase tracking-wider">Payout Progress</span>
+                    <span className="text-steel uppercase tracking-wider">Pool Claimed</span>
                     <span className="text-ink tabular-nums">{payoutPercent}%</span>
                   </div>
-                  <Progress className="h-2 bg-black/[0.06]" value={payoutPercent} />
+                  <div className="h-2 w-full bg-black/[0.07] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-300 ${
+                        payoutPercent >= 85 ? "bg-amber-500" : "bg-cobalt"
+                      }`}
+                      style={{ width: `${payoutPercent}%` }}
+                    />
+                  </div>
                   <div className="flex items-center justify-between text-[11px] font-mono text-slate pt-0.5">
-                    <span>Paid Out</span>
+                    <span>Distributed</span>
                     <span className="font-bold text-ink tabular-nums">
-                      ₹{fundsDistributed.toLocaleString()} / ₹{totalBudget.toLocaleString()}
+                      ₹{fundsDistributed.toLocaleString("en-IN")} / ₹{totalBudget.toLocaleString("en-IN")}
                     </span>
                   </div>
                 </div>
@@ -889,19 +910,20 @@ const CampaignView = () => {
 
     if (!userId) {
       return (
-        <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-ink selection:text-white">
-          <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-black/10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div className="min-h-dvh bg-canvas text-ink flex flex-col font-sans selection:bg-creator-pink/30 selection:text-ink">
+          <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-black/[0.08] pt-[env(safe-area-inset-top)]">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-                <Link to="/" className="flex items-center gap-1 shrink-0">
-                  <span className="font-display text-2xl font-bold tracking-tight text-ink">
-                    sellr<span className="text-lava">.</span>
+                <Link to="/" className="flex items-center gap-1 shrink-0 min-h-[44px]">
+                  <span className="font-display text-2xl font-bold tracking-tight text-ink lowercase">
+                    sellr<span className="text-cobalt">.</span>
                   </span>
                 </Link>
                 <div className="h-4 w-px bg-black/10 shrink-0" />
                 <button
+                  type="button"
                   onClick={() => navigate("/creator/campaigns")}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-slate hover:text-ink transition-colors duration-150 cursor-pointer truncate"
+                  className="min-h-[44px] flex items-center gap-1.5 font-helvetica text-xs font-semibold text-slate hover:text-ink transition-colors duration-150 cursor-pointer truncate"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden sm:inline">Back to Marketplace</span>
@@ -912,7 +934,7 @@ const CampaignView = () => {
               <div className="flex items-center shrink-0">
                 <Link
                   to={`/login?role=creator&redirect=${encodeURIComponent(`/creator/dashboard/${campaign_id}?submit=true`)}`}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lava hover:bg-lava-hover text-white font-semibold text-xs sm:text-sm transition-colors duration-150 cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl bg-obsidian hover:bg-cobalt text-white font-display font-bold text-xs sm:text-sm transition-colors duration-150 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   <span>Sign in</span>
@@ -922,25 +944,25 @@ const CampaignView = () => {
             </div>
           </header>
 
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             {campaignContent}
           </main>
 
-          <aside className="bg-white text-ink py-6 border-t border-black/10 mt-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <aside className="bg-white text-ink py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t border-black/[0.08] mt-10">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
               <div className="space-y-1">
-                <div className="flex items-center justify-center sm:justify-start gap-2 font-mono text-[11px] font-bold text-lava uppercase tracking-wider">
+                <div className="flex items-center justify-center sm:justify-start gap-2 font-mono text-[11px] font-bold text-cobalt uppercase tracking-wider">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   Ready to submit your content?
                 </div>
-                <p className="text-sm text-slate">
+                <p className="font-helvetica text-sm text-slate">
                   Sign in with Google to submit Reel links, track verified view milestones, and claim daily UPI earnings.
                 </p>
               </div>
 
               <Link
                 to={`/login?role=creator&redirect=${encodeURIComponent(`/creator/dashboard/${campaign_id}?submit=true`)}`}
-                className="px-5 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white font-semibold text-sm transition-colors duration-150 shrink-0 flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-obsidian hover:bg-cobalt text-white font-display font-bold text-sm transition-colors duration-150 shrink-0 flex items-center gap-2 cursor-pointer"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span>Connect with Google to Submit</span>
