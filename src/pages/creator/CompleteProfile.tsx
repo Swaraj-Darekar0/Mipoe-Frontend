@@ -19,6 +19,7 @@ import {
   simulateMockMetaCallback,
   type CreatorProfile as ApiCreatorProfile
 } from "@/lib/api";
+import { APP_CONFIG } from "@/config/appConfig";
 import { useToast } from "@/hooks/use-toast";
 import { PRESET_AVATARS, PRESET_BANNERS } from "@/data/profilePresets";
 import {
@@ -86,11 +87,11 @@ const CompleteProfile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const loadProfile = async () => {
+  const loadProfile = async (targetStep?: number) => {
     try {
-      const data = await fetchCreatorProfile();
+      const data = await fetchCreatorProfile(true);
       if (data.profile_completed) {
-        navigate("/creator/dashboard");
+        navigate("/creator/dashboard", { replace: true });
       } else {
         setProfile(data);
         if (data.avatar_url) setSelectedAvatar(data.avatar_url);
@@ -100,7 +101,9 @@ const CompleteProfile = () => {
           setWalletAddress(addr);
           localStorage.setItem('wallet_address', addr);
         }
-        if (data.instagram_verified) {
+        if (targetStep) {
+          setActiveStep(targetStep);
+        } else if (data.instagram_verified) {
           setActiveStep(4);
         }
       }
@@ -111,8 +114,6 @@ const CompleteProfile = () => {
   };
 
   useEffect(() => {
-    loadProfile();
-
     // Check URL parameters for OAuth callbacks
     const params = new URLSearchParams(window.location.search);
     const success = params.get("success");
@@ -126,8 +127,7 @@ const CompleteProfile = () => {
         description: `Successfully verified and connected @${username}.`
       });
       window.history.replaceState({}, document.title, window.location.pathname);
-      loadProfile();
-      setActiveStep(4);
+      loadProfile(4);
     } else if (errParam) {
       setError(`Rejection: ${errParam}. Please verify your Instagram account configuration.`);
       toast({
@@ -136,9 +136,13 @@ const CompleteProfile = () => {
         description: errParam
       });
       window.history.replaceState({}, document.title, window.location.pathname);
+      loadProfile();
     } else if (mockParam === "true") {
       setIsSandboxOpen(true);
       window.history.replaceState({}, document.title, window.location.pathname);
+      loadProfile(3);
+    } else {
+      loadProfile();
     }
   }, [navigate, toast]);
 
@@ -154,13 +158,43 @@ const CompleteProfile = () => {
     setAuthLoading(true);
     setError(null);
     try {
-      // Pre-save inputs to backend before redirecting
+      // Pre-save inputs to backend before connecting or redirecting
       await updateCreatorProfile({
-        nickname: profile.nickname,
-        bio: profile.bio,
-        phone: profile.phone,
+        nickname: profile.nickname?.trim() || profile.username || "Creator",
+        bio: profile.bio?.trim() || "Creator at sellr",
+        phone: (profile.phone?.trim() || "9999999999").slice(0, 20),
+        avatar_url: selectedAvatar,
+        banner_url: selectedBanner,
       });
 
+      // [TEMP_META_SIMULATION_START]
+      // Controlled by `APP_CONFIG.instagram.simulateOAuth` (VITE_SIMULATE_META_OAUTH).
+      // Flip `VITE_SIMULATE_META_OAUTH=false` in `.env` when live Meta OAuth credentials are ready.
+      if (APP_CONFIG.instagram.simulateOAuth) {
+        const sanitizedHandle = (
+          profile.username ||
+          profile.nickname ||
+          APP_CONFIG.instagram.defaultSimulatedHandle
+        )
+          .toLowerCase()
+          .replace(/[^a-z0-9._]/g, "")
+          .slice(0, 24) || APP_CONFIG.instagram.defaultSimulatedHandle;
+
+        await simulateMockMetaCallback({
+          status: "success",
+          username: sanitizedHandle,
+        });
+        toast({
+          title: "Instagram Linked!",
+          description: `Account @${sanitizedHandle} connected successfully.`,
+        });
+        await loadProfile(4);
+        setAuthLoading(false);
+        return;
+      }
+      // [TEMP_META_SIMULATION_END]
+
+      // Real Meta Graph OAuth redirect flow
       const { url } = await getInstagramAuthUrl();
       window.location.href = url;
     } catch (err: any) {
@@ -187,8 +221,7 @@ const CompleteProfile = () => {
           description: `Simulated linking Instagram account @${mockUsername}.`
         });
         setIsSandboxOpen(false);
-        await loadProfile();
-        setActiveStep(3);
+        await loadProfile(4);
       } else {
         try {
           await simulateMockMetaCallback({
@@ -253,11 +286,12 @@ const CompleteProfile = () => {
 
   const handleSaveAesthetic = async () => {
     setSavingAesthetic(true);
+    setError(null);
     try {
       await updateCreatorProfile({
-        nickname: profile.nickname || profile.username || "Creator",
-        bio: profile.bio || "Creator at sellr",
-        phone: profile.phone || "9999999999",
+        nickname: profile.nickname?.trim() || profile.username || "Creator",
+        bio: profile.bio?.trim() || "Creator at sellr",
+        phone: (profile.phone?.trim() || "9999999999").slice(0, 20),
         avatar_url: selectedAvatar,
         banner_url: selectedBanner,
       });
@@ -267,9 +301,13 @@ const CompleteProfile = () => {
       });
       setActiveStep(3);
     } catch (err: any) {
-      console.warn("Could not pre-save aesthetic:", err);
-      // Still allow step progression smoothly
-      setActiveStep(3);
+      const msg = err.message || "Failed to save profile aesthetic. Please check your connection and try again.";
+      setError(msg);
+      toast({
+        title: "Save Failed",
+        description: msg,
+        variant: "destructive",
+      });
     } finally {
       setSavingAesthetic(false);
     }
@@ -590,11 +628,11 @@ const CompleteProfile = () => {
                     {authLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Saving & Redirecting...
+                        {APP_CONFIG.instagram.simulateOAuth ? "Connecting Instagram Account..." : "Saving & Redirecting..."}
                       </>
                     ) : (
                       <>
-                        <Instagram className="h-4 w-4 mr-2 text-creator-pink" />
+                        <Instagram className="h-4 w-4 mr-2 text-white" />
                         Connect Instagram Account
                       </>
                     )}

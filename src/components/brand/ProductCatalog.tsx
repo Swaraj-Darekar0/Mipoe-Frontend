@@ -170,25 +170,25 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Panel */}
-      <div className="bg-white p-6 rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="font-display text-xl font-bold text-ink tracking-tight">
             Product Catalog Management
           </h2>
-          <p className="text-xs text-slate mt-1">
+          <p className="font-helvetica text-xs text-slate mt-1">
             {integrationType === "shopify"
               ? "Your products are synced from your Shopify store."
               : "Manage the list of products associated with your website integrations."}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           {integrationType === "shopify" && (
             <Button
               variant="outline"
               onClick={handleManualSync}
               disabled={syncing}
-              className="gap-2"
+              className="gap-2 min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial"
             >
               <RefreshCw
                 className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`}
@@ -199,7 +199,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           <Button
             variant="brand"
             onClick={() => setShowAddModal(true)}
-            className="gap-2"
+            className="gap-2 min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial"
           >
             <Plus className="w-4 h-4" />
             Add custom product

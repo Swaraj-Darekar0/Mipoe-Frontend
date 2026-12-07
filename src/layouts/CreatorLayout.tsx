@@ -2,13 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import {
-  ArrowLeft01Icon,
-  CompassIcon,
-  DashboardSquare01Icon,
-  SentIcon,
-  Wallet01Icon,
-} from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
 import CreatorSidebar, { MobileCreatorSidebar } from '@/components/creator/Sidebar';
 import { fetchCreatorProfile, getUserId, CreatorProfile as ApiCreatorProfile } from '@/lib/api';
 
@@ -65,18 +59,6 @@ const CreatorLayout: React.FC<CreatorLayoutProps> = ({ children }) => {
 
   const homePath = user ? '/creator/dashboard' : '/creator/campaigns';
 
-  const mobileTabs = [
-    { to: '/creator/dashboard', label: 'Hub', icon: DashboardSquare01Icon },
-    { to: '/creator/campaigns', label: 'Discover', icon: CompassIcon },
-    { to: '/creator/submissions', label: 'Submit', icon: SentIcon },
-    { to: '/creator/wallet', label: 'Wallet', icon: Wallet01Icon },
-  ];
-
-  const isTabActive = (path: string) =>
-    path === '/creator/campaigns'
-      ? location.pathname === '/creator/campaigns' || location.pathname === '/explore' || location.pathname.startsWith('/creator/affiliate-campaigns')
-      : location.pathname === path;
-
   return (
     <div className="min-h-dvh bg-canvas text-ink flex flex-col md:flex-row overflow-x-hidden selection:bg-creator-pink/30 selection:text-ink">
       {/* Desktop sidebar (248px per Creator_DESIGN.md) */}
@@ -84,19 +66,8 @@ const CreatorLayout: React.FC<CreatorLayoutProps> = ({ children }) => {
 
       {/* Sticky mobile topbar (56px) */}
       <header className="md:hidden sticky top-0 z-40 grid grid-cols-3 items-center min-h-[3.5rem] pt-[env(safe-area-inset-top)] px-4 bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
-        <div className="flex items-center justify-start gap-0.5 min-w-0">
+        <div className="flex items-center justify-start min-w-0">
           <MobileCreatorSidebar />
-          {isNestedRoute && (
-            <button
-              type="button"
-              onClick={handleBack}
-              aria-label="Go back"
-              title="Go back"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-            >
-              <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          )}
         </div>
 
         <div className="flex items-center justify-center">
@@ -140,49 +111,23 @@ const CreatorLayout: React.FC<CreatorLayoutProps> = ({ children }) => {
       </header>
 
       {/* Main content area */}
-      <main className="flex-1 w-full md:ml-[248px] min-w-0 px-4 py-5 md:px-6 lg:px-8 md:py-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-8">
+      <main className="flex-1 w-full md:ml-[248px] min-w-0 px-4 py-4 md:px-6 lg:px-8 md:py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:pb-8">
         <div className="mx-auto w-full max-w-[1440px]">
+          {isNestedRoute && (
+            <div className="md:hidden mb-3">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 -ml-2 rounded-xl font-helvetica text-xs font-semibold text-slate hover:text-ink hover:bg-black/[0.04] active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} aria-hidden="true" />
+                <span>Back</span>
+              </button>
+            </div>
+          )}
           {children}
         </div>
       </main>
-
-      {/* Mobile bottom thumb bar (<= 767px) */}
-      <nav
-        aria-label="Primary creator navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-black/[0.08] pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-4 h-[3.75rem]">
-          {mobileTabs.map((tab) => {
-            const active = isTabActive(tab.to);
-            return (
-              <Link
-                key={tab.to}
-                to={tab.to}
-                className={`flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors duration-150 ${
-                  active ? 'text-cobalt font-semibold' : 'text-steel hover:text-ink'
-                }`}
-              >
-                <span
-                  className={`px-3 py-0.5 rounded-full transition-colors duration-150 ${
-                    active ? 'bg-creator-pink/25 text-ink' : ''
-                  }`}
-                >
-                  <HugeiconsIcon
-                    icon={tab.icon}
-                    size={19}
-                    strokeWidth={active ? 2.1 : 1.7}
-                    className={active ? 'text-cobalt' : 'text-steel'}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="font-helvetica text-[11px] leading-none tracking-tight">
-                  {tab.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 };

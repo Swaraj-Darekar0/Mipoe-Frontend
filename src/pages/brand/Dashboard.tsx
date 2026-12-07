@@ -93,23 +93,34 @@ const BrandDashboard = () => {
   };
 
   const loadProfile = async (silent = false) => {
-    if (!silent) setProfileLoading(true);
+    if (!silent) {
+      setProfileLoading(true);
+      setError("");
+    }
     try {
       const [data, statusData] = await Promise.all([
-        getBrandProfile(silent),
-        getAffiliateStatus(silent)
+        getBrandProfile(true),
+        getAffiliateStatus(true).catch((err) => {
+          console.warn("Non-fatal affiliate status fetch error:", err);
+          return null;
+        }),
       ]);
       setProfile(data);
-      setAffiliateStatus(statusData.status);
-      if (statusData.has_shopify_token || statusData.shopify_shop) {
-        setIntegrationType("shopify");
-      } else if (statusData.custom_api_key) {
-        setIntegrationType("custom");
-      } else if (statusData.onboarding_gateway) {
-        setIntegrationType("cashfree");
+      if (statusData) {
+        setAffiliateStatus(statusData.status === "completed" ? "completed" : "not_started");
+        if (statusData.has_shopify_token || statusData.shopify_shop) {
+          setIntegrationType("shopify");
+        } else if (statusData.custom_api_key) {
+          setIntegrationType("custom");
+        } else if (statusData.onboarding_gateway) {
+          setIntegrationType("cashfree");
+        }
+      } else {
+        setAffiliateStatus("not_started");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load brand profile or status", err);
+      setError(err?.message || "Failed to load brand profile. Please refresh or sign in again.");
     } finally {
       if (!silent) setProfileLoading(false);
       setAffiliateLoading(false);
@@ -137,15 +148,19 @@ const BrandDashboard = () => {
       if (!affiliateLoading && affiliateStatus !== "completed") {
         setActiveTab("affiliate_onboarding");
         toast({
-          title: "Onboarding Required",
-          description: "Please complete the affiliate onboarding to unlock this space.",
-          variant: "destructive"
+          title: "Affiliate Onboarding Required",
+          description: "Complete your tracking & gateway onboarding to unlock affiliate campaigns.",
         });
+        navigate("/brand/dashboard?tab=affiliate_onboarding", { replace: true });
       } else {
         setActiveTab(tabParam as any);
       }
     } else if (tabParam === "affiliate_onboarding") {
-      setActiveTab("affiliate_onboarding");
+      if (!affiliateLoading && affiliateStatus === "completed") {
+        setActiveTab("affiliate_campaigns");
+      } else {
+        setActiveTab("affiliate_onboarding");
+      }
     }
   }, [searchParams, affiliateStatus, affiliateLoading, profile?.category]);
 
@@ -256,7 +271,21 @@ const BrandDashboard = () => {
         </div>
       </BrandLayout>
     );
-  }  
+  }
+
+  if (!profile && error) {
+    return (
+      <BrandLayout>
+        <div className="max-w-lg mx-auto my-12 p-6 bg-white rounded-2xl border border-rose-200 text-center space-y-4">
+          <p className="font-display font-bold text-base text-rose-700">Unable to load Brand Profile</p>
+          <p className="text-xs text-slate">{error}</p>
+          <Button type="button" variant="brand" onClick={() => loadProfile(false)} className="min-h-[44px]">
+            Retry Connection
+          </Button>
+        </div>
+      </BrandLayout>
+    );
+  }
 
   // If Verified, render normal dashboard
   if (profile?.onboarding_status === "verified") {
@@ -579,28 +608,53 @@ const BrandDashboard = () => {
 
           {!isPersonalAgency && (
             <>
-              {activeTab === "affiliate_onboarding" && (
-                <AffiliateOnboarding 
-                  businessCategory={profile?.category || "Product Based"} 
-                  onOnboardingCompleted={() => {
-                    setAffiliateStatus("completed");
-                    setActiveTab("affiliate_campaigns");
-                    navigate("/brand/dashboard?tab=affiliate_campaigns");
-                  }} 
-                />
-              )}
-              {activeTab === "affiliate_campaigns" && (
-                <AffiliateCampaigns 
-                  brandCategory={profile?.category || "Product Based"} 
-                  brandWebsiteUrl={profile?.website_url || ""}
-                />
-              )}
-              {activeTab === "product_catalog" && !profile?.category?.toLowerCase().includes("saas") && (
-                <ProductCatalog integrationType={integrationType} />
-              )}
-              {activeTab === "affiliate_crm" && (
-                <AffiliateCRM />
-              )}
+              {(activeTab === "affiliate_onboarding" ||
+                activeTab === "affiliate_campaigns" ||
+                activeTab === "product_catalog" ||
+                activeTab === "affiliate_crm") &&
+                (affiliateLoading ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-slate">
+                    <Loader2 className="w-7 h-7 animate-spin text-brand-blue mb-3" />
+                    <p className="font-helvetica text-sm font-medium">Checking affiliate onboarding status...</p>
+                  </div>
+                ) : affiliateStatus !== "completed" ? (
+                  <div className="space-y-4">
+                    <div className="bg-brand-blue/[0.05] border border-brand-blue/25 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                      <HugeiconsIcon icon={LockIcon} size={18} strokeWidth={1.8} className="text-brand-blue shrink-0 mt-0.5" aria-hidden="true" />
+                      <div>
+                        <p className="font-display font-bold text-sm text-ink">
+                          Affiliate Features Locked Until Onboarding Is Completed
+                        </p>
+                        <p className="font-helvetica text-xs text-slate mt-0.5">
+                          Finish connecting your tracking integration below to unlock Affiliate Campaigns, Product Catalog, and Affiliate CRM.
+                        </p>
+                      </div>
+                    </div>
+                    <AffiliateOnboarding
+                      businessCategory={profile?.category || "Product Based"}
+                      onOnboardingCompleted={() => {
+                        setAffiliateStatus("completed");
+                        setActiveTab("affiliate_campaigns");
+                        navigate("/brand/dashboard?tab=affiliate_campaigns");
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    {activeTab === "affiliate_campaigns" && (
+                      <AffiliateCampaigns
+                        brandCategory={profile?.category || "Product Based"}
+                        brandWebsiteUrl={profile?.website_url || ""}
+                      />
+                    )}
+                    {activeTab === "product_catalog" && !profile?.category?.toLowerCase().includes("saas") && (
+                      <ProductCatalog integrationType={integrationType} />
+                    )}
+                    {activeTab === "affiliate_crm" && (
+                      <AffiliateCRM />
+                    )}
+                  </>
+                ))}
             </>
           )}
 

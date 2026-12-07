@@ -6,6 +6,7 @@ import {
   ArrowLeft01Icon,
   Logout01Icon,
   MenuTwoLineIcon,
+  Settings02Icon,
   Shield01Icon,
 } from "@hugeicons/core-free-icons";
 import { getBrandProfile, BrandProfile, logout as logoutApi, Campaign } from "@/lib/api";
@@ -18,8 +19,8 @@ import {
 
 export interface CampaignSidebarProps {
   campaign: Campaign | null;
-  activeTab: "statistics" | "verification";
-  onTabChange: (tab: "statistics" | "verification") => void;
+  activeTab: "statistics" | "verification" | "settings";
+  onTabChange: (tab: "statistics" | "verification" | "settings") => void;
   verificationCount?: number;
   isMobile?: boolean;
   onNavigate?: () => void;
@@ -79,22 +80,6 @@ export const CampaignSidebarContent: React.FC<CampaignSidebarProps> = ({
         </Link>
       </div>
 
-      {/* Prominent Back to Dashboard Navigation Button */}
-      <Link
-        to="/brand/dashboard"
-        onClick={onNavigate}
-        className="group min-h-[44px] flex items-center gap-2 text-xs font-helvetica font-medium text-charcoal hover:text-ink bg-black/[0.03] hover:bg-black/[0.06] px-3 py-2.5 rounded-xl transition-colors duration-150 mb-4 border border-black/[0.08]"
-      >
-        <HugeiconsIcon
-          icon={ArrowLeft01Icon}
-          size={16}
-          strokeWidth={1.8}
-          className="text-slate icon-action-back shrink-0"
-          aria-hidden="true"
-        />
-        <span>Back to Dashboard</span>
-      </Link>
-
       {/* Campaign Summary Card */}
       <div className="p-3 rounded-xl bg-black/[0.03] border border-black/[0.07] mb-5">
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
@@ -147,7 +132,7 @@ export const CampaignSidebarContent: React.FC<CampaignSidebarProps> = ({
             className={`shrink-0 icon-action-nudge ${activeTab === "statistics" ? "text-brand-blue" : "text-slate"}`}
             aria-hidden="true"
           />
-          <span>Statistics & Analytics</span>
+          <span>Overview &amp; ROI</span>
         </button>
 
         <button
@@ -183,6 +168,28 @@ export const CampaignSidebarContent: React.FC<CampaignSidebarProps> = ({
               {verificationCount}
             </span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onTabChange("settings");
+            onNavigate?.();
+          }}
+          className={`group w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-helvetica font-medium transition-colors duration-150 text-left cursor-pointer ${
+            activeTab === "settings"
+              ? "bg-brand-blue/[0.08] text-ink font-semibold border-r-2 border-brand-blue"
+              : "text-slate hover:bg-black/[0.03] hover:text-ink"
+          }`}
+        >
+          <HugeiconsIcon
+            icon={Settings02Icon}
+            size={16}
+            strokeWidth={1.8}
+            className={`shrink-0 icon-action-nudge ${activeTab === "settings" ? "text-brand-blue" : "text-slate"}`}
+            aria-hidden="true"
+          />
+          <span>Budget &amp; Settings</span>
         </button>
       </nav>
 

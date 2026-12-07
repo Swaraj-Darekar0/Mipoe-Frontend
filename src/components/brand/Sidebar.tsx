@@ -7,6 +7,7 @@ import {
   Building03Icon,
   DashboardSquare01Icon,
   Invoice01Icon,
+  LockIcon,
   Logout01Icon,
   Megaphone01Icon,
   MenuTwoLineIcon,
@@ -16,7 +17,13 @@ import {
   SparklesIcon,
   UserMultipleIcon,
 } from '@hugeicons/core-free-icons';
-import { getBrandProfile, BrandProfile, logout as logoutApi } from '@/lib/api';
+import {
+  getBrandProfile,
+  getAffiliateStatus,
+  getCachedAffiliateStatus,
+  BrandProfile,
+  logout as logoutApi,
+} from '@/lib/api';
 import {
   Sheet,
   SheetContent,
@@ -29,12 +36,14 @@ interface NavLinkProps {
   icon: React.ReactNode;
   children: React.ReactNode;
   onClick?: () => void;
+  locked?: boolean;
 }
 
-const NavLink: React.FC<NavLinkProps> = ({ to, icon, children, onClick }) => {
+const NavLink: React.FC<NavLinkProps> = ({ to, icon, children, onClick, locked = false }) => {
   const location = useLocation();
 
   const isActive = (() => {
+    if (locked) return false;
     if (to.includes('?')) {
       const [toPath, toQuery] = to.split('?');
       if (location.pathname !== toPath) return false;
@@ -70,7 +79,16 @@ const NavLink: React.FC<NavLinkProps> = ({ to, icon, children, onClick }) => {
       >
         {icon}
       </span>
-      <span className="truncate">{children}</span>
+      <span className="truncate flex-1">{children}</span>
+      {locked && (
+        <HugeiconsIcon
+          icon={LockIcon}
+          size={13}
+          strokeWidth={1.8}
+          className="shrink-0 text-steel"
+          aria-label="Onboarding required"
+        />
+      )}
     </Link>
   );
 };
@@ -133,6 +151,10 @@ export interface BrandSidebarContentProps {
 
 export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavigate }) => {
   const [profile, setProfile] = useState<BrandProfile | null>(null);
+  const [affiliateStatus, setAffiliateStatus] = useState<'not_started' | 'completed'>(
+    () => getCachedAffiliateStatus()?.status || 'not_started'
+  );
+  const [affiliateLoaded, setAffiliateLoaded] = useState<boolean>(() => Boolean(getCachedAffiliateStatus()));
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -140,9 +162,16 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
     let isMounted = true;
     const loadProfile = async () => {
       try {
-        const data = await getBrandProfile();
+        const [data, affData] = await Promise.all([
+          getBrandProfile(),
+          getAffiliateStatus().catch(() => null),
+        ]);
         if (isMounted) {
           setProfile(data);
+          if (affData) {
+            setAffiliateStatus(affData.status === 'completed' ? 'completed' : 'not_started');
+          }
+          setAffiliateLoaded(true);
         }
       } catch (error) {
         console.error('Failed to fetch brand profile for sidebar:', error);
@@ -167,6 +196,8 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
   };
 
   const isSaas = profile?.category?.toLowerCase().includes('saas');
+  const isPersonalAgency = profile?.category === 'Personal Agency';
+  const affiliateLocked = affiliateLoaded && affiliateStatus !== 'completed';
   const location = useLocation();
   const isFinanceActive =
     location.pathname === '/brand/transactions' ||
@@ -213,63 +244,66 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
         <div className="mt-2 mb-1 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
           02 // CAMPAIGNS
         </div>
-        <div className="flex flex-col gap-1 mb-2">
-          <NavLink
-            to="/brand/dashboard?tab=campaigns"
-            icon={<HugeiconsIcon icon={Building03Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+        <div className="flex flex-col gap-1.5 mb-2">
+          <LaunchButton
+            to="/brand/create?type=influencer"
+            icon={<HugeiconsIcon icon={SparklesIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
             onClick={onNavigate}
+            variant="primary"
           >
-            Brand Campaigns
-          </NavLink>
-          <div className="flex flex-col gap-1.5 pt-1">
-            <LaunchButton
-              to="/brand/create?type=influencer"
-              icon={<HugeiconsIcon icon={SparklesIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
-              onClick={onNavigate}
-              variant="primary"
-            >
-              Launch UGC Campaign
-            </LaunchButton>
-            <LaunchButton
-              to="/brand/create?type=clipping"
-              icon={<HugeiconsIcon icon={ScissorIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
-              onClick={onNavigate}
-              variant="secondary"
-            >
-              Launch Clipping Campaign
-            </LaunchButton>
-          </div>
+            New UGC Campaign
+          </LaunchButton>
+          <LaunchButton
+            to="/brand/create?type=clipping"
+            icon={<HugeiconsIcon icon={ScissorIcon} size={15} strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+            variant="secondary"
+          >
+            New Clipping Pool
+          </LaunchButton>
         </div>
 
         {/* Affiliate Settings Section */}
-        <div className="mt-2 mb-1 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
-          03 // AFFILIATE
-        </div>
-        <div className="flex flex-col gap-1 mb-2">
-          <NavLink
-            to="/brand/dashboard?tab=affiliate_campaigns"
-            icon={<HugeiconsIcon icon={Megaphone01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-            onClick={onNavigate}
-          >
-            Affiliate Campaigns
-          </NavLink>
-          {!isSaas && (
-            <NavLink
-              to="/brand/dashboard?tab=product_catalog"
-              icon={<HugeiconsIcon icon={ShoppingBag01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-              onClick={onNavigate}
-            >
-              Product Catalog
-            </NavLink>
-          )}
-          <NavLink
-            to="/brand/dashboard?tab=affiliate_crm"
-            icon={<HugeiconsIcon icon={UserMultipleIcon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-            onClick={onNavigate}
-          >
-            Affiliate CRM
-          </NavLink>
-        </div>
+        {!isPersonalAgency && (
+          <>
+            <div className="mt-2 mb-1 px-3 flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
+              <span>03 // AFFILIATE</span>
+              {affiliateLocked && (
+                <span className="px-1.5 py-0.5 rounded bg-brand-blue/10 text-brand-blue text-[8.5px] tracking-wider">
+                  Setup
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-1 mb-2">
+              <NavLink
+                to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=affiliate_campaigns'}
+                icon={<HugeiconsIcon icon={Megaphone01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                onClick={onNavigate}
+                locked={affiliateLocked}
+              >
+                Affiliate Campaigns
+              </NavLink>
+              {!isSaas && (
+                <NavLink
+                  to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=product_catalog'}
+                  icon={<HugeiconsIcon icon={ShoppingBag01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                  onClick={onNavigate}
+                  locked={affiliateLocked}
+                >
+                  Product Catalog
+                </NavLink>
+              )}
+              <NavLink
+                to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=affiliate_crm'}
+                icon={<HugeiconsIcon icon={UserMultipleIcon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                onClick={onNavigate}
+                locked={affiliateLocked}
+              >
+                Affiliate CRM
+              </NavLink>
+            </div>
+          </>
+        )}
 
         {/* Finance & Settings Inline Drawer */}
         <div className="mt-2">

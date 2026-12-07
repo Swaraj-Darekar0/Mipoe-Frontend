@@ -1059,11 +1059,11 @@ if ($_POST['status'] === 'success') {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-350">
-      <div className="bg-indigo-50/50 border border-indigo-150 rounded-xl p-5 flex gap-4">
-        <Server className="w-6 h-6 text-indigo-600 flex-shrink-0 mt-1" />
+      <div className="bg-brand-blue/[0.08]/50 border border-brand-blue/25 rounded-xl p-5 flex gap-4">
+        <Server className="w-6 h-6 text-brand-blue flex-shrink-0 mt-1" />
         <div>
-          <h4 className="font-bold text-gray-800 text-sm">Traditional Backend API Integration</h4>
-          <p className="text-gray-500 text-xs mt-1 leading-relaxed">
+          <h4 className="font-bold text-ink text-sm">Traditional Backend API Integration</h4>
+          <p className="text-slate text-xs mt-1 leading-relaxed">
             Integrate conversion tracking directly into your secure backend server application. Hook into payment gateway callbacks/webhooks so conversions are sent server-to-server.
           </p>
         </div>
@@ -1071,32 +1071,32 @@ if ($_POST['status'] === 'success') {
 
       {/* Collapsible Steps Accordion */}
       <div className="space-y-3">
-        <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider text-slate-400">Integration Steps Checklist</h5>
+        <h5 className="font-bold text-ink text-xs uppercase tracking-wider text-steel">Integration Steps Checklist</h5>
         <div className="space-y-2.5">
           {steps.map((item) => {
             const isOpen = openStep === item.step;
             return (
-              <div key={item.step} className="border border-gray-150 rounded-xl overflow-hidden bg-white shadow-sm transition-all hover:border-gray-300">
+              <div key={item.step} className="border border-black/10 rounded-xl overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-black/10">
                 <button
                   type="button"
                   onClick={() => toggleStep(item.step)}
-                  className="w-full flex items-center justify-between p-4 bg-gray-50/50 hover:bg-gray-100/30 transition-all text-left"
+                  className="w-full flex items-center justify-between p-4 bg-[#fafafb] hover:bg-black/[0.04]/30 transition-all text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${isOpen ? "bg-indigo-600 text-white shadow-sm" : "bg-gray-200 text-gray-600"}`}>
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${isOpen ? "bg-brand-blue text-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]" : "bg-black/[0.05] text-charcoal"}`}>
                       {item.step}
                     </span>
-                    <span className="font-bold text-gray-800 text-xs">{item.title}</span>
+                    <span className="font-bold text-ink text-xs">{item.title}</span>
                   </div>
-                  {isOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+                  {isOpen ? <ChevronUp className="w-4 h-4 text-steel" /> : <ChevronDown className="w-4 h-4 text-steel" />}
                 </button>
                 {isOpen && (
-                  <div className="p-4 border-t border-gray-100 bg-white text-xs text-gray-600 space-y-3 leading-relaxed animate-in slide-in-from-top-2 duration-205">
+                  <div className="p-4 border-t border-black/10 bg-white text-xs text-charcoal space-y-3 leading-relaxed animate-in slide-in-from-top-2 duration-205">
                     <p>{item.description}</p>
                     {item.info && (
-                      <div className="bg-slate-50 border border-slate-150 p-3 rounded-lg">
-                        <span className="block font-bold text-gray-700 text-[10px] uppercase mb-1.5">{item.label}</span>
-                        <pre className="font-mono text-[10px] text-slate-600 whitespace-pre-wrap leading-relaxed">{item.info}</pre>
+                      <div className="bg-[#fafafb] border border-black/10 p-3 rounded-lg">
+                        <span className="block font-bold text-charcoal text-[10px] uppercase mb-1.5">{item.label}</span>
+                        <pre className="font-mono text-[10px] text-charcoal whitespace-pre-wrap leading-relaxed">{item.info}</pre>
                       </div>
                     )}
                   </div>
@@ -1107,13 +1107,13 @@ if ($_POST['status'] === 'success') {
         </div>
       </div>
 
-      <div className="space-y-4 pt-2 border-t border-gray-100">
+      <div className="space-y-4 pt-2 border-t border-black/10">
         <div className="flex items-center justify-between">
-          <h5 className="font-bold text-gray-850 text-xs uppercase tracking-wider text-slate-400">Implementation Code Snippets</h5>
+          <h5 className="font-bold text-ink text-xs uppercase tracking-wider text-steel">Implementation Code Snippets</h5>
         </div>
 
         {/* Language Selection Buttons */}
-        <div className="flex justify-start gap-2 border-b border-gray-150 pb-2">
+        <div className="flex justify-start gap-2 border-b border-black/10 pb-2">
           {(["node", "python", "php", "go"] as const).map((lang) => (
             <button
               key={lang}
@@ -1121,8 +1121,8 @@ if ($_POST['status'] === 'success') {
               onClick={() => handleLanguageChange(lang)}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all ${
                 selectedLanguage === lang
-                  ? "bg-slate-900 text-slate-100 shadow-sm"
-                  : "text-gray-500 hover:bg-gray-100"
+                  ? "bg-ink text-white/95 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                  : "text-slate hover:bg-black/[0.04]"
               }`}
             >
               {lang === "node" ? "Node.js" : lang === "python" ? "Python" : lang.toUpperCase()}
@@ -1131,8 +1131,8 @@ if ($_POST['status'] === 'success') {
         </div>
 
         {/* Framework Sub-selectors */}
-        <div className="space-y-2 bg-gray-50/50 p-3.5 rounded-xl border border-gray-150">
-          <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Choose Web Framework:</span>
+        <div className="space-y-2 bg-[#fafafb] p-3.5 rounded-xl border border-black/10">
+          <span className="text-[10px] font-bold text-slate uppercase tracking-wider block">Choose Web Framework:</span>
           <div className="flex flex-wrap gap-2">
             {frameworks.map((fw) => (
               <button
@@ -1141,8 +1141,8 @@ if ($_POST['status'] === 'success') {
                 onClick={() => setSelectedFramework(fw.id)}
                 className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all ${
                   selectedFramework === fw.id
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-700 shadow-sm"
-                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-100"
+                    ? "bg-brand-blue/[0.08] border-brand-blue/25 text-brand-blue shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    : "bg-white border-black/10 text-charcoal hover:bg-black/[0.04]"
                 }`}
               >
                 {fw.label}
@@ -1154,13 +1154,13 @@ if ($_POST['status'] === 'success') {
         {/* Generic Code Block */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-700">1. Framework-Agnostic Webhook Handler Function:</span>
-            <span className="text-[10px] text-gray-400">Paste this helper function in your project</span>
+            <span className="text-xs font-bold text-charcoal">1. Framework-Agnostic Webhook Handler Function:</span>
+            <span className="text-[10px] text-steel">Paste this helper function in your project</span>
           </div>
-          <div className="border border-gray-150 rounded-xl p-4 bg-slate-950 text-slate-100 font-mono text-[10px] leading-relaxed relative">
+          <div className="border border-black/10 rounded-xl p-4 bg-ink text-white/95 font-mono text-[10px] leading-relaxed relative">
             <button
               type="button"
-              className="absolute top-3 right-3 text-slate-400 hover:text-slate-100 hover:bg-slate-800 h-7 w-7 flex items-center justify-center rounded transition-all border border-slate-800"
+              className="absolute top-3 right-3 text-steel hover:text-white/95 hover:bg-charcoal h-7 w-7 flex items-center justify-center rounded transition-all border border-white/15"
               onClick={handleCopy}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
@@ -1170,15 +1170,15 @@ if ($_POST['status'] === 'success') {
         </div>
 
         {/* Mounting steps */}
-        <div className="space-y-2 bg-indigo-50/20 border border-indigo-100/60 p-4 rounded-xl">
-          <span className="text-xs font-bold text-indigo-950 block">2. How to mount in your {frameworks.find(f => f.id === selectedFramework)?.label || selectedFramework} application:</span>
-          <p className="text-[11px] text-gray-600 leading-relaxed mt-1">{stepText}</p>
+        <div className="space-y-2 bg-brand-blue/[0.08]/20 border border-brand-blue/25/60 p-4 rounded-xl">
+          <span className="text-xs font-bold text-brand-blue block">2. How to mount in your {frameworks.find(f => f.id === selectedFramework)?.label || selectedFramework} application:</span>
+          <p className="text-[11px] text-charcoal leading-relaxed mt-1">{stepText}</p>
           {mountSnippet && (
-            <div className="border border-gray-150 rounded-xl p-4 bg-slate-950 text-slate-100 font-mono text-[10px] leading-relaxed mt-2 relative">
+            <div className="border border-black/10 rounded-xl p-4 bg-ink text-white/95 font-mono text-[10px] leading-relaxed mt-2 relative">
               <button
               title="copyPrompt"
                 type="button"
-                className="absolute top-3 right-3 text-slate-400 hover:text-slate-100 hover:bg-slate-800 h-6 w-6 flex items-center justify-center rounded transition-all border border-slate-800"
+                className="absolute top-3 right-3 text-steel hover:text-white/95 hover:bg-charcoal h-6 w-6 flex items-center justify-center rounded transition-all border border-white/15"
                 onClick={() => {
                   copyToClipboard(mountSnippet, `${selectedFramework.toUpperCase()} Mount snippet`);
                 }}
@@ -1191,19 +1191,19 @@ if ($_POST['status'] === 'success') {
         </div>
 
         {/* Vibe Coder AI Prompt Section */}
-        <div className="space-y-3 pt-3 border-t border-gray-150">
+        <div className="space-y-3 pt-3 border-t border-black/10">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold text-gray-800 flex items-center gap-1">
+              <span className="text-xs font-bold text-ink flex items-center gap-1">
                  3. Vibe Coder AI Integration Prompt
               </span>
-              <p className="text-[10px] text-gray-400 mt-0.5">Copy & paste this prompt directly into Cursor / Copilot / ChatGPT to generate the entire endpoint</p>
+              <p className="text-[10px] text-steel mt-0.5">Copy & paste this prompt directly into Cursor / Copilot / ChatGPT to generate the entire endpoint</p>
             </div>
             
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-blue hover:bg-brand-blue/90 text-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all"
             >
               {copiedPrompt ? (
                 <>
@@ -1219,14 +1219,14 @@ if ($_POST['status'] === 'success') {
             </button>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 font-mono text-[10px] text-slate-300 max-h-52 overflow-y-auto whitespace-pre-wrap select-all scrollbar-thin scrollbar-thumb-slate-800">
+          <div className="bg-ink border border-white/15 rounded-xl p-4 font-mono text-[10px] text-white/75 max-h-52 overflow-y-auto whitespace-pre-wrap select-all scrollbar-thin scrollbar-thumb-slate-800">
             {vibePrompt}
           </div>
         </div>
       </div>
 
       {/* Live Integration Sandbox */}
-      <div className="pt-4 border-t border-gray-150">
+      <div className="pt-4 border-t border-black/10">
         <ConnectionStatusSimulator gateway={gateway} />
       </div>
     </div>

@@ -145,11 +145,11 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
   const parsedAmount = parseFloat(amount || "0");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 w-full">
       {/* PRIMARY RAIL: Zero-Fee Instant UPI Deposit */}
-      <Card className="min-w-0 bg-white border border-black/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <Card className="min-w-0 w-full bg-white border border-black/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
         <CardHeader className="p-4 sm:p-5 pb-3 border-b border-black/[0.06]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
             <div className="min-w-0">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel mb-1">
                 01 // INSTANT INR RAIL
@@ -163,7 +163,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
           </div>
         </CardHeader>
 
-        <CardContent className="p-4 sm:p-5 space-y-4">
+        <CardContent className="p-4 sm:p-5 space-y-4 min-w-0">
           <div className="space-y-1.5">
             <label
               htmlFor="add-funds-amount"
@@ -236,7 +236,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
             )}
           </Button>
 
-          <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] text-steel text-center">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] text-steel text-center">
             <HugeiconsIcon icon={Shield01Icon} size={14} strokeWidth={1.8} className="text-emerald-700 shrink-0" aria-hidden="true" />
             <span>Supported rails: GPay, PhonePe, Paytm, BHIM UPI</span>
           </div>
@@ -244,23 +244,23 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
       </Card>
 
       {/* SECONDARY RAIL (Progressive Disclosure): Direct Base L2 USDC Deposit */}
-      <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <div className="w-full min-w-0 bg-white border border-black/10 rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <button
           type="button"
           aria-expanded={cryptoOpen}
           onClick={() => setCryptoOpen((prev) => !prev)}
-          className="w-full min-h-[48px] p-4 sm:px-5 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] transition-colors cursor-pointer"
+          className="w-full min-w-0 min-h-[48px] p-4 sm:px-5 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] transition-colors cursor-pointer"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span className="p-2 rounded-lg bg-black/[0.04] border border-black/[0.06] text-ink shrink-0">
               <HugeiconsIcon icon={QrCodeIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <div className="min-w-0">
-              <p className="font-display text-sm font-bold text-ink truncate">
-                Alternative: Direct Base L2 USDC Transfer
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold text-ink leading-snug">
+                Direct Base L2 USDC Transfer
               </p>
-              <p className="font-helvetica text-xs text-slate truncate">
-                Fund directly with on-chain USDC on Base Network
+              <p className="font-helvetica text-xs text-slate leading-snug">
+                Fund directly with on-chain USDC on Base
               </p>
             </div>
           </div>

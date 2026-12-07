@@ -140,8 +140,8 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({ balance, onRefresh }) =
                 </>
               )}
             </Button>
-            <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[680px] p-4 sm:p-6 bg-canvas border border-black/10 rounded-2xl max-h-[90dvh] overflow-y-auto overscroll-contain">
-              <DialogHeader>
+            <DialogContent className="w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] sm:max-w-[640px] p-4 sm:p-6 bg-canvas border border-black/10 rounded-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
+              <DialogHeader className="text-left pr-8">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
                   01 // TREASURY TOP-UP
                 </p>

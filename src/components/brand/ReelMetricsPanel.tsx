@@ -129,7 +129,7 @@ export const ReelMetricsPanel: React.FC<ReelMetricsPanelProps> = ({
             title="timeFilter"
             value={timeFilter}
             onChange={(e) => onTimeFilterChange(e.target.value as "24h" | "7d" | "30d")}
-            className="font-mono text-xs font-bold bg-white border border-black/15 rounded-lg px-3 py-1.5 text-ink outline-none focus:border-brand-blue transition-colors duration-150 self-start sm:self-auto"
+            className="min-h-[44px] sm:min-h-[36px] font-mono text-xs font-bold bg-white border border-black/15 rounded-xl px-3 py-1.5 text-ink outline-none focus:border-brand-blue transition-colors duration-150 self-start sm:self-auto"
           >
             <option value="24h">Last 24 Hours</option>
             <option value="7d">Last 7 Days</option>

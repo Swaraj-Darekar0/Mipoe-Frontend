@@ -79,22 +79,6 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
         </Link>
       </div>
 
-      {/* Prominent Back to Dashboard Navigation Button */}
-      <Link
-        to="/brand/dashboard"
-        onClick={onNavigate}
-        className="group min-h-[44px] flex items-center gap-2 text-xs font-helvetica font-medium text-charcoal hover:text-ink bg-black/[0.03] hover:bg-black/[0.06] px-3 py-2.5 rounded-xl transition-colors duration-150 mb-4 border border-black/[0.08]"
-      >
-        <HugeiconsIcon
-          icon={ArrowLeft01Icon}
-          size={16}
-          strokeWidth={1.8}
-          className="text-slate icon-action-back shrink-0"
-          aria-hidden="true"
-        />
-        <span>Back to Dashboard</span>
-      </Link>
-
       {/* Affiliate Campaign Summary Card */}
       <div className="p-3 rounded-xl bg-black/[0.03] border border-black/[0.07] mb-5">
         <div className="flex items-center justify-between gap-1.5 mb-1.5">

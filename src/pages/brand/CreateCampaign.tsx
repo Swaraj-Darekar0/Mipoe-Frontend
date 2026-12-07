@@ -9,7 +9,7 @@ import { getBrandProfile } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, ScissorIcon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
 const CreateCampaign: React.FC = () => {
   const navigate = useNavigate();
@@ -75,45 +75,15 @@ const CreateCampaign: React.FC = () => {
           }
           accent="brand"
           action={
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              {/* Studio Mode Toggle (Hick-Hyman instant mode switch) */}
-              <div className="inline-flex items-center p-1 rounded-xl bg-[#f4f4f6] border border-black/10">
-                <button
-                  type="button"
-                  onClick={() => navigate("/brand/create?type=influencer")}
-                  className={`min-h-[38px] px-3 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    !isClipping
-                      ? "bg-white text-brand-blue shadow-xs border border-black/10"
-                      : "text-slate hover:text-ink"
-                  }`}
-                >
-                  <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={1.8} aria-hidden="true" />
-                  UGC Reels
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/brand/create?type=clipping")}
-                  className={`min-h-[38px] px-3 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    isClipping
-                      ? "bg-white text-brand-blue shadow-xs border border-black/10"
-                      : "text-slate hover:text-ink"
-                  }`}
-                >
-                  <HugeiconsIcon icon={ScissorIcon} size={14} strokeWidth={1.8} aria-hidden="true" />
-                  Clipping Pool
-                </button>
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/brand/dashboard")}
-                className="group hidden sm:inline-flex min-h-[44px] gap-1.5"
-              >
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={1.8} className="icon-action-back" aria-hidden="true" />
-                Back to Dashboard
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/brand/dashboard")}
+              className="group hidden sm:inline-flex min-h-[44px] gap-1.5"
+            >
+              <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={1.8} className="icon-action-back" aria-hidden="true" />
+              Back to Dashboard
+            </Button>
           }
         />
 

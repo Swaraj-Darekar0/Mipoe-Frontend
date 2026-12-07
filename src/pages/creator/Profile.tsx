@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { PRESET_AVATARS, PRESET_BANNERS } from "@/data/profilePresets";
@@ -50,6 +50,7 @@ const Profile = () => {
   const [isSavingAesthetic, setIsSavingAesthetic] = useState(false);
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -93,7 +94,7 @@ const Profile = () => {
     }
     const getProfileData = async () => {
       try {
-        const data = await fetchCreatorProfile();
+        const data = await fetchCreatorProfile(true);
         setProfile(data);
         setNickname(data.nickname || "");
         setBio(data.bio || "");
@@ -114,6 +115,29 @@ const Profile = () => {
     getProfileData();
   }, []);
 
+  useEffect(() => {
+    if (loadingProfile || !profile) return;
+    const section = searchParams.get("section");
+    if (!section) return;
+    if (section === "lookbook") {
+      setAestheticTab("avatar");
+      setShowAestheticModal(true);
+      return;
+    }
+    const targetId =
+      section === "socials"
+        ? "creator-socials-section"
+        : section === "privacy"
+        ? "creator-privacy-section"
+        : null;
+    if (targetId) {
+      const timer = window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+      return () => window.clearTimeout(timer);
+    }
+  }, [loadingProfile, profile, searchParams]);
+
   const handleSaveAestheticModal = async () => {
     setIsSavingAesthetic(true);
     try {
@@ -124,7 +148,7 @@ const Profile = () => {
         avatar_url: selectedAvatar,
         banner_url: selectedBanner,
       });
-      const updatedProfile = await fetchCreatorProfile();
+      const updatedProfile = await fetchCreatorProfile(true);
       setProfile(updatedProfile);
       setShowAestheticModal(false);
       toast({
@@ -275,40 +299,42 @@ const Profile = () => {
     <CreatorLayout>
       <div className="flex flex-col space-y-4">
 
-        {/* Dynamic & Responsive Creator Header Banner */}
-        <div
-          className="relative h-44 sm:h-56 md:h-64 w-full rounded-2xl bg-cover bg-center overflow-hidden border border-black/10 shadow-xs transition-all duration-300 group"
-          style={{ backgroundImage: `url(${profile.banner_url || selectedBanner})` }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-          
-          {/* Banner Customize Trigger */}
-          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
-            <button
-              type="button"
-              onClick={() => {
-                setAestheticTab("banner");
-                setShowAestheticModal(true);
-              }}
-              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian/80 hover:bg-obsidian backdrop-blur-md text-white text-xs font-helvetica font-medium border border-white/20 shadow-md transition-colors duration-150 cursor-pointer"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-creator-pink" />
-              <span>Customize Banner</span>
-            </button>
+        {/* Dynamic & Responsive Creator Header Banner (LinkedIn-style layered avatar above banner) */}
+        <div className="relative mb-12 sm:mb-14">
+          <div
+            className="relative h-40 sm:h-52 md:h-60 w-full rounded-2xl bg-cover bg-center overflow-hidden border border-black/10 shadow-xs transition-all duration-300 group"
+            style={{ backgroundImage: `url(${profile.banner_url || selectedBanner})` }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+
+            {/* Banner Customize Trigger */}
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
+              <button
+                type="button"
+                onClick={() => {
+                  setAestheticTab("banner");
+                  setShowAestheticModal(true);
+                }}
+                className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian/80 hover:bg-obsidian backdrop-blur-md text-white text-xs font-helvetica font-medium border border-white/20 shadow-md transition-colors duration-150 cursor-pointer"
+              >
+                <ImageIcon className="w-3.5 h-3.5 text-creator-pink" />
+                <span>Customize Banner</span>
+              </button>
+            </div>
           </div>
 
-          {/* Centered Overlapping Avatar with Edit Button */}
-          <div className="absolute inset-x-0 -bottom-10 sm:-bottom-12 flex justify-center z-20">
+          {/* Centered Overlapping Avatar positioned cleanly ABOVE the banner */}
+          <div className="absolute inset-x-0 -bottom-10 sm:-bottom-12 flex justify-center z-20 pointer-events-none">
             <button
               type="button"
               aria-label="Change avatar"
-              className="relative group/avatar cursor-pointer bg-transparent border-0 p-0"
+              className="relative group/avatar cursor-pointer bg-transparent border-0 p-0 pointer-events-auto"
               onClick={() => {
                 setAestheticTab("avatar");
                 setShowAestheticModal(true);
               }}
             >
-              <Avatar className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg bg-white overflow-hidden ring-2 ring-black/5">
+              <Avatar className="w-22 h-22 sm:w-26 sm:h-26 rounded-2xl border-4 border-white shadow-lg bg-white overflow-hidden ring-1 ring-black/10">
                 <AvatarImage 
                   src={profile.avatar_url || selectedAvatar} 
                   alt={profile.username}
@@ -331,7 +357,7 @@ const Profile = () => {
         </div>
 
         {/* Creator Identity Header */}
-        <div className="pt-11 sm:pt-13 text-center space-y-1">
+        <div className="text-center space-y-1">
           <div className="flex items-center justify-center gap-2">
             <h2 className="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">{profile.username}</h2>
             {profile.instagram_verified && (
@@ -401,7 +427,7 @@ const Profile = () => {
             </CardContent>
           </Card>
 
-          <Card className="col-span-1 border-black/[0.08]">
+          <Card id="creator-socials-section" className="col-span-1 border-black/[0.08]">
             <CardHeader>
               <CardTitle className="font-display">Social Connection</CardTitle>
             </CardHeader>
@@ -473,7 +499,7 @@ const Profile = () => {
         )}
 
         {/* Danger Zone: DPDP Act 2023 Account Erasure */}
-        <Card className="border-red-200 bg-red-50/30">
+        <Card id="creator-privacy-section" className="border-red-200 bg-red-50/30">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div>
@@ -562,47 +588,49 @@ const Profile = () => {
           </DialogContent> </Dialog>
         {/* Aesthetic Lookbook (Avatar & Banner) Customization Modal */}
         <Dialog open={showAestheticModal} onOpenChange={setShowAestheticModal}>
-          <DialogContent className="bg-white border-black/10 text-ink sm:max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain">
-            <DialogHeader>
-              <div className="flex items-center gap-2 text-cobalt mb-0.5">
-                <Palette className="w-5 h-5" />
-                <DialogTitle className="text-lg font-bold font-display text-ink">Customize Profile Lookbook</DialogTitle>
-              </div>
-              <DialogDescription className="font-helvetica text-xs text-slate">
-                Choose from curated avatar presets and banner headers for your profile.
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent className="bg-white border-black/10 text-ink w-[calc(100vw-1.5rem)] sm:max-w-2xl max-h-[85dvh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl">
+            {/* Sticky Top Section: Header + Tabs */}
+            <div className="shrink-0 bg-white border-b border-black/10 px-5 pt-5 pb-0">
+              <DialogHeader className="text-left pr-8 pb-3">
+                <div className="flex items-center gap-2 text-cobalt mb-0.5">
+                  <Palette className="w-5 h-5" />
+                  <DialogTitle className="text-lg font-bold font-display text-ink">Customize Profile Lookbook</DialogTitle>
+                </div>
+                <DialogDescription className="font-helvetica text-xs text-slate">
+                  Choose from curated avatar presets and banner headers for your profile.
+                </DialogDescription>
+              </DialogHeader>
 
-            {/* Customization Tabs */}
-            <div className="flex border-b border-black/10 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setAestheticTab("avatar")}
-                className={`min-h-[44px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
-                  aestheticTab === "avatar"
-                    ? "border-cobalt text-cobalt font-bold"
-                    : "border-transparent text-slate hover:text-ink"
-                }`}
-              >
-                <Palette className="w-3.5 h-3.5" />
-                <span>Profile Avatars</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAestheticTab("banner")}
-                className={`min-h-[44px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
-                  aestheticTab === "banner"
-                    ? "border-cobalt text-cobalt font-bold"
-                    : "border-transparent text-slate hover:text-ink"
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                <span>Profile Banners</span>
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAestheticTab("avatar")}
+                  className={`min-h-[42px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                    aestheticTab === "avatar"
+                      ? "border-cobalt text-cobalt font-bold"
+                      : "border-transparent text-slate hover:text-ink"
+                  }`}
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>Profile Avatars</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAestheticTab("banner")}
+                  className={`min-h-[42px] px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors border-b-2 -mb-px cursor-pointer ${
+                    aestheticTab === "banner"
+                      ? "border-cobalt text-cobalt font-bold"
+                      : "border-transparent text-slate hover:text-ink"
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>Profile Banners</span>
+                </button>
+              </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="py-3 space-y-4">
+            {/* Scrollable Middle Section: Avatar & Banner Presets */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-gutter:stable]">
               {aestheticTab === "avatar" ? (
                 <div className="space-y-3">
                   <p className="font-helvetica text-xs text-slate">Select an avatar preset for your creator identity:</p>
@@ -685,13 +713,14 @@ const Profile = () => {
               )}
             </div>
 
-            <DialogFooter className="gap-2 pt-2 border-t border-black/10">
+            {/* Sticky Bottom Section: Actions */}
+            <DialogFooter className="shrink-0 bg-white border-t border-black/10 px-5 py-3.5 gap-2 sm:justify-end flex-col-reverse sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setShowAestheticModal(false)}
                 disabled={isSavingAesthetic}
-                className="min-h-[44px] text-xs"
+                className="min-h-[44px] text-xs w-full sm:w-auto"
               >
                 Cancel
               </Button>
@@ -700,7 +729,7 @@ const Profile = () => {
                 variant="creator"
                 onClick={handleSaveAestheticModal}
                 disabled={isSavingAesthetic}
-                className="min-h-[44px] text-xs font-semibold"
+                className="min-h-[44px] text-xs font-semibold w-full sm:w-auto"
               >
                 {isSavingAesthetic ? "Saving Lookbook..." : "Apply & Save Lookbook"}
               </Button>

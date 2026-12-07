@@ -104,6 +104,10 @@ export const PersonaProvider: React.FC<PersonaProviderProps> = ({ children, init
   return <PersonaContext.Provider value={value}>{children}</PersonaContext.Provider>;
 };
 
+export const useOptionalPersona = (): PersonaContextValue | null => {
+  return useContext(PersonaContext);
+};
+
 export const usePersona = (): PersonaContextValue => {
   const ctx = useContext(PersonaContext);
   if (!ctx) {

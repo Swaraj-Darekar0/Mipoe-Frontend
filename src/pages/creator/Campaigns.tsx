@@ -6,26 +6,18 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { FilterHorizontalIcon, Search01Icon } from "@hugeicons/core-free-icons";
-import { CategoryFilter } from "@/components/ui/CategoryFilter";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import { PortalPageHeader } from "@/components/ui/PortalPrimitives";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import MarketplaceExplorer from "./MarketplaceExplorer";
-
-const CATEGORIES = [
-  { value: "all", label: "All Categories" },
-  { value: "promotional", label: "Promotional" },
-  { value: "fashion", label: "Fashion" },
-  { value: "beauty", label: "Beauty" },
-  { value: "electronics", label: "Electronics" },
-  { value: "home_kitchen", label: "Home & Kitchen" },
-  { value: "fitness_wellness", label: "Fitness & Wellness" },
-  { value: "software_tools", label: "Software Tools" },
-  { value: "gaming", label: "Gaming" },
-  { value: "education", label: "Education" },
-  { value: "finance_crypto", label: "Finance & Crypto" },
-];
 
 type SortOption = "highest_rate" | "most_remaining" | "ending_soon" | "newest";
 
@@ -34,14 +26,12 @@ const CampaignsPage = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
 
   const campaignType = searchParams.get("type");
   const queryText = searchParams.get("q") || "";
-  const selectedCategory = searchParams.get("cat") || "all";
   const sortBy = (searchParams.get("sort") as SortOption) || "highest_rate";
 
   const updateParam = (key: string, value: string, defaultVal: string) => {
@@ -110,12 +100,11 @@ const CampaignsPage = () => {
     const list = campaigns.filter((campaign) => {
       const isOpen = !campaign.deadline || new Date(campaign.deadline) >= todayStart;
       const matchesType = !campaignType || campaign.campaign_type === campaignType;
-      const matchesCategory = selectedCategory === "all" || campaign.category === selectedCategory;
       const matchesQuery =
         !q ||
         campaign.name.toLowerCase().includes(q) ||
         campaign.platform.toLowerCase().includes(q);
-      return isOpen && matchesType && matchesCategory && matchesQuery;
+      return isOpen && matchesType && matchesQuery;
     });
 
     return [...list].sort((a, b) => {
@@ -132,13 +121,13 @@ const CampaignsPage = () => {
       }
       return b.id - a.id;
     });
-  }, [campaigns, campaignType, queryText, selectedCategory, sortBy]);
+  }, [campaigns, campaignType, queryText, sortBy]);
 
   if (!isAuthenticated) {
     return <MarketplaceExplorer isAuthenticated={false} />;
   }
 
-  const hasActiveFilters = Boolean(queryText || selectedCategory !== "all");
+  const hasActiveFilters = Boolean(queryText);
 
   return (
     <CreatorLayout>
@@ -169,7 +158,7 @@ const CampaignsPage = () => {
           }
         />
 
-        {/* Unified Search, Sort & Category Controls */}
+        {/* Unified Search & Sort Controls */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
@@ -189,44 +178,34 @@ const CampaignsPage = () => {
               />
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <select
-                aria-label="Sort campaigns"
+            <div className="flex items-center">
+              <Select
                 value={sortBy}
-                onChange={(e) => updateParam("sort", e.target.value, "highest_rate")}
-                className="min-h-[44px] px-3 rounded-xl border border-black/15 bg-white font-helvetica text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-cobalt/30 cursor-pointer"
+                onValueChange={(value) => updateParam("sort", value, "highest_rate")}
               >
-                <option value="highest_rate">Highest Rate</option>
-                <option value="most_remaining">Most Pool Left</option>
-                <option value="ending_soon">Ending Soon</option>
-                <option value="newest">Newest</option>
-              </select>
-
-              <button
-                type="button"
-                onClick={() => setShowFilters((prev) => !prev)}
-                className={`flex items-center gap-2 min-h-[44px] px-4 rounded-xl border font-helvetica font-medium text-xs transition-colors duration-150 cursor-pointer shrink-0 ${
-                  showFilters || selectedCategory !== "all"
-                    ? "bg-obsidian text-white border-obsidian"
-                    : "bg-white border-black/15 text-ink hover:bg-well"
-                }`}
-              >
-                <HugeiconsIcon icon={FilterHorizontalIcon} size={15} strokeWidth={1.8} aria-hidden="true" />
-                <span>Categories</span>
-                {selectedCategory !== "all" && (
-                  <span className="size-2 rounded-full bg-creator-pink" aria-hidden="true" />
-                )}
-              </button>
+                <SelectTrigger
+                  aria-label="Sort campaigns"
+                  className="w-full sm:w-[175px] min-h-[44px] rounded-xl border-black/15 bg-white font-helvetica text-xs font-semibold text-ink focus:ring-2 focus:ring-cobalt/25 focus:ring-offset-0 cursor-pointer"
+                >
+                  <SelectValue placeholder="Sort campaigns" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-black/10 bg-white text-ink shadow-lg p-1">
+                  <SelectItem value="highest_rate" className="rounded-lg text-xs font-medium cursor-pointer focus:bg-creator-pink/20 focus:text-ink">
+                    Highest Rate
+                  </SelectItem>
+                  <SelectItem value="most_remaining" className="rounded-lg text-xs font-medium cursor-pointer focus:bg-creator-pink/20 focus:text-ink">
+                    Most Pool Left
+                  </SelectItem>
+                  <SelectItem value="ending_soon" className="rounded-lg text-xs font-medium cursor-pointer focus:bg-creator-pink/20 focus:text-ink">
+                    Ending Soon
+                  </SelectItem>
+                  <SelectItem value="newest" className="rounded-lg text-xs font-medium cursor-pointer focus:bg-creator-pink/20 focus:text-ink">
+                    Newest
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
-
-          <CategoryFilter
-            categories={CATEGORIES}
-            selectedCategory={selectedCategory}
-            onSelectCategory={(val) => updateParam("cat", val, "all")}
-            isOpen={showFilters}
-            accent="creator"
-          />
 
           {hasActiveFilters && (
             <div className="flex items-center gap-2 text-xs font-helvetica">
@@ -236,12 +215,11 @@ const CampaignsPage = () => {
                 onClick={() => {
                   const next = new URLSearchParams(searchParams);
                   next.delete("q");
-                  next.delete("cat");
                   setSearchParams(next, { replace: true });
                 }}
                 className="font-mono text-[11px] font-bold uppercase tracking-wider text-cobalt hover:underline cursor-pointer"
               >
-                Clear filters
+                Clear search
               </button>
             </div>
           )}
@@ -262,7 +240,9 @@ const CampaignsPage = () => {
           <div className="text-center py-16 px-6 bg-white rounded-2xl border border-dashed border-black/15 max-w-lg mx-auto space-y-3">
             <p className="font-display font-bold text-ink text-lg">No matching campaigns</p>
             <p className="font-helvetica text-sm text-slate">
-              Try clearing your filters or search query to see open opportunities.
+              {hasActiveFilters
+                ? "Try clearing your search query to see open opportunities."
+                : "No open campaigns in this pool right now. Check back soon."}
             </p>
             {hasActiveFilters && (
               <Button
@@ -271,12 +251,11 @@ const CampaignsPage = () => {
                 onClick={() => {
                   const next = new URLSearchParams(searchParams);
                   next.delete("q");
-                  next.delete("cat");
                   setSearchParams(next, { replace: true });
                 }}
                 className="min-h-[44px] px-5"
               >
-                Reset Filters
+                Reset Search
               </Button>
             )}
           </div>

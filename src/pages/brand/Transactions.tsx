@@ -467,7 +467,7 @@ const BrandTransactions = () => {
   const columns = getColumnsForType(typeFilter, navigate);
 
   return (
-    <BrandLayout sidebar="none">
+    <BrandLayout>
       <div className="space-y-5">
         <PortalPageHeader
           eyebrow="02 // TREASURY LEDGER"
@@ -484,14 +484,6 @@ const BrandTransactions = () => {
               >
                 <ArrowUpRight className="w-4 h-4 icon-action-lift" />
                 Refund / Withdraw Funds
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => navigate("/brand/dashboard")}
-                className="group hidden md:inline-flex gap-2 min-h-[44px]"
-              >
-                <ArrowLeft className="w-4 h-4 icon-action-back" />
-                Back to Dashboard
               </Button>
             </div>
           }

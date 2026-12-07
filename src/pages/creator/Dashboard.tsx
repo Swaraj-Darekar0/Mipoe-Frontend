@@ -72,8 +72,8 @@ const CreatorDashboard = () => {
       return;
     }
 
-    // Verify creator onboarding completion
-    fetchCreatorProfile()
+    // Verify creator onboarding completion (nocache=true avoids post-onboarding redirect loops)
+    fetchCreatorProfile(true)
       .then((prof) => {
         if (prof && !prof.profile_completed) {
           navigate('/creator/complete-profile', { replace: true });

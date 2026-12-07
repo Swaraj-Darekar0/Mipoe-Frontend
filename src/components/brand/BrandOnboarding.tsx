@@ -202,7 +202,7 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
         className: "bg-emerald-50 border-emerald-200 text-emerald-950",
       });
 
-      await onProfileUpdated();
+      await onProfileUpdated(true);
       setActiveStep(3);
     } catch (err: any) {
       setProfileError(err.message || "An error occurred while submitting your profile.");

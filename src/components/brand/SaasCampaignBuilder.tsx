@@ -354,7 +354,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                       id="weeklyActive"
                       checked={weeklyActive}
                       onChange={(e) => setWeeklyActive(e.target.checked)}
-                      className="w-4 h-4 accent-[#2b5ce6] border-black/20 rounded focus:ring-brand-blue cursor-pointer"
+                      className="w-4 h-4 accent-brand-blue border-black/20 rounded focus:ring-brand-blue cursor-pointer"
                     />
                     <label htmlFor="weeklyActive" className="text-xs font-bold text-ink cursor-pointer">
                       Weekly Subscriptions
@@ -484,7 +484,7 @@ export const SaasCampaignBuilder: React.FC<SaasCampaignBuilderProps> = ({
                 id="recurringCommission"
                 checked={recurringCommission}
                 onChange={(e) => setRecurringCommission(e.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-[#2b5ce6] border-black/20 rounded focus:ring-brand-blue cursor-pointer"
+                className="w-4 h-4 mt-0.5 accent-brand-blue border-black/20 rounded focus:ring-brand-blue cursor-pointer"
               />
               <div className="flex-1">
                 <label htmlFor="recurringCommission" className="text-xs font-bold text-ink block cursor-pointer">

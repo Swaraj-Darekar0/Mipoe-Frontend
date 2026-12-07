@@ -1,5 +1,6 @@
 import React from "react";
-import { Video, Play, ExternalLink } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { LinkSquare02Icon, PlayIcon, Video01Icon } from "@hugeicons/core-free-icons";
 import { ClipData } from "@/lib/api";
 
 interface ReelPlayFrameProps {
@@ -8,18 +9,18 @@ interface ReelPlayFrameProps {
 
 export const ReelPlayFrame: React.FC<ReelPlayFrameProps> = ({ clip }) => {
   return (
-    <div className="lg:col-span-1 rounded-2xl bg-white border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col justify-between items-center min-h-[440px] w-full min-w-0 text-ink">
+    <div className="lg:col-span-1 rounded-2xl bg-white border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between items-center min-h-[260px] lg:min-h-[440px] w-full min-w-0 text-ink">
       <div className="w-full">
         <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel mb-1">
           01 // VISUAL SOURCE
         </p>
         <div className="flex items-center gap-2 mb-0.5">
-          <Video className="w-4 h-4 text-brand-blue shrink-0" />
+          <HugeiconsIcon icon={Video01Icon} size={16} strokeWidth={1.8} className="text-brand-blue shrink-0" aria-hidden="true" />
           <h4 className="font-display text-base font-bold tracking-tight text-ink">
             Reel Visual Frame
           </h4>
         </div>
-        <p className="text-xs text-slate mb-5">Clicking play opens source media</p>
+        <p className="font-helvetica text-xs text-slate mb-4">Clicking play opens source media</p>
       </div>
 
       {clip ? (
@@ -27,18 +28,18 @@ export const ReelPlayFrame: React.FC<ReelPlayFrameProps> = ({ clip }) => {
           href={clip.clip_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full max-w-[210px] aspect-[9/16] bg-black/[0.04] border border-black/10 rounded-2xl text-ink overflow-hidden relative group cursor-pointer transition-colors duration-150 hover:border-brand-blue/50 flex flex-col justify-center items-center"
+          className="w-full max-w-[200px] aspect-[9/16] bg-black/[0.04] border border-black/10 rounded-2xl text-ink overflow-hidden relative group cursor-pointer transition-colors duration-150 hover:border-brand-blue/50 flex flex-col justify-center items-center"
         >
           {clip.clip_thumbnail ? (
             <>
               <img
                 src={clip.clip_thumbnail}
                 alt="Reel thumbnail preview"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/20 flex items-center justify-center group-hover:bg-black/30 transition-colors duration-150">
                 <div className="w-12 h-12 rounded-full bg-white border border-black/10 text-brand-blue flex items-center justify-center transition-colors duration-150 group-hover:bg-brand-blue group-hover:text-white">
-                  <Play className="w-5 h-5 fill-current ml-0.5" />
+                  <HugeiconsIcon icon={PlayIcon} size={20} strokeWidth={2} className="ml-0.5" aria-hidden="true" />
                 </div>
               </div>
             </>
@@ -50,9 +51,9 @@ export const ReelPlayFrame: React.FC<ReelPlayFrameProps> = ({ clip }) => {
 
               <div className="flex flex-col items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-white border border-black/10 text-brand-blue flex items-center justify-center transition-colors duration-150 group-hover:bg-brand-blue group-hover:text-white group-hover:border-brand-blue">
-                  <Play className="w-5 h-5 fill-current ml-0.5" />
+                  <HugeiconsIcon icon={PlayIcon} size={20} strokeWidth={2} className="ml-0.5" aria-hidden="true" />
                 </div>
-                <Video className="w-5 h-5 text-steel" />
+                <HugeiconsIcon icon={Video01Icon} size={20} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
               </div>
 
               <span className="font-mono text-[10px] text-steel leading-snug">
@@ -63,7 +64,7 @@ export const ReelPlayFrame: React.FC<ReelPlayFrameProps> = ({ clip }) => {
         </a>
       ) : (
         <div className="flex-1 flex flex-col justify-center items-center text-steel text-center py-8">
-          <Play className="w-10 h-10 mb-2 opacity-35" />
+          <HugeiconsIcon icon={PlayIcon} size={36} strokeWidth={1.5} className="mb-2 opacity-35" aria-hidden="true" />
           <span className="font-mono text-xs uppercase tracking-wider">Select a clip to view</span>
         </div>
       )}
@@ -78,9 +79,10 @@ export const ReelPlayFrame: React.FC<ReelPlayFrameProps> = ({ clip }) => {
               href={clip.clip_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-brand-blue hover:underline"
+              className="group min-h-[44px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-bold text-brand-blue hover:underline"
             >
-              Launch Original Media Link <ExternalLink className="w-3 h-3" />
+              Launch Original Media Link
+              <HugeiconsIcon icon={LinkSquare02Icon} size={13} strokeWidth={1.8} className="icon-action-lift" aria-hidden="true" />
             </a>
           </>
         ) : (

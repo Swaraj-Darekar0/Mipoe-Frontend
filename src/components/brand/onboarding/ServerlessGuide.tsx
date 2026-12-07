@@ -322,25 +322,25 @@ exports.handler = async (event) => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-350">
-      <div className="bg-indigo-50/50 border border-indigo-150 rounded-xl p-5 flex gap-4">
-        <Cpu className="w-6 h-6 text-indigo-600 flex-shrink-0 mt-1" />
+      <div className="bg-brand-blue/[0.08]/50 border border-brand-blue/25 rounded-xl p-5 flex gap-4">
+        <Cpu className="w-6 h-6 text-brand-blue flex-shrink-0 mt-1" />
         <div>
-          <h4 className="font-bold text-gray-800 text-sm">Serverless Edge Functions</h4>
-          <p className="text-gray-500 text-xs mt-1 leading-relaxed">
+          <h4 className="font-bold text-ink text-sm">Serverless Edge Functions</h4>
+          <p className="text-slate text-xs mt-1 leading-relaxed">
             Deploy thin serverless handler functions that receive webhook payloads, verify them with the gateway client library, and forward them safely to Mipoe.
           </p>
         </div>
       </div>
 
       <div className="space-y-3">
-        <div className="flex justify-start gap-2 border-b border-gray-150 pb-2">
+        <div className="flex justify-start gap-2 border-b border-black/10 pb-2">
           <button
             type="button"
             onClick={() => setSelectedPlatform("supabase")}
             className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
               selectedPlatform === "supabase"
-                ? "bg-slate-900 text-slate-100"
-                : "text-gray-500 hover:bg-gray-100"
+                ? "bg-ink text-white/95"
+                : "text-slate hover:bg-black/[0.04]"
             }`}
           >
             Supabase Edge (Deno TS)
@@ -350,8 +350,8 @@ exports.handler = async (event) => {
             onClick={() => setSelectedPlatform("lambda")}
             className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
               selectedPlatform === "lambda"
-                ? "bg-slate-900 text-slate-100"
-                : "text-gray-500 hover:bg-gray-100"
+                ? "bg-ink text-white/95"
+                : "text-slate hover:bg-black/[0.04]"
             }`}
           >
             AWS Lambda (Node.js)
@@ -359,33 +359,33 @@ exports.handler = async (event) => {
         </div>
 
         <div className="space-y-4">
-          <h5 className="font-bold text-gray-850 text-xs uppercase tracking-wider text-slate-400">Integration Steps Checklist</h5>
+          <h5 className="font-bold text-ink text-xs uppercase tracking-wider text-steel">Integration Steps Checklist</h5>
 
           <div className="space-y-2.5">
             {steps.map((item) => {
               const isOpen = openStep === item.step;
               return (
-                <div key={item.step} className="border border-gray-150 rounded-xl overflow-hidden bg-white shadow-sm transition-all hover:border-gray-300">
+                <div key={item.step} className="border border-black/10 rounded-xl overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-black/10">
                   <button
                     type="button"
                     onClick={() => toggleStep(item.step)}
-                    className="w-full flex items-center justify-between p-4 bg-gray-50/50 hover:bg-gray-100/30 transition-all text-left"
+                    className="w-full flex items-center justify-between p-4 bg-[#fafafb] hover:bg-black/[0.04]/30 transition-all text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${isOpen ? "bg-indigo-600 text-white shadow-sm" : "bg-gray-200 text-gray-600"}`}>
+                      <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${isOpen ? "bg-brand-blue text-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]" : "bg-black/[0.05] text-charcoal"}`}>
                         {item.step}
                       </span>
-                      <span className="font-bold text-gray-800 text-xs">{item.title}</span>
+                      <span className="font-bold text-ink text-xs">{item.title}</span>
                     </div>
-                    {isOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-steel" /> : <ChevronDown className="w-4 h-4 text-steel" />}
                   </button>
                   {isOpen && (
-                    <div className="p-4 border-t border-gray-100 bg-white text-xs text-gray-600 space-y-3 leading-relaxed animate-in slide-in-from-top-2 duration-205">
+                    <div className="p-4 border-t border-black/10 bg-white text-xs text-charcoal space-y-3 leading-relaxed animate-in slide-in-from-top-2 duration-205">
                       <p>{item.description}</p>
                       {item.info && (
-                        <div className="bg-slate-50 border border-slate-150 p-3 rounded-lg">
-                          <span className="block font-bold text-gray-700 text-[10px] uppercase mb-1.5">{item.label}</span>
-                          <pre className="font-mono text-[10px] text-slate-600 whitespace-pre-wrap leading-relaxed">{item.info}</pre>
+                        <div className="bg-[#fafafb] border border-black/10 p-3 rounded-lg">
+                          <span className="block font-bold text-charcoal text-[10px] uppercase mb-1.5">{item.label}</span>
+                          <pre className="font-mono text-[10px] text-charcoal whitespace-pre-wrap leading-relaxed">{item.info}</pre>
                         </div>
                       )}
                     </div>
@@ -395,12 +395,12 @@ exports.handler = async (event) => {
             })}
           </div>
 
-          <h5 className="font-bold text-gray-850 text-xs uppercase tracking-wider text-slate-400 pt-2">Serverless Code Configuration</h5>
+          <h5 className="font-bold text-ink text-xs uppercase tracking-wider text-steel pt-2">Serverless Code Configuration</h5>
 
-          <div className="border border-gray-150 rounded-xl p-4 bg-slate-950 text-slate-100 font-mono text-[10px] leading-relaxed relative">
+          <div className="border border-black/10 rounded-xl p-4 bg-ink text-white/95 font-mono text-[10px] leading-relaxed relative">
             <button
               type="button"
-              className="absolute top-3 right-3 text-slate-400 hover:text-slate-100 hover:bg-slate-800 h-7 w-7 flex items-center justify-center rounded transition-all border border-slate-800"
+              className="absolute top-3 right-3 text-steel hover:text-white/95 hover:bg-charcoal h-7 w-7 flex items-center justify-center rounded transition-all border border-white/15"
               onClick={handleCopy}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
@@ -411,7 +411,7 @@ exports.handler = async (event) => {
       </div>
 
       {/* Live Integration Sandbox */}
-      <div className="pt-4 border-t border-gray-150">
+      <div className="pt-4 border-t border-black/10">
         <ConnectionStatusSimulator gateway={gateway} />
       </div>
     </div>

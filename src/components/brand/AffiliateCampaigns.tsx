@@ -254,12 +254,12 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
   return (
     <div className="space-y-6">
       {/* Overview Block */}
-      <div className="bg-white p-6 rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="font-display text-xl font-bold text-ink tracking-tight">
             Affiliate Campaigns
           </h2>
-          <p className="text-xs text-slate mt-1">
+          <p className="font-helvetica text-xs text-slate mt-1">
             Launch campaign rules and fund them using your brand wallet balance:{" "}
             <span className="font-mono font-bold tabular-nums text-brand-blue">
               ₹{walletBalance.toLocaleString()}
@@ -281,7 +281,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
             }
             setShowCreateModal(true);
           }}
-          className="gap-2"
+          className="gap-2 min-h-[44px] sm:min-h-[38px] w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           Launch Campaign
@@ -311,7 +311,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
             return (
               <div
                 key={c.id}
-                className="bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] p-6"
+                className="bg-white rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-4 sm:p-5"
               >
                 <div className="flex flex-col md:flex-row justify-between gap-6">
                   <div className="space-y-4 flex-1 min-w-0">

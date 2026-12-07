@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   getWalletBalance,
   getPayoutDetails,
@@ -21,8 +21,7 @@ import {
   getUserId,
   VirtualAccountResponse
 } from '@/lib/api';
-import { Link } from 'react-router-dom';
-import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, RefreshCw, Copy, Building2, QrCode, ShieldCheck, FileText, Percent, Lock, ExternalLink, ChevronDown } from 'lucide-react';
+import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, Copy, ShieldCheck, FileText, Percent, Lock, ExternalLink, ArrowRight } from 'lucide-react';
 import { PortalPageHeader, ConfirmDialog } from '@/components/ui/PortalPrimitives';
 
 import {
@@ -59,6 +58,9 @@ interface WithdrawalRecord {
 export default function CreatorWallet() {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'payout-details' ? 'payout-details' : 'withdraw';
+  const [activeTab, setActiveTab] = useState<'withdraw' | 'payout-details'>(initialTab);
   
   // State management
   const [walletBalance, setWalletBalance] = useState<number>(0);
@@ -78,7 +80,6 @@ export default function CreatorWallet() {
   
   // JIT Withdrawal & Tax States
   const [withdrawalAmount, setWithdrawalAmount] = useState('');
-  const [destinationUpi, setDestinationUpi] = useState('');
   const [panInput, setPanInput] = useState('');
   const [panVerified, setPanVerified] = useState(false);
   const [verifyingPan, setVerifyingPan] = useState(false);
@@ -88,8 +89,25 @@ export default function CreatorWallet() {
   const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalRecord[]>([]);
   const [revertingId, setRevertingId] = useState<number | null>(null);
   const [confirmRevertId, setConfirmRevertId] = useState<number | null>(null);
-  const [refreshingHistory, setRefreshingHistory] = useState(false);
-  const [showVirtualAccount, setShowVirtualAccount] = useState(false);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'payout-details' || tabParam === 'withdraw') {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
+  const handleTabChange = (nextTab: string) => {
+    const normalized = nextTab === 'payout-details' ? 'payout-details' : 'withdraw';
+    setActiveTab(normalized);
+    const next = new URLSearchParams(searchParams);
+    if (normalized === 'withdraw') {
+      next.delete('tab');
+    } else {
+      next.set('tab', normalized);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -106,7 +124,6 @@ export default function CreatorWallet() {
     }
     try {
       if (isInitialLoad) setLoading(true);
-      else setRefreshingHistory(true);
       
       const [balanceRes, payoutRes, historyRes, vaRes] = await Promise.all([
         getWalletBalance(),
@@ -154,7 +171,6 @@ export default function CreatorWallet() {
       }
     } finally {
       if (isInitialLoad) setLoading(false);
-      else setRefreshingHistory(false);
     }
   };
 
@@ -199,6 +215,11 @@ export default function CreatorWallet() {
     : payoutDetails.payout_method === 'bank'
       ? 'Net B.'
       : 'Add Method';
+
+  const hasSavedPayoutMethod = Boolean(
+    (payoutDetails.payout_method === 'upi' && payoutDetails.upi_id?.trim()) ||
+    (payoutDetails.payout_method === 'bank' && payoutDetails.bank_account?.trim())
+  );
   
   const handleSavePayoutDetails = async () => {
     try {
@@ -347,34 +368,61 @@ export default function CreatorWallet() {
         return;
       }
       
-      const targetUpi = (destinationUpi || upiId || payoutDetails.upi_id || '').trim();
-      if (!targetUpi || !targetUpi.includes('@')) {
+      if (!hasSavedPayoutMethod) {
+        setShowWithdrawalConfirm(false);
+        handleTabChange('payout-details');
         toast({
-          title: 'Missing UPI ID',
-          description: 'Please enter a destination UPI ID (e.g. name@okaxis) to receive payout.',
+          title: 'Payout Details Required',
+          description: 'Please add your UPI ID or bank account in Payout Details before withdrawing.',
           variant: 'destructive',
         });
         return;
       }
-      
+
+      const activeMethod = payoutDetails.payout_method === 'bank' ? 'bank' : 'upi';
+      const targetUpi = (payoutDetails.upi_id || '').trim();
+      if (activeMethod === 'upi' && (!targetUpi || !targetUpi.includes('@'))) {
+        setShowWithdrawalConfirm(false);
+        handleTabChange('payout-details');
+        toast({
+          title: 'Missing UPI ID',
+          description: 'Please save a valid UPI ID in Payout Details to receive payouts.',
+          variant: 'destructive',
+        });
+        return;
+      }
+
       setWithdrawalLoading(true);
 
-      const response = await creatorWithdraw(
-        amount,
-        'upi',
-        targetUpi,
-        panVerified ? panInput : undefined,
-      );
-      
+      const response = activeMethod === 'upi'
+        ? await creatorWithdraw(
+            amount,
+            'upi',
+            targetUpi,
+            panVerified ? panInput : undefined,
+          )
+        : await creatorWithdraw(
+            amount,
+            'bank',
+            undefined,
+            panVerified ? panInput : undefined,
+            payoutDetails.bank_account || undefined,
+            payoutDetails.ifsc || undefined,
+          );
+
       setWithdrawalAmount('');
       setShowWithdrawalConfirm(false);
-      
+
       // Reload wallet data
       await loadWalletData(true);
-      
+
+      const destinationSummary = activeMethod === 'upi'
+        ? `UPI (${targetUpi})`
+        : `Bank (${maskAccountNumber(payoutDetails.bank_account)})`;
+
       toast({
         title: 'Instant Payout Disbursed!',
-        description: `Net ₹${response.net_amount || amount} transferred via UPI to ${targetUpi}. TDS: ₹${response.tds_amount || 0} (${response.tds_section || '194S'}).`,
+        description: `Net ₹${response.net_amount || amount} transferred via ${destinationSummary}. TDS: ₹${response.tds_amount || 0} (${response.tds_section || '194S'}).`,
         className: "bg-emerald-50 border-emerald-200 text-emerald-900",
       });
       
@@ -415,9 +463,15 @@ export default function CreatorWallet() {
     );
   }
 
+  const parsedAmount = parseFloat(withdrawalAmount) || 0;
+  const tdsRate = panVerified ? 0.01 : 0.20;
+  const tdsAmount = parsedAmount * tdsRate;
+  const netPayoutAmount = Math.max(0, parsedAmount - tdsAmount);
+  const failedWithdrawals = withdrawalHistory.filter((w) => w.status === 'failed');
+
   return (
     <CreatorLayout>
-      <div className="max-w-6xl mx-auto w-full space-y-6">
+      <div className="max-w-3xl mx-auto w-full space-y-5">
         <PortalPageHeader
           eyebrow="01 // CREATOR VAULT"
           title="Creator"
@@ -426,710 +480,555 @@ export default function CreatorWallet() {
           subtitle="Manage earnings, payout rails, and instant UPI withdrawals."
         />
 
-        {/* Desktop Bento Layout: mobile places Withdraw action column FIRST */}
-        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column on desktop / Second on mobile: Card & Account Details */}
-          <div className="order-2 lg:order-1 w-full lg:col-span-5 flex flex-col space-y-4">
-            {/* Interactive Platinum Paper Credit Card */}
-            <div className="w-full flex flex-col items-center">
-              <CreditCard className="w-full max-w-sm sm:max-w-md mx-auto aspect-[8560/5398]">
-                <CreditCardFlipper
-                  className="relative rounded-2xl h-full w-full"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <CreditCardFront
-                    safeArea={18}
-                    className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
-                  >
-                    <div className="flex h-full flex-col justify-between relative z-10">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-1.5 font-display font-bold tracking-[0.25em] text-sm text-ink lowercase">
-                          <span>sellr</span>
-                          <span className="size-1.5 rounded-full bg-cobalt inline-block" />
-                        </div>
-                        <span className="bg-creator-pink/25 px-2.5 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-widest text-ink-deep border border-creator-pink/50">
-                          CREATOR CARD
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3 my-auto">
-                        <CreditCardChip className="relative top-auto left-auto translate-y-0 w-10 h-7" />
-                        <svg className="w-5 h-5 text-steel rotate-90 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                          <path d="M12 2a10 10 0 0 1 10 10" />
-                          <path d="M12 6a6 6 0 0 1 6 6" />
-                          <path d="M12 10a2 2 0 0 1 2 2" />
-                        </svg>
-                      </div>
-
-                      <div className="flex items-end justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-[9px] font-mono uppercase tracking-widest text-steel mb-0.5">Cardholder</p>
-                          <CreditCardName className="text-base sm:text-lg font-bold tracking-wide text-ink truncate">
-                            {creatorDisplayName}
-                          </CreditCardName>
-                        </div>
-                        <span className="bg-ink text-white font-mono text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
-                          {payoutMethodLabel}
-                        </span>
-                      </div>
-                    </div>
-                  </CreditCardFront>
-
-                  <CreditCardBack
-                    safeArea={0}
-                    className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
-                  >
-                    <div className="flex h-full flex-col justify-between relative z-10">
-                      <div className="h-9 w-full bg-black/[0.08] border-y border-black/10 mt-3 sm:mt-4" />
-
-                      <div className="px-5 text-center my-auto">
-                        <p className="text-[10px] uppercase font-mono tracking-[0.2em] text-cobalt font-bold">Available Balance</p>
-                        <p className="text-2xl sm:text-3xl font-mono font-bold tabular-nums tracking-tight text-ink mt-0.5">
-                          ₹{walletBalance.toFixed(2)}
-                        </p>
-                      </div>
-
-                      <div className="px-4 pb-3.5 sm:pb-4">
-                        <div className="bg-white/80 border border-black/10 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                          {payoutDetails.payout_method === 'upi' && payoutDetails.upi_id ? (
-                            <>
-                              <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">UPI Dest</span>
-                              <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[140px] sm:max-w-[180px]">{payoutDetails.upi_id}</span>
-                            </>
-                          ) : payoutDetails.payout_method === 'bank' && payoutDetails.bank_account ? (
-                            <>
-                              <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">Bank Dest</span>
-                              <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[140px] sm:max-w-[180px]">{maskAccountNumber(payoutDetails.bank_account)} ({payoutDetails.ifsc || 'NEFT'})</span>
-                            </>
-                          ) : (
-                            <span className="text-[11px] text-slate text-center w-full">Tap to configure payout details</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CreditCardBack>
-                </CreditCardFlipper>
-              </CreditCard>
-              <p className="text-center text-[11px] font-mono text-steel mt-2">Hover or tap card to flip</p>
-            </div>
-
-            {/* Quick Summary Card */}
-            <div className="bg-white border border-black/[0.08] rounded-2xl p-4">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/[0.08]">
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold block">Available to Withdraw</span>
-                  <span className="text-xl font-mono font-bold tabular-nums text-emerald-600">₹{walletBalance.toFixed(2)}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold block">Payout Status</span>
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-helvetica font-semibold ${verifiedPayoutDetails ? 'text-emerald-700' : 'text-amber-700'}`}>
-                    <span className={`size-1.5 rounded-full ${verifiedPayoutDetails ? 'bg-emerald-600' : 'bg-amber-600'}`} />
-                    {verifiedPayoutDetails ? 'Verified & Active' : 'Setup Required'}
-                  </span>
-                </div>
-              </div>
-              <div className="pt-2.5 flex items-center justify-between gap-2 text-xs text-slate">
-                <span className="font-helvetica">Linked Method</span>
-                <span className="font-semibold text-ink font-mono truncate max-w-[180px]">
-                  {payoutDetails.payout_method === 'upi' ? (
-                    payoutDetails.upi_id || 'UPI'
-                  ) : payoutDetails.payout_method === 'bank' ? (
-                    maskAccountNumber(payoutDetails.bank_account)
-                  ) : (
-                    'None configured'
-                  )}
-                </span>
-              </div>
-              <div className="pt-2.5 mt-2.5 border-t border-black/[0.06] flex justify-end">
-                <Link to="/creator/withdrawals" className="font-helvetica text-xs font-semibold text-cobalt hover:underline">
-                  View Full Ledger →
-                </Link>
-              </div>
-            </div>
-
-            {/* Inward Virtual Bank Account / Settlement Rail (Progressive Disclosure Accordion) */}
-            <div className="bg-white border border-black/[0.08] rounded-2xl p-4">
-              <button
-                type="button"
-                aria-expanded={showVirtualAccount}
-                onClick={() => setShowVirtualAccount((v) => !v)}
-                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer min-h-[40px]"
+        {/* Top Section: Interactive Creator Card */}
+        <div className="w-full flex flex-col items-center pt-1">
+          <CreditCard className="w-full max-w-[380px] sm:max-w-[400px] mx-auto aspect-[8560/5398]">
+            <CreditCardFlipper
+              className="relative rounded-2xl h-full w-full"
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              <CreditCardFront
+                safeArea={18}
+                className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-cobalt/[0.08] border border-cobalt/20 flex items-center justify-center text-cobalt shrink-0">
-                    <Building2 className="w-4 h-4" />
+                <div className="flex h-full flex-col justify-between relative z-10">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-1.5 font-display font-bold tracking-[0.25em] text-sm text-ink lowercase">
+                      <span>sellr</span>
+                      <span className="size-1.5 rounded-full bg-cobalt inline-block" />
+                    </div>
+                    <span className="bg-creator-pink/25 px-2.5 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-widest text-ink-deep border border-creator-pink/50">
+                      CREATOR CARD
+                    </span>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-helvetica text-xs font-bold text-ink leading-tight">Settlement Account Details</h3>
-                    <p className="font-helvetica text-[11px] text-steel truncate">Base L2 Smart Account &amp; Virtual Rail</p>
+
+                  <div className="flex items-center gap-3 my-auto">
+                    <CreditCardChip className="relative top-auto left-auto translate-y-0 w-10 h-7" />
+                    <svg className="w-5 h-5 text-steel rotate-90 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M12 2a10 10 0 0 1 10 10" />
+                      <path d="M12 6a6 6 0 0 1 6 6" />
+                      <path d="M12 10a2 2 0 0 1 2 2" />
+                    </svg>
+                  </div>
+
+                  <div className="flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-mono uppercase tracking-widest text-steel mb-0.5">Cardholder</p>
+                      <CreditCardName className="text-base sm:text-lg font-bold tracking-wide text-ink truncate">
+                        {creatorDisplayName}
+                      </CreditCardName>
+                    </div>
+                    <span className="bg-ink text-white font-mono text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
+                      ₹{walletBalance.toFixed(2)}
+                    </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-500/20 font-semibold">
-                    <span className="size-1 rounded-full bg-emerald-600" />
-                    Ready
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-steel transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
-                      showVirtualAccount ? 'rotate-180 text-cobalt' : ''
-                    }`}
-                  />
-                </div>
-              </button>
+              </CreditCardFront>
 
-              <div
-                className="inline-drawer-grid"
-                data-open={showVirtualAccount ? 'true' : 'false'}
-                aria-hidden={!showVirtualAccount}
+              <CreditCardBack
+                safeArea={0}
+                className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
               >
-                <div className="inline-drawer-inner">
-                  {virtualAccount ? (
-                    <div className="pt-3 mt-3 border-t border-black/[0.08] space-y-2.5">
-                      <p className="font-helvetica text-[11px] text-slate leading-relaxed">
-                        Transfer funds via NEFT, RTGS, IMPS, or UPI to this dedicated account to top up or track on-chain credits.
-                      </p>
+                <div className="flex h-full flex-col justify-between relative z-10">
+                  <div className="h-9 w-full bg-black/[0.08] border-y border-black/10 mt-3 sm:mt-4" />
 
-                      <div className="space-y-2">
-                        <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between gap-2">
-                          <div className="min-w-0 pr-2">
-                            <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">
-                              {virtualAccount.account_number.startsWith("0x") ? "Base L2 Smart Account" : "Account Number"}
-                            </span>
-                            <span className="font-mono font-bold text-xs sm:text-sm text-ink break-all select-all block">
-                              {virtualAccount.account_number}
-                            </span>
-                            {virtualAccount.account_number.startsWith("0x") && (
-                              <a
-                                href={`https://sepolia.basescan.org/address/${virtualAccount.account_number}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] text-cobalt hover:underline font-helvetica font-medium mt-0.5"
-                              >
-                                View on BaseScan Sepolia Explorer
-                                <ExternalLink size={9} />
-                              </a>
-                            )}
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="min-h-[40px] min-w-[40px] text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg shrink-0"
-                            onClick={() => copyToClipboard(virtualAccount.account_number, virtualAccount.account_number.startsWith("0x") ? 'Smart Account Address' : 'Account Number')}
-                            title="Copy Account"
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
+                  <div className="px-5 text-center my-auto">
+                    <p className="text-[10px] uppercase font-mono tracking-[0.2em] text-cobalt font-bold">Available Balance</p>
+                    <p className="text-2xl sm:text-3xl font-mono font-bold tabular-nums tracking-tight text-ink mt-0.5">
+                      ₹{walletBalance.toFixed(2)}
+                    </p>
+                  </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
-                            <div>
-                              <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">IFSC Code</span>
-                              <span className="font-mono font-bold text-xs text-ink">{virtualAccount.ifsc}</span>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="min-h-[40px] min-w-[40px] text-steel hover:text-ink hover:bg-black/[0.05] rounded-lg"
-                              onClick={() => copyToClipboard(virtualAccount.ifsc, 'IFSC Code')}
-                              title="Copy IFSC Code"
-                            >
-                              <Copy className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-
-                          <div className="bg-well border border-black/[0.06] rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="min-w-0 pr-1">
-                              <span className="text-[9px] font-mono uppercase tracking-wider text-steel font-bold block">Bank Name</span>
-                              <span className="font-mono font-semibold text-xs text-ink truncate block">{virtualAccount.bank_name || 'Virtual Banking'}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {virtualAccount.vpa_id && (
-                          <div className="bg-emerald-50 border border-emerald-500/20 rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="min-w-0 pr-2">
-                              <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-700 font-bold flex items-center gap-1 block">
-                                <QrCode className="h-3 w-3" /> UPI VPA
-                              </span>
-                              <span className="font-mono font-semibold text-xs text-emerald-900 truncate block">{virtualAccount.vpa_id}</span>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="min-h-[40px] min-w-[40px] text-emerald-700 hover:bg-emerald-100 rounded-lg shrink-0"
-                              onClick={() => copyToClipboard(virtualAccount.vpa_id!, 'UPI ID')}
-                              title="Copy UPI ID"
-                            >
-                              <Copy className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                  <div className="px-4 pb-3.5 sm:pb-4">
+                    <div className="bg-white/80 border border-black/10 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                      {payoutDetails.payout_method === 'upi' && payoutDetails.upi_id ? (
+                        <>
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">UPI Dest</span>
+                          <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[180px]">{payoutDetails.upi_id}</span>
+                        </>
+                      ) : payoutDetails.payout_method === 'bank' && payoutDetails.bank_account ? (
+                        <>
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">Bank Dest</span>
+                          <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[180px]">{maskAccountNumber(payoutDetails.bank_account)} ({payoutDetails.ifsc || 'NEFT'})</span>
+                        </>
+                      ) : (
+                        <span className="text-[11px] text-slate text-center w-full">Tap Payout Details below to link method</span>
+                      )}
                     </div>
-                  ) : (
-                    <div className="py-4 text-center">
-                      <Loader2 className="h-4 w-4 animate-spin text-cobalt mx-auto mb-1.5" />
-                      <p className="text-[11px] text-steel">Loading settlement details...</p>
-                    </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-            </div>
+              </CreditCardBack>
+            </CreditCardFlipper>
+          </CreditCard>
+          <p className="text-center text-[11px] font-mono text-steel mt-2">
+            Tap card to flip &bull; Active Rail: <span className="text-ink font-semibold">{payoutMethodLabel}</span>
+          </p>
+        </div>
+
+        {/* Sticky Switch Section: Withdraw Funds | Payout Details */}
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+          <div className="sticky top-[3.5rem] md:top-0 z-30 bg-canvas/95 backdrop-blur-md py-2.5 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <TabsList className="grid w-full grid-cols-2 h-11 bg-white border border-black/10 p-1 rounded-xl shadow-xs">
+              <TabsTrigger
+                value="withdraw"
+                className="text-xs sm:text-sm font-semibold rounded-lg transition-colors duration-150 data-[state=active]:bg-obsidian data-[state=active]:text-white"
+              >
+                Withdraw Funds
+              </TabsTrigger>
+              <TabsTrigger
+                value="payout-details"
+                className="text-xs sm:text-sm font-semibold rounded-lg transition-colors duration-150 data-[state=active]:bg-obsidian data-[state=active]:text-white"
+              >
+                Payout Details
+              </TabsTrigger>
+            </TabsList>
           </div>
 
-          {/* Right Column on desktop / First on mobile: Primary Action Tabs */}
-          <div className="order-1 lg:order-2 w-full lg:col-span-7">
-            <Tabs defaultValue="withdraw" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-4 h-11">
-                <TabsTrigger value="withdraw" className="text-xs sm:text-sm font-semibold transition-colors duration-150">
-                  Withdraw Funds
-                </TabsTrigger>
-                <TabsTrigger value="payout-details" className="text-xs sm:text-sm font-semibold transition-colors duration-150">
-                  Payout Details
-                </TabsTrigger>
-              </TabsList>
+          {/* Section 1: Withdraw Funds (Focused solely on withdrawals) */}
+          <TabsContent value="withdraw" className="mt-2 space-y-4">
+            <Card className="overflow-hidden border-black/10">
+              <CardHeader className="border-b border-black/10 py-3.5 px-5 flex flex-row items-center justify-between gap-2 space-y-0">
+                <div>
+                  <CardTitle className="font-display text-lg font-bold text-ink">Withdraw Funds</CardTitle>
+                  <CardDescription className="text-xs text-slate">
+                    Instant UPI payout to your linked destination.
+                  </CardDescription>
+                </div>
+                <Link
+                  to="/creator/withdrawals"
+                  className="group inline-flex items-center gap-1 font-helvetica text-xs font-semibold text-cobalt hover:underline shrink-0"
+                >
+                  <span>Ledger</span>
+                  <ArrowRight className="w-3.5 h-3.5 icon-action-nudge shrink-0" aria-hidden="true" />
+                </Link>
+              </CardHeader>
 
-              {/* Withdraw Tab */}
-              <TabsContent value="withdraw" className="space-y-4">
-                <Card className="overflow-hidden">
-                  <CardHeader className="border-b border-black/10 py-3.5 px-5">
-                    <CardTitle className="font-display text-lg font-bold text-ink">Withdraw Funds</CardTitle>
-                    <CardDescription className="text-xs text-slate">
-                      Enter the amount you wish to transfer to your linked payout method.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-4 sm:p-5">
-                      <div className="space-y-4">
-                        {/* 1. Amount Input */}
-                        <div className="space-y-1.5">
-                          <Label htmlFor="amount" className="text-xs font-semibold text-ink">Withdrawal Amount</Label>
-                          <div className="relative">
-                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-steel text-base">₹</span>
-                            <Input 
-                              id="amount"
-                              type="number"
-                              placeholder="0.00"
-                              value={withdrawalAmount}
-                              onChange={(e) => setWithdrawalAmount(e.target.value)}
-                              step="100"
-                              min="0"
-                              max={walletBalance}
-                              className="pl-8 bg-black/[0.02] border-black/10 focus:bg-white text-ink font-mono font-bold text-base rounded-xl h-11"
-                            />
-                          </div>
-                          
-                          {/* Preset Chips */}
-                          <div className="flex items-center gap-2 pt-1 flex-wrap">
-                            <span className="text-[11px] font-mono text-steel mr-0.5">Quick:</span>
-                            {[500, 1000, 2500].map((preset) => (
-                              <button
-                                key={preset}
-                                type="button"
-                                disabled={preset > walletBalance}
-                                onClick={() => setWithdrawalAmount(String(preset))}
-                                className={`min-h-[38px] px-3 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors duration-150 ${
-                                  preset > walletBalance 
-                                    ? 'border-black/[0.06] bg-black/[0.02] text-steel/50 cursor-not-allowed'
-                                    : 'border-black/10 bg-white hover:bg-black/[0.03] text-ink cursor-pointer'
-                                }`}
-                              >
-                                ₹{preset}
-                              </button>
-                            ))}
-                            <button
-                              type="button"
-                              disabled={walletBalance <= 0}
-                              onClick={() => setWithdrawalAmount(String(Math.floor(walletBalance)))}
-                              className="min-h-[38px] px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-cobalt/25 bg-cobalt/[0.08] text-cobalt hover:bg-cobalt/15 transition-colors duration-150 disabled:opacity-40 cursor-pointer"
-                            >
-                              Max (₹{walletBalance.toFixed(0)})
-                            </button>
-                          </div>
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                {/* 1. Amount Input & Quick Presets */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <Label htmlFor="amount" className="font-semibold text-ink">Withdrawal Amount</Label>
+                    <span className="text-slate">
+                      Available: <strong className="font-mono text-ink tabular-nums">₹{walletBalance.toFixed(2)}</strong>
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-steel text-base">₹</span>
+                    <Input
+                      id="amount"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      value={withdrawalAmount}
+                      onChange={(e) => setWithdrawalAmount(e.target.value)}
+                      step="100"
+                      min="0"
+                      max={walletBalance}
+                      className="pl-8 bg-black/[0.02] border-black/10 focus:bg-white text-ink font-mono font-bold text-base rounded-xl h-11"
+                    />
+                  </div>
 
-                          <div className="flex items-center justify-between text-xs text-slate pt-0.5">
-                            <span>Available for withdrawal:</span>
-                            <span className="font-mono font-bold tabular-nums text-ink">₹{walletBalance.toFixed(2)}</span>
-                          </div>
-                        </div>
-
-                        {/* 2. Destination UPI ID */}
-                        <div className="space-y-1.5">
-                          <Label htmlFor="destUpi" className="text-xs font-semibold text-ink">Destination UPI ID (GPay / PhonePe / Paytm)</Label>
-                          <Input
-                            id="destUpi"
-                            type="text"
-                            placeholder="e.g. yourname@okaxis"
-                            value={destinationUpi || upiId || payoutDetails.upi_id || ''}
-                            onChange={(e) => setDestinationUpi(e.target.value)}
-                            className="bg-black/[0.02] border-black/10 focus:bg-white text-ink font-mono text-xs rounded-xl h-10"
-                          />
-                        </div>
-
-                        {/* 3. JIT Dynamic Tax Breakdown & PAN Card */}
-                        <div className="p-3.5 rounded-xl border border-black/10 bg-black/[0.02] space-y-2.5 text-xs">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-helvetica font-bold text-ink flex items-center gap-1.5">
-                              <ShieldCheck className="w-3.5 h-3.5 text-cobalt" />
-                              Tax Deduction at Source (TDS)
-                            </span>
-                            {panVerified ? (
-                              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-500/25 text-emerald-700">
-                                1% Standard TDS
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-500/25 text-amber-800">
-                                20% Section 206AA
-                              </span>
-                            )}
-                          </div>
-
-                          {!panVerified ? (
-                            <div className="p-2.5 bg-amber-50 border border-amber-500/25 rounded-lg space-y-2 text-amber-900">
-                              <p className="text-[11px] leading-relaxed">
-                                <strong>Save 19% Tax!</strong> Under Indian Income Tax Section 206AA, withdrawals without a PAN attract a <strong>20% penalty TDS</strong>. Verify your PAN now to pay only <strong>1% TDS</strong> and keep an extra <strong className="tabular-nums">₹{((parseFloat(withdrawalAmount) || 0) * 0.19).toFixed(2)}</strong>!
-                              </p>
-                              <div className="flex flex-col sm:flex-row gap-2">
-                                <Input
-                                  placeholder="ABCDE1234F"
-                                  maxLength={10}
-                                  value={panInput}
-                                  onChange={(e) => setPanInput(e.target.value.toUpperCase())}
-                                  className="h-10 bg-white border-amber-500/30 uppercase font-mono tracking-wider"
-                                />
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  disabled={verifyingPan || panInput.length !== 10}
-                                  onClick={handleVerifyPan}
-                                  className="min-h-[44px] sm:min-h-[40px] bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 shrink-0"
-                                >
-                                  {verifyingPan ? <Loader2 className="w-3 h-3 animate-spin" /> : "Verify & Save 19%"}
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="p-2 bg-emerald-50 border border-emerald-500/25 rounded-lg flex items-center gap-2 text-emerald-900 text-[11px]">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                              <span>PAN Verified ({panInput.slice(0, 2)}••••{panInput.slice(-2)}). 1% Section 194S rate applied.</span>
-                            </div>
-                          )}
-
-                          {/* Live Math Breakdown */}
-                          <div className="pt-2 border-t border-black/10 space-y-1 text-[11px] text-slate font-mono">
-                            <div className="flex justify-between">
-                              <span>Gross Amount:</span>
-                              <span className="font-bold text-ink tabular-nums">₹{(parseFloat(withdrawalAmount) || 0).toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between text-rose-700">
-                              <span>TDS ({panVerified ? '1% Sec 194S' : '20% Sec 206AA'}):</span>
-                              <span className="tabular-nums">-₹{((parseFloat(withdrawalAmount) || 0) * (panVerified ? 0.01 : 0.20)).toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between font-bold text-emerald-700 text-xs pt-1 border-t border-black/10">
-                              <span>Net Credited to UPI:</span>
-                              <span className="tabular-nums">₹{((parseFloat(withdrawalAmount) || 0) * (panVerified ? 0.99 : 0.80)).toFixed(2)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <Button
-                          variant="creator"
-                          onClick={() => {
-                            if (!panVerified) {
-                              setShowPanModal(true);
-                            } else {
-                              setShowWithdrawalConfirm(true);
-                            }
-                          }}
-                          disabled={!withdrawalAmount || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > walletBalance}
-                          className="w-full h-10 text-xs sm:text-sm"
-                        >
-                          <Send className="h-4 w-4 mr-2" />
-                          {panVerified ? "Proceed to Confirm Withdrawal" : "Verify PAN & Proceed to Payout"}
-                        </Button>
-                      </div>
-                  </CardContent>
-                </Card>
-
-                {/* Docked Recent Withdrawals list */}
-                {withdrawalHistory.length > 0 && (
-                  <Card className="overflow-hidden">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-black/10 py-2.5 px-4">
-                      <div>
-                        <CardTitle className="text-sm font-bold text-ink">Recent Withdrawals</CardTitle>
-                        <CardDescription className="text-[11px] text-steel">
-                          Last 10 withdrawal transactions
-                        </CardDescription>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => loadWalletData(false)}
-                        disabled={refreshingHistory}
-                        className="h-7 w-7 text-steel hover:text-ink rounded-lg"
-                        title="Refresh history"
+                  <div className="flex items-center gap-2 pt-1 flex-wrap">
+                    {[500, 1000, 2500].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        disabled={preset > walletBalance}
+                        onClick={() => setWithdrawalAmount(String(preset))}
+                        className={`min-h-[38px] px-3 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors duration-150 ${
+                          preset > walletBalance
+                            ? 'border-black/[0.06] bg-black/[0.02] text-steel/50 cursor-not-allowed'
+                            : 'border-black/10 bg-white hover:bg-black/[0.03] text-ink cursor-pointer'
+                        }`}
                       >
-                        {refreshingHistory ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5" />
-                        )}
-                      </Button>
-                    </CardHeader>
-                    <CardContent className="p-3">
-                      <div className="max-h-[220px] overflow-y-auto pr-1 space-y-2">
-                        {withdrawalHistory.map((withdrawal) => (
-                          <div key={withdrawal.id} className="flex items-center justify-between p-2.5 sm:p-3 border border-black/10 bg-black/[0.02] hover:bg-black/[0.04] rounded-xl transition-colors duration-150">
-                            <div className="flex-1 min-w-0 pr-2">
-                              <p className="font-mono font-bold tabular-nums text-ink text-xs sm:text-sm">₹{withdrawal.amount.toFixed(2)}</p>
-                              <p className="text-[10px] sm:text-[11px] text-slate capitalize mt-0.5 truncate">
-                                {withdrawal.type} • {new Date(withdrawal.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold border ${
-                                withdrawal.status === 'success' ? 'bg-emerald-50 text-emerald-700 border-emerald-500/25' :
-                                withdrawal.status === 'pending' ? 'bg-amber-50 text-amber-800 border-amber-500/25' :
-                                withdrawal.status === 'reverted' ? 'bg-black/[0.04] text-ink border-black/10' :
-                                'bg-rose-50 text-rose-700 border-rose-500/25'
-                              }`}>
-                                {withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1)}
-                              </span>
-                              {withdrawal.utr && (
-                                <p className="hidden sm:block text-[10px] font-mono text-steel">UTR: {withdrawal.utr.slice(-6)}</p>
-                              )}
-                                {withdrawal.status === 'failed' && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-7 w-7 text-cobalt hover:bg-cobalt/10 rounded-lg"
-                                  onClick={() => handleRevertWithdrawal(withdrawal.id)}
-                                  disabled={revertingId === withdrawal.id}
-                                  title="Revert to wallet"
-                                >
-                                  {revertingId === withdrawal.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        ₹{preset}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={walletBalance <= 0}
+                      onClick={() => setWithdrawalAmount(String(Math.floor(walletBalance)))}
+                      className="min-h-[38px] px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-cobalt/25 bg-cobalt/[0.08] text-cobalt hover:bg-cobalt/15 transition-colors duration-150 disabled:opacity-40 cursor-pointer"
+                    >
+                      Max (₹{walletBalance.toFixed(0)})
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Destination Summary (configured via Payout Details tab) */}
+                {hasSavedPayoutMethod ? (
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-black/10 bg-black/[0.02] text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">Destination</span>
+                      <span className="font-mono font-semibold text-ink truncate block">
+                        {payoutDetails.payout_method === 'upi'
+                          ? payoutDetails.upi_id
+                          : `${maskAccountNumber(payoutDetails.bank_account)} (${payoutDetails.ifsc || 'BANK'})`}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('payout-details')}
+                      className="text-xs font-semibold text-cobalt hover:underline shrink-0 cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-amber-500/25 bg-amber-50/70 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-amber-800 block">Destination</span>
+                      <span className="font-semibold text-amber-950 block">
+                        No payout method saved yet
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('payout-details')}
+                      className="group inline-flex items-center gap-1 text-xs font-semibold text-cobalt hover:underline shrink-0 cursor-pointer"
+                    >
+                      <span>Add Payout Details</span>
+                      <ArrowRight className="w-3.5 h-3.5 icon-action-nudge shrink-0" aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-              </TabsContent>
 
-              {/* Payout Details Tab */}
-              <TabsContent value="payout-details">
-                <Card className="overflow-hidden">
-                  <CardHeader className="border-b border-black/10 py-3.5 px-5">
-                    <CardTitle className="font-display text-lg font-bold text-ink">Payout Details</CardTitle>
-                    <CardDescription className="text-xs text-slate">
-                      {payoutDetails.payout_method 
-                        ? `Current disbursement method: ${payoutDetails.payout_method.toUpperCase()}`
-                        : 'Configure your bank account or UPI ID for seamless payouts.'
-                      }
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-4 sm:p-5">
-                    {!editingPayoutDetails ? (
-                      // View Payout Details
-                      <div className="space-y-4">
-                        {payoutDetails.payout_method ? (
-                          <>
-                            {/* Status Indicator */}
-                            <div className="flex items-center gap-2.5 p-3.5 bg-emerald-50 rounded-xl border border-emerald-500/25">
-                              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                              <div>
-                                <span className="text-emerald-800 font-bold text-xs sm:text-sm block">
-                                  {verifiedPayoutDetails ? 'Payout Method Verified & Active' : 'Details Saved'}
-                                </span>
-                                <span className="text-emerald-700 text-[11px] block mt-0.5">Disbursements will be routed to this destination.</span>
-                              </div>
-                            </div>
+                {/* 3. Clean TDS & Net Credit Summary */}
+                <div className="p-3 rounded-xl border border-black/10 bg-well space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate">
+                      TDS ({panVerified ? '1% Sec 194S' : '20% Sec 206AA'})
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {!panVerified && (
+                        <button
+                          type="button"
+                          onClick={() => setShowPanModal(true)}
+                          className="text-[11px] font-semibold text-cobalt hover:underline cursor-pointer"
+                        >
+                          Verify PAN (1%)
+                        </button>
+                      )}
+                      <span className="font-mono text-rose-700 tabular-nums">-₹{tdsAmount.toFixed(2)}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between font-bold text-ink pt-1.5 border-t border-black/10">
+                    <span>Net Credited</span>
+                    <span className="font-mono text-emerald-700 text-sm tabular-nums">₹{netPayoutAmount.toFixed(2)}</span>
+                  </div>
+                </div>
 
-                            {/* Display Details */}
-                            {payoutDetails.payout_method === 'upi' ? (
-                              <div className="p-3.5 bg-black/[0.03] border border-black/[0.06] rounded-xl">
-                                <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">UPI ID</p>
-                                <p className="text-sm sm:text-base font-bold text-ink font-mono break-all">{payoutDetails.upi_id}</p>
-                              </div>
-                            ) : (
-                              <div className="space-y-2.5">
-                                <div className="p-3.5 bg-black/[0.03] border border-black/[0.06] rounded-xl">
-                                  <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">Account Number</p>
-                                  <p className="text-sm sm:text-base font-bold text-ink font-mono">{payoutDetails.bank_account}</p>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                  <div className="p-3 bg-black/[0.03] border border-black/[0.06] rounded-xl">
-                                    <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">IFSC Code</p>
-                                    <p className="text-xs sm:text-sm font-bold text-ink font-mono">{payoutDetails.ifsc}</p>
-                                  </div>
-                                  <div className="p-3 bg-black/[0.03] border border-black/[0.06] rounded-xl">
-                                    <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">Account Holder</p>
-                                    <p className="text-xs sm:text-sm font-bold text-ink truncate">{payoutDetails.account_holder_name}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
+                <Button
+                  variant="creator"
+                  onClick={() => {
+                    if (!hasSavedPayoutMethod) {
+                      toast({
+                        title: 'Payout Details Required',
+                        description: 'Add your UPI ID or bank account in Payout Details to withdraw funds.',
+                        variant: 'destructive',
+                      });
+                      handleTabChange('payout-details');
+                      return;
+                    }
+                    if (!panVerified) {
+                      setShowPanModal(true);
+                    } else {
+                      setShowWithdrawalConfirm(true);
+                    }
+                  }}
+                  disabled={!withdrawalAmount || parsedAmount <= 0 || parsedAmount > walletBalance}
+                  className="w-full h-11 text-xs sm:text-sm"
+                >
+                  <Send className="h-4 w-4 mr-2" />
+                  {!hasSavedPayoutMethod
+                    ? 'Add Payout Details to Withdraw'
+                    : panVerified
+                      ? `Withdraw ₹${parsedAmount.toFixed(0)}`
+                      : 'Verify PAN & Withdraw'}
+                </Button>
+              </CardContent>
+            </Card>
 
-                            <Button 
-                              variant="outline"
-                              className="w-full h-9 text-xs"
-                              onClick={() => setEditingPayoutDetails(true)}
-                            >
-                              <Edit2 className="h-3.5 w-3.5 mr-2 text-steel" />
-                              Update Payout Details
-                            </Button>
-                          </>
-                        ) : (
-                          <div className="p-5 bg-amber-50 rounded-xl border border-amber-500/25 text-center">
-                            <p className="text-amber-900 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 mb-2">
-                              <AlertCircle className="h-4 w-4 text-amber-600" />
-                              No payout method configured yet
-                            </p>
-                            <p className="text-xs text-amber-800/80 mb-3 max-w-sm mx-auto">
-                              Add your UPI ID or bank account details to enable withdrawals.
-                            </p>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setEditingPayoutDetails(true)}
-                              className="border-amber-500/30 bg-white hover:bg-amber-50 text-amber-900 text-xs h-9"
-                            >
-                              Add Payout Details
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      // Edit Payout Details Form
-                      <div className="space-y-4">
-                        <div className="flex gap-2 mb-3 p-1 bg-black/[0.04] rounded-xl border border-black/10 w-fit">
-                          <button 
-                            type="button"
-                            onClick={() => {
-                              setPayoutMethod('upi');
-                              setBankAccount('');
-                              setIfsc('');
-                              setAccountHolderName('');
-                            }}
-                            className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-colors duration-150 ${
-                              payoutMethod === 'upi'
-                                ? 'bg-white text-ink border border-black/10 font-bold'
-                                : 'text-slate hover:text-ink'
-                            }`}
-                          >
-                            UPI ID
-                          </button>
-                          <button 
-                            type="button"
-                            onClick={() => {
-                              setPayoutMethod('bank');
-                              setUpiId('');
-                            }}
-                            className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-colors duration-150 ${
-                              payoutMethod === 'bank'
-                                ? 'bg-white text-ink border border-black/10 font-bold'
-                                : 'text-slate hover:text-ink'
-                            }`}
-                          >
-                            Bank Account
-                          </button>
+            {/* Compact Recovery Action only when a failed withdrawal exists */}
+            {failedWithdrawals.length > 0 && (
+              <div className="p-3.5 rounded-2xl border border-rose-500/25 bg-rose-50/70 space-y-2">
+                <p className="text-xs font-semibold text-rose-900">Failed Withdrawals Available to Revert</p>
+                {failedWithdrawals.map((w) => (
+                  <div key={w.id} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-bold text-rose-800">₹{w.amount.toFixed(2)}</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={revertingId === w.id}
+                      onClick={() => handleRevertWithdrawal(w.id)}
+                      className="h-8 text-xs border-rose-300 bg-white text-rose-700 hover:bg-rose-50"
+                    >
+                      {revertingId === w.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                      ) : (
+                        <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                      )}
+                      Revert to Wallet
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Section 2: Payout Details (Focused solely on payout method & on-chain rail) */}
+          <TabsContent value="payout-details" className="mt-2 space-y-4">
+            <Card className="overflow-hidden border-black/10">
+              <CardHeader className="border-b border-black/10 py-3.5 px-5">
+                <CardTitle className="font-display text-lg font-bold text-ink">Payout Details</CardTitle>
+                <CardDescription className="text-xs text-slate">
+                  {payoutDetails.payout_method
+                    ? `Current disbursement method: ${payoutDetails.payout_method.toUpperCase()}`
+                    : 'Configure your UPI ID or bank account for disbursements.'}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                {!editingPayoutDetails ? (
+                  <div className="space-y-4">
+                    {payoutDetails.payout_method ? (
+                      <>
+                        <div className="flex items-center gap-2.5 p-3 bg-emerald-50 rounded-xl border border-emerald-500/25">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                          <span className="text-emerald-800 font-semibold text-xs sm:text-sm">
+                            {verifiedPayoutDetails ? 'Payout Method Verified & Active' : 'Payout Method Saved'}
+                          </span>
                         </div>
 
-                        {payoutMethod === 'upi' ? (
-                          <div className="space-y-1.5">
-                            <Label htmlFor="upi-id" className="text-xs font-semibold text-ink">UPI ID</Label>
-                            <Input 
-                              id="upi-id"
-                              placeholder="yourname@okhdfcbank"
-                              value={upiId}
-                              onChange={(e) => setUpiId(e.target.value)}
-                              className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-10"
-                            />
-                            <p className="text-[11px] text-steel">Format: username@bankname (e.g. 9876543210@paytm)</p>
+                        {payoutDetails.payout_method === 'upi' ? (
+                          <div className="p-3.5 bg-black/[0.03] border border-black/[0.06] rounded-xl">
+                            <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">UPI ID</p>
+                            <p className="text-sm sm:text-base font-bold text-ink font-mono break-all">{payoutDetails.upi_id}</p>
                           </div>
                         ) : (
                           <div className="space-y-2.5">
-                            <div className="space-y-1.5">
-                              <Label htmlFor="account" className="text-xs font-semibold text-ink">Bank Account Number</Label>
-                              <Input 
-                                id="account"
-                                placeholder="Enter 9-18 digit account number"
-                                value={bankAccount}
-                                onChange={(e) => setBankAccount(e.target.value)}
-                                className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-10"
-                              />
+                            <div className="p-3.5 bg-black/[0.03] border border-black/[0.06] rounded-xl">
+                              <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">Account Number</p>
+                              <p className="text-sm sm:text-base font-bold text-ink font-mono">{payoutDetails.bank_account}</p>
                             </div>
-                            <div className="space-y-1.5">
-                              <Label htmlFor="ifsc" className="text-xs font-semibold text-ink">IFSC Code</Label>
-                              <Input 
-                                id="ifsc"
-                                placeholder="HDFC0001234"
-                                value={ifsc}
-                                onChange={(e) => setIfsc(e.target.value.toUpperCase())}
-                                maxLength={11}
-                                className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-10 uppercase font-mono"
-                              />
-                              <p className="text-[11px] text-steel">11 character alphanumeric code</p>
-                            </div>
-                            <div className="space-y-1.5">
-                              <Label htmlFor="holder" className="text-xs font-semibold text-ink">Account Holder Name</Label>
-                              <Input 
-                                id="holder"
-                                placeholder="As registered with your bank"
-                                value={accountHolderName}
-                                onChange={(e) => setAccountHolderName(e.target.value)}
-                                className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-10"
-                              />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div className="p-3 bg-black/[0.03] border border-black/[0.06] rounded-xl">
+                                <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">IFSC Code</p>
+                                <p className="text-xs sm:text-sm font-bold text-ink font-mono">{payoutDetails.ifsc}</p>
+                              </div>
+                              <div className="p-3 bg-black/[0.03] border border-black/[0.06] rounded-xl">
+                                <p className="text-[10px] font-mono uppercase tracking-wider text-steel font-bold mb-0.5">Account Holder</p>
+                                <p className="text-xs sm:text-sm font-bold text-ink truncate">{payoutDetails.account_holder_name}</p>
+                              </div>
                             </div>
                           </div>
                         )}
 
-                        <div className="flex gap-2.5 pt-3">
-                          <Button 
-                            variant="ink"
-                            onClick={handleSavePayoutDetails}
-                            disabled={withdrawalLoading}
-                            className="flex-1 h-9 text-xs"
-                          >
-                            {withdrawalLoading ? (
-                              <>
-                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                Saving Details...
-                              </>
-                            ) : (
-                              'Save Details'
-                            )}
-                          </Button>
-                          <Button 
-                            variant="outline"
-                            onClick={() => setEditingPayoutDetails(false)}
-                            disabled={withdrawalLoading}
-                            className="h-9 text-xs"
-                          >
-                            Cancel
-                          </Button>
+                        <Button
+                          variant="outline"
+                          className="w-full h-10 text-xs"
+                          onClick={() => {
+                            if (payoutDetails.payout_method === 'upi') {
+                              setPayoutMethod('upi');
+                              setUpiId(payoutDetails.upi_id || '');
+                            } else if (payoutDetails.payout_method === 'bank') {
+                              setPayoutMethod('bank');
+                              setBankAccount(payoutDetails.bank_account || '');
+                              setIfsc(payoutDetails.ifsc || '');
+                              setAccountHolderName(payoutDetails.account_holder_name || '');
+                            }
+                            setEditingPayoutDetails(true);
+                          }}
+                        >
+                          <Edit2 className="h-3.5 w-3.5 mr-2 text-steel" />
+                          Update Payout Details
+                        </Button>
+                      </>
+                    ) : (
+                      <div className="p-5 bg-amber-50 rounded-xl border border-amber-500/25 text-center space-y-2.5">
+                        <p className="text-amber-900 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2">
+                          <AlertCircle className="h-4 w-4 text-amber-600" />
+                          No payout method configured yet
+                        </p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setEditingPayoutDetails(true)}
+                          className="border-amber-500/30 bg-white hover:bg-amber-50 text-amber-900 text-xs h-10"
+                        >
+                          Add Payout Details
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex gap-2 p-1 bg-black/[0.04] rounded-xl border border-black/10 w-fit">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayoutMethod('upi');
+                          setBankAccount('');
+                          setIfsc('');
+                          setAccountHolderName('');
+                        }}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                          payoutMethod === 'upi'
+                            ? 'bg-white text-ink border border-black/10 font-bold'
+                            : 'text-slate hover:text-ink'
+                        }`}
+                      >
+                        UPI ID
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayoutMethod('bank');
+                          setUpiId('');
+                        }}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                          payoutMethod === 'bank'
+                            ? 'bg-white text-ink border border-black/10 font-bold'
+                            : 'text-slate hover:text-ink'
+                        }`}
+                      >
+                        Bank Account
+                      </button>
+                    </div>
+
+                    {payoutMethod === 'upi' ? (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="upi-id" className="text-xs font-semibold text-ink">UPI ID</Label>
+                        <Input
+                          id="upi-id"
+                          placeholder="yourname@okhdfcbank"
+                          value={upiId}
+                          onChange={(e) => setUpiId(e.target.value)}
+                          className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-11 font-mono"
+                        />
+                        <p className="text-[11px] text-steel">Format: username@bankname (e.g. 9876543210@paytm)</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="account" className="text-xs font-semibold text-ink">Bank Account Number</Label>
+                          <Input
+                            id="account"
+                            inputMode="numeric"
+                            placeholder="Enter 9-18 digit account number"
+                            value={bankAccount}
+                            onChange={(e) => setBankAccount(e.target.value)}
+                            className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-11 font-mono"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="ifsc" className="text-xs font-semibold text-ink">IFSC Code</Label>
+                          <Input
+                            id="ifsc"
+                            placeholder="HDFC0001234"
+                            value={ifsc}
+                            onChange={(e) => setIfsc(e.target.value.toUpperCase())}
+                            maxLength={11}
+                            className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-11 uppercase font-mono"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="holder" className="text-xs font-semibold text-ink">Account Holder Name</Label>
+                          <Input
+                            id="holder"
+                            placeholder="As registered with your bank"
+                            value={accountHolderName}
+                            onChange={(e) => setAccountHolderName(e.target.value)}
+                            className="bg-black/[0.02] border-black/10 focus:bg-white text-ink rounded-xl text-sm h-11"
+                          />
                         </div>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          </div>
-        </div>
+
+                    <div className="flex gap-2.5 pt-2">
+                      <Button
+                        variant="ink"
+                        onClick={handleSavePayoutDetails}
+                        disabled={withdrawalLoading}
+                        className="flex-1 h-10 text-xs"
+                      >
+                        {withdrawalLoading ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          'Save Payout Details'
+                        )}
+                      </Button>
+                      {payoutDetails.payout_method && (
+                        <Button
+                          variant="outline"
+                          onClick={() => setEditingPayoutDetails(false)}
+                          disabled={withdrawalLoading}
+                          className="h-10 text-xs"
+                        >
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Compact Base L2 Smart Account reference row */}
+                {virtualAccount?.account_number && (
+                  <div className="pt-3 border-t border-black/10 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">
+                        Base L2 Smart Account
+                      </span>
+                      <span className="font-mono text-xs text-ink truncate block">
+                        {virtualAccount.account_number}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-steel hover:text-ink"
+                        onClick={() => copyToClipboard(virtualAccount.account_number, 'Smart Account Address')}
+                        title="Copy address"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      {virtualAccount.account_number.startsWith('0x') && (
+                        <a
+                          href={`https://sepolia.basescan.org/address/${virtualAccount.account_number}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-cobalt hover:bg-cobalt/[0.08]"
+                          title="View on BaseScan"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
         {/* Withdrawal Confirmation Dialog */}
         <AlertDialog open={showWithdrawalConfirm} onOpenChange={setShowWithdrawalConfirm}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Confirm Instant UPI Withdrawal</AlertDialogTitle>
+              <AlertDialogTitle>
+                {payoutDetails.payout_method === 'bank'
+                  ? 'Confirm Instant Bank Withdrawal'
+                  : 'Confirm Instant UPI Withdrawal'}
+              </AlertDialogTitle>
               <AlertDialogDescription asChild>
                 <div className="space-y-3 text-xs text-slate">
                   <p>
-                    Please review your withdrawal breakdown before funds are disbursed directly to your UPI ID:
+                    Please review your withdrawal breakdown before funds are disbursed to your linked payout method:
                   </p>
                   <div className="p-3 bg-black/[0.03] border border-black/10 rounded-xl space-y-1.5 font-mono">
                     <div className="flex justify-between">
@@ -1141,11 +1040,18 @@ export default function CreatorWallet() {
                       <span className="tabular-nums">-₹{(parseFloat(withdrawalAmount || '0') * (panVerified ? 0.01 : 0.20)).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between font-bold text-emerald-700 pt-1 border-t border-black/10 text-sm">
-                      <span>Net Transferred to UPI:</span>
+                      <span>
+                        {payoutDetails.payout_method === 'bank' ? 'Net Transferred to Bank:' : 'Net Transferred to UPI:'}
+                      </span>
                       <span className="tabular-nums">₹{(parseFloat(withdrawalAmount || '0') * (panVerified ? 0.99 : 0.80)).toFixed(2)}</span>
                     </div>
                     <div className="pt-1 text-[11px] text-slate font-sans break-all">
-                      Target UPI: <strong className="font-mono text-ink">{destinationUpi || upiId || payoutDetails.upi_id || 'creator@upi'}</strong>
+                      Destination:{' '}
+                      <strong className="font-mono text-ink">
+                        {payoutDetails.payout_method === 'bank'
+                          ? `${maskAccountNumber(payoutDetails.bank_account)} (${payoutDetails.ifsc || 'BANK'})`
+                          : payoutDetails.upi_id || 'Not configured'}
+                      </strong>
                     </div>
                   </div>
                 </div>

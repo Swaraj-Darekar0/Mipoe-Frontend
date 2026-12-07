@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Analytics01Icon,
-  ArrowDown01Icon,
   CompassIcon,
   DashboardSquare01Icon,
   LockIcon,
@@ -13,12 +12,11 @@ import {
   MenuTwoLineIcon,
   ScissorIcon,
   SentIcon,
-  Settings02Icon,
   SparklesIcon,
   Store01Icon,
-  User03Icon,
   Wallet01Icon,
 } from '@hugeicons/core-free-icons';
+import { ReceiptText } from 'lucide-react';
 import { fetchCreatorProfile, CreatorProfile as ApiCreatorProfile, logout as logoutApi, getUserId } from '@/lib/api';
 import {
   Sheet,
@@ -85,15 +83,6 @@ export const CreatorSidebarContent: React.FC<CreatorSidebarContentProps> = ({ on
   const [user, setUser] = useState<ApiCreatorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const location = useLocation();
-  const isSettingsActive = ['/creator/profile', '/creator/withdrawals', '/creator/store'].includes(location.pathname);
-  const [settingsOpen, setSettingsOpen] = useState(isSettingsActive);
-
-  useEffect(() => {
-    if (isSettingsActive) {
-      setSettingsOpen(true);
-    }
-  }, [isSettingsActive]);
 
   useEffect(() => {
     let isMounted = true;
@@ -183,6 +172,14 @@ export const CreatorSidebarContent: React.FC<CreatorSidebarContentProps> = ({ on
           >
             Wallet &amp; Payouts
           </NavLink>
+          <NavLink
+            to="/creator/withdrawals"
+            icon={<ReceiptText className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />}
+            onClick={onNavigate}
+            badge={guestLockBadge}
+          >
+            Withdrawal Ledger
+          </NavLink>
         </div>
 
         <div className="mt-2 mb-1 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
@@ -239,69 +236,6 @@ export const CreatorSidebarContent: React.FC<CreatorSidebarContentProps> = ({ on
           >
             My Storefront
           </NavLink>
-        </div>
-
-        {/* Inline Sidebar Settings Drawer */}
-        <div className="mt-2">
-          <button
-            type="button"
-            aria-expanded={settingsOpen}
-            onClick={() => setSettingsOpen((prev) => !prev)}
-            className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13.5px] font-helvetica transition-colors duration-150 cursor-pointer ${
-              isSettingsActive
-                ? 'bg-creator-pink/15 text-ink font-semibold'
-                : 'text-slate font-medium hover:bg-black/[0.03] hover:text-ink'
-            }`}
-          >
-            <span className="flex items-center gap-3 min-w-0">
-              <HugeiconsIcon
-                icon={Settings02Icon}
-                size={18}
-                strokeWidth={1.8}
-                className={`shrink-0 transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
-                  settingsOpen ? 'rotate-45 text-cobalt' : 'text-steel'
-                }`}
-                aria-hidden="true"
-              />
-              <span className="truncate">Settings</span>
-            </span>
-            <HugeiconsIcon
-              icon={ArrowDown01Icon}
-              size={15}
-              strokeWidth={1.8}
-              className={`shrink-0 text-steel transition-transform duration-300 [transition-timing-function:var(--ease-in-out)] ${
-                settingsOpen ? 'rotate-180 text-ink' : ''
-              }`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <div
-            className="inline-drawer-grid"
-            data-open={settingsOpen ? 'true' : 'false'}
-            aria-hidden={!settingsOpen}
-          >
-            <div className="inline-drawer-inner">
-              <div className="pl-3 mt-1 mb-2 flex flex-col gap-1 border-l border-black/10 ml-4">
-                <NavLink
-                  to="/creator/profile"
-                  icon={<HugeiconsIcon icon={User03Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-                  onClick={onNavigate}
-                  badge={guestLockBadge}
-                >
-                  Profile &amp; Socials
-                </NavLink>
-                <NavLink
-                  to="/creator/withdrawals"
-                  icon={<HugeiconsIcon icon={Wallet01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-                  onClick={onNavigate}
-                  badge={guestLockBadge}
-                >
-                  Withdrawal Ledger
-                </NavLink>
-              </div>
-            </div>
-          </div>
         </div>
       </nav>
 

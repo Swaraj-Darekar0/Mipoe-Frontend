@@ -13,6 +13,8 @@ const AuthLayout = ({
 }: AuthLayoutProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasTriggeredEnded = useRef(false);
+  const onVideoEndedRef = useRef(onVideoEnded);
+  onVideoEndedRef.current = onVideoEnded;
 
   // Trigger video playback strictly on confirmed successful sign-in / registration
   useEffect(() => {
@@ -34,7 +36,7 @@ const AuthLayout = ({
       const mobileTimer = setTimeout(() => {
         if (!hasTriggeredEnded.current) {
           hasTriggeredEnded.current = true;
-          onVideoEnded?.();
+          onVideoEndedRef.current?.();
         }
       }, 400);
       return () => clearTimeout(mobileTimer);
@@ -50,7 +52,7 @@ const AuthLayout = ({
         autoAdvanceTimer = setTimeout(() => {
           if (!hasTriggeredEnded.current) {
             hasTriggeredEnded.current = true;
-            onVideoEnded?.();
+            onVideoEndedRef.current?.();
           }
         }, 1200);
       });
@@ -60,7 +62,7 @@ const AuthLayout = ({
     const fallbackTimer = setTimeout(() => {
       if (!hasTriggeredEnded.current) {
         hasTriggeredEnded.current = true;
-        onVideoEnded?.();
+        onVideoEndedRef.current?.();
       }
     }, 4500);
 
@@ -71,13 +73,13 @@ const AuthLayout = ({
         video.pause();
       }
     };
-  }, [isSuccessVideoPlaying, onVideoEnded]);
+  }, [isSuccessVideoPlaying]);
 
   const handleEnded = () => {
     // Only proceed if success state is still valid and not already navigated
     if (isSuccessVideoPlaying && !hasTriggeredEnded.current) {
       hasTriggeredEnded.current = true;
-      onVideoEnded?.();
+      onVideoEndedRef.current?.();
     }
   };
 

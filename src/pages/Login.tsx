@@ -207,6 +207,7 @@ const Login = () => {
         });
 
         const { data: { session: refreshedSession } } = await supabase.auth.refreshSession();
+        const tokenToSync = refreshedSession?.access_token || activeSession.access_token;
         const response = await syncGoogleUser(tokenToSync, roleFromQuery);
 
         if (response.role_mismatch) {
@@ -223,7 +224,7 @@ const Login = () => {
         }
 
         if (response.user_id && response.role) {
-          setAuthTokens(response.user_id, response.role);
+          setAuthTokens(response.user_id, response.role, response.access_token || response.token);
         }
         preloadPostLoginRoutes();
 
@@ -363,7 +364,7 @@ const Login = () => {
       }
 
       if (response.user_id && response.role) {
-        setAuthTokens(response.user_id, response.role);
+        setAuthTokens(response.user_id, response.role, response.access_token || response.token);
       }
       preloadPostLoginRoutes();
 
@@ -483,7 +484,7 @@ const Login = () => {
     try {
       const response = await syncGoogleUser(roleMismatchData.token, roleMismatchData.requestedRole, confirmedRole);
       if (response.user_id && response.role) {
-        setAuthTokens(response.user_id, response.role);
+        setAuthTokens(response.user_id, response.role, response.access_token || response.token);
       }
       preloadPostLoginRoutes();
 

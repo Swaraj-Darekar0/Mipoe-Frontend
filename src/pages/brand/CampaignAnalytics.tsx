@@ -37,6 +37,18 @@ import { ReelPlayFrame } from "../../components/brand/ReelPlayFrame";
 import { ReelMetricsPanel } from "../../components/brand/ReelMetricsPanel";
 import { Textarea } from "../../components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/popover";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../../components/ui/sheet";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  ArrowRight02Icon,
+  Coins01Icon,
+  CrownIcon,
+  EyeIcon,
+  LinkSquare02Icon,
+  PlayIcon,
+  Target01Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import {
   Table,
   TableHeader,
@@ -89,7 +101,8 @@ const CampaignAnalytics = () => {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Content Verification Dashboard states
-  const [activeTab, setActiveTab] = useState<"statistics" | "verification">("statistics");
+  const [activeTab, setActiveTab] = useState<"statistics" | "verification" | "settings">("statistics");
+  const [mobileClipSheetOpen, setMobileClipSheetOpen] = useState(false);
   const [clipsData, setClipsData] = useState<{
     accepted_clips: ClipData[];
     submitted_clips: ClipData[];
@@ -496,44 +509,36 @@ const CampaignAnalytics = () => {
     ? "Rejected"
     : "Pending Review";
 
-  // Rank badge styling helper for Top Performing Clips
+  // Rank badge styling helper for Top Performing Clips (unified Swiss monochrome + #1 gold crown)
   const getRankBadgeInfo = (index: number) => {
     switch (index) {
       case 0:
         return {
           label: "Rank #1",
           Icon: Crown,
-          badgeStyle: "bg-amber-50 text-amber-800 border-amber-200/80 shadow-xs",
-          cardBorder: "border-zinc-200/80 bg-white hover:border-amber-300/70",
-          avatarBg: "bg-amber-100 text-amber-800 border border-amber-200",
-          accentColor: "text-amber-600",
+          badgeStyle: "bg-amber-50 text-amber-800 border-amber-500/30",
+          cardBorder: "border-black/10 bg-white",
+          avatarBg: "bg-ink text-white border border-ink",
+          accentColor: "text-amber-700",
         };
       case 1:
-        return {
-          label: "Rank #2",
-          Icon: Medal,
-          badgeStyle: "bg-slate-100 text-slate-700 border-slate-200/80 shadow-xs",
-          cardBorder: "border-zinc-200/80 bg-white hover:border-slate-300",
-          avatarBg: "bg-slate-100 text-slate-700 border border-slate-200",
-          accentColor: "text-slate-600",
-        };
       case 2:
         return {
-          label: "Rank #3",
+          label: `Rank #${index + 1}`,
           Icon: Medal,
-          badgeStyle: "bg-orange-50 text-orange-800 border-orange-200/80 shadow-xs",
-          cardBorder: "border-zinc-200/80 bg-white hover:border-orange-300/70",
-          avatarBg: "bg-orange-100 text-orange-800 border border-orange-200",
-          accentColor: "text-orange-600",
+          badgeStyle: "bg-black/[0.04] text-charcoal border-black/10",
+          cardBorder: "border-black/10 bg-white",
+          avatarBg: "bg-black/[0.04] text-ink border border-black/10",
+          accentColor: "text-ink",
         };
       default:
         return {
           label: `Rank #${index + 1}`,
           Icon: Medal,
-          badgeStyle: "bg-gray-100 text-gray-700 border-gray-200 shadow-xs",
-          cardBorder: "border-zinc-200/80 bg-white",
-          avatarBg: "bg-gray-100 text-gray-700 border border-gray-200",
-          accentColor: "text-gray-600",
+          badgeStyle: "bg-black/[0.03] text-slate border-black/10",
+          cardBorder: "border-black/10 bg-white",
+          avatarBg: "bg-black/[0.03] text-slate border border-black/10",
+          accentColor: "text-slate",
         };
     }
   };
@@ -654,68 +659,102 @@ const CampaignAnalytics = () => {
         />
 
         {activeTab === "statistics" ? (
-          <div className="w-full space-y-6">
+          <div className="w-full space-y-5">
             {/* 1. Primary KPI Cards Row */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Total Eyeballs</span>
+                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Verified Views</span>
                   <div className="p-2 rounded-xl bg-brand-blue/10 border border-brand-blue/20 text-brand-blue">
-                    <Eye className="w-4 h-4" />
+                    <HugeiconsIcon icon={EyeIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                 </div>
                 <p className="font-mono font-bold tabular-nums text-xl sm:text-2xl text-ink tracking-tight mt-2">
                   {safeTotalViewCount.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-slate font-medium mt-0.5">Live verified views gained</p>
+                <p className="font-helvetica text-[11px] text-slate font-medium mt-0.5">Live verified views gained</p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Cost per View</span>
+                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">CPV Rate</span>
                   <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-500/20 text-emerald-700">
-                    <Coins className="w-4 h-4" />
+                    <HugeiconsIcon icon={Coins01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                 </div>
                 <p className="font-mono font-bold tabular-nums text-xl sm:text-2xl text-ink tracking-tight mt-2">
                   ₹{safeCpv.toFixed(2)}
                 </p>
-                <p className="text-[11px] text-slate font-medium mt-0.5">
-                  Per {safeViewThreshold.toLocaleString()} eyeballs
+                <p className="font-helvetica text-[11px] text-slate font-medium mt-0.5">
+                  Per {safeViewThreshold.toLocaleString()} views
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Funds Locked</span>
                   <div className="p-2 rounded-xl bg-amber-50 border border-amber-500/20 text-amber-700">
-                    <Wallet className="w-4 h-4" />
+                    <HugeiconsIcon icon={Wallet01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                 </div>
                 <p className="font-mono font-bold tabular-nums text-xl sm:text-2xl text-ink tracking-tight mt-2">
                   ₹{(campaign?.funds_allocated || 0).toLocaleString()}
                 </p>
-                <p className="text-[11px] font-mono text-slate font-medium mt-0.5">
+                <p className="text-[11px] font-mono text-slate font-medium mt-0.5 tabular-nums">
                   Wallet: ₹{walletBalance.toLocaleString()}
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Expected ROI</span>
+                  <span className="font-mono text-[10px] font-bold text-steel uppercase tracking-wider">Projected ROI</span>
                   <div className="p-2 rounded-xl bg-black/[0.04] border border-black/10 text-ink">
-                    <Target className="w-4 h-4" />
+                    <HugeiconsIcon icon={Target01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
                   </div>
                 </div>
                 <p className="font-mono font-bold tabular-nums text-xl sm:text-2xl text-ink tracking-tight mt-2">
                   {formatViews(expectedViews)}
                 </p>
-                <p className="text-[11px] text-slate font-medium mt-0.5">Projected eyeballs target</p>
+                <p className="font-helvetica text-[11px] text-slate font-medium mt-0.5">Projected verified views target</p>
               </div>
             </div>
 
+            {verificationClipCount > 0 && (
+              <div className="bg-[#f4f4f6] border border-black/[0.06] rounded-2xl p-1.5">
+                <div className="bg-white border border-black/[0.08] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-sm text-ink">
+                      {verificationClipCount} submitted reel{verificationClipCount === 1 ? "" : "s"} awaiting compliance review
+                    </p>
+                    <p className="font-helvetica text-xs text-slate">
+                      Approve valid creator reels or jump to Budget &amp; Settings to top up escrow.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      onClick={() => setActiveTab("verification")}
+                      className="group min-h-[44px] sm:min-h-[36px] gap-1.5"
+                    >
+                      <span>Review Queue</span>
+                      <HugeiconsIcon icon={ArrowRight02Icon} size={15} strokeWidth={2} className="icon-action-nudge" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveTab("settings")}
+                      className="min-h-[44px] sm:min-h-[36px]"
+                    >
+                      Manage Budget
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* 2. Top Performing Clips Section */}
-            <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+            <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                   <h3 className="font-display text-base sm:text-lg font-bold text-ink">Top Performing Clips</h3>
@@ -856,11 +895,11 @@ const CampaignAnalytics = () => {
                           href={clip.clip_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-ink text-white hover:bg-charcoal transition-colors duration-150 group"
+                          className="group min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl text-xs font-semibold bg-ink text-white hover:bg-charcoal transition-colors duration-150"
                         >
-                          <Play className="w-3.5 h-3.5 fill-white shrink-0" />
+                          <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                           <span>Watch Reel / Source</span>
-                          <ExternalLink className="w-3 h-3 text-white/70 group-hover:text-white transition-colors duration-150 shrink-0" />
+                          <HugeiconsIcon icon={LinkSquare02Icon} size={13} strokeWidth={1.8} className="text-white/75 group-hover:text-white icon-action-lift shrink-0" aria-hidden="true" />
                         </a>
                       </div>
                     );
@@ -873,10 +912,87 @@ const CampaignAnalytics = () => {
               )}
             </div>
 
-            {/* 3. Fund Management & Campaign Controls */}
+            {/* 3. User-Level Performance Table */}
+            <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="font-display font-bold text-ink text-base">Creator Leaderboard</h3>
+                  <p className="font-helvetica text-xs text-slate">Verified view contributions across participating creators</p>
+                </div>
+                {sortedCreators.length > 3 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAllCreators(!showAllCreators)}
+                    className="min-h-[44px] sm:min-h-[32px] text-brand-blue hover:bg-brand-blue/5 self-start sm:self-auto text-xs font-semibold"
+                  >
+                    {showAllCreators ? "Show Less" : `View All (${sortedCreators.length})`}
+                  </Button>
+                )}
+              </div>
+
+              {displayedCreators.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-black/[0.02] hover:bg-black/[0.02]">
+                        <TableHead className="w-20 font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Rank</TableHead>
+                        <TableHead className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Creator</TableHead>
+                        <TableHead className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Status</TableHead>
+                        <TableHead className="text-right font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Verified Views</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {displayedCreators.map((creator, index) => (
+                        <TableRow key={creator.id || creator.name} className="hover:bg-black/[0.02]">
+                          <TableCell className="font-mono font-bold text-xs text-steel">
+                            <span
+                              className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                                index === 0
+                                  ? "bg-amber-50 text-amber-800 border border-amber-500/30"
+                                  : index === 1 || index === 2
+                                  ? "bg-black/[0.04] text-ink border border-black/10"
+                                  : "text-slate"
+                              }`}
+                            >
+                              #{index + 1}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-7 h-7 rounded-full bg-brand-blue/10 text-brand-blue font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                                {(creator.name || "C").slice(0, 2).toUpperCase()}
+                              </div>
+                              <span className="font-helvetica font-semibold text-sm text-ink">{creator.name}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <StatusPill tone="success">
+                              {creator.clipCount > 0 ? `${creator.clipCount} clips` : "Active"}
+                            </StatusPill>
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-semibold tabular-nums text-sm text-ink">
+                            {creator.views.toLocaleString()}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate text-sm">
+                  No creator performance data available yet.
+                </div>
+              )}
+            </div>
+          </div>
+        ) : activeTab === "settings" ? (
+          /* BUDGET & SETTINGS TAB (Focused Escrow & Creative Controls) */
+          <div className="w-full space-y-5">
+            {/* 1. Fund Management & Campaign Controls */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
               {/* Card 1: Fund Manager */}
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3 sm:mb-4">
                     <div>
@@ -884,7 +1000,7 @@ const CampaignAnalytics = () => {
                         <Wallet className="w-5 h-5 text-brand-blue" />
                         Fund Manager
                       </h3>
-                      <p className="text-xs text-slate mt-0.5">Manage budget allocation and wallet balance</p>
+                      <p className="font-helvetica text-xs text-slate mt-0.5">Manage budget allocation and vault balance</p>
                     </div>
                     <div className="text-right">
                       <p className="font-mono text-[10px] text-steel uppercase font-bold tracking-widest">Wallet Balance</p>
@@ -893,7 +1009,7 @@ const CampaignAnalytics = () => {
                   </div>
 
                   <div className="bg-black/[0.03] border border-black/[0.06] rounded-xl p-3 sm:p-3.5 mb-3 sm:mb-4">
-                    <p className="text-xs text-slate font-medium mb-1">Funds Locked in Campaign</p>
+                    <p className="font-helvetica text-xs text-slate font-medium mb-1">Funds Locked in Campaign</p>
                     <p className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-ink tracking-tight">
                       ₹{(campaign?.funds_allocated || 0).toLocaleString()}
                     </p>
@@ -919,7 +1035,7 @@ const CampaignAnalytics = () => {
                       onChange={e => setAllocationAmount(Number(e.target.value))}
                       min="0"
                       placeholder="0"
-                      className="h-9 w-full sm:w-auto sm:flex-1 font-mono text-sm"
+                      className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto sm:flex-1 font-mono text-sm"
                       disabled={campaign.campaign_approval !== "approved"}
                     />
                     <div className="flex gap-2 shrink-0">
@@ -933,7 +1049,7 @@ const CampaignAnalytics = () => {
                           allocationAmount > walletBalance ||
                           campaign.campaign_approval !== "approved"
                         }
-                        className="h-9 px-3.5 sm:px-4 flex-1 sm:flex-initial"
+                        className="min-h-[44px] sm:min-h-[38px] px-3.5 sm:px-4 flex-1 sm:flex-initial"
                       >
                         Allocate Funds
                       </Button>
@@ -949,7 +1065,7 @@ const CampaignAnalytics = () => {
                           allocationAmount > (campaign?.funds_allocated || 0) ||
                           campaign.campaign_approval !== "approved"
                         }
-                        className={`h-9 px-3.5 sm:px-4 flex-1 sm:flex-initial ${isLive ? "opacity-50 cursor-not-allowed" : ""}`}
+                        className={`min-h-[44px] sm:min-h-[38px] px-3.5 sm:px-4 flex-1 sm:flex-initial ${isLive ? "opacity-50 cursor-not-allowed" : ""}`}
                         title={isLive ? "Cannot reclaim funds while campaign is live" : "Return funds to wallet"}
                       >
                         Reclaim Funds
@@ -960,20 +1076,20 @@ const CampaignAnalytics = () => {
               </div>
 
               {/* Card 2: Quick Settings */}
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
                 <div>
                   <div className="mb-3 sm:mb-4">
                     <h3 className="font-display font-bold text-ink flex items-center gap-2 text-base">
                       <Sliders className="w-5 h-5 text-brand-blue" />
-                      Quick Settings & Controls
+                      Quick Settings &amp; Controls
                     </h3>
-                    <p className="text-xs text-slate mt-0.5">Campaign activation, view threshold, and timeline</p>
+                    <p className="font-helvetica text-xs text-slate mt-0.5">Campaign activation, view threshold, and timeline</p>
                   </div>
 
                   <div className="flex items-center justify-between p-3 sm:p-3.5 bg-black/[0.02] rounded-xl border border-black/10 mb-3 sm:mb-4 gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-ink">Campaign Status</p>
-                      <p className="text-xs text-slate truncate sm:whitespace-normal">
+                      <p className="font-helvetica text-xs text-slate truncate sm:whitespace-normal">
                         {isActive ? "Campaign is currently active and receiving submissions" : "Campaign is paused"}
                       </p>
                       {!isActive && (campaign?.funds_allocated || 0) <= 0 && (
@@ -1000,11 +1116,11 @@ const CampaignAnalytics = () => {
                         value={viewThresholdInput}
                         onChange={e => setViewThresholdInput(Number(e.target.value))}
                         min="0"
-                        className="h-9 w-full sm:w-auto sm:flex-1 font-mono text-sm"
+                        className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto sm:flex-1 font-mono text-sm"
                         disabled={campaign.campaign_approval !== "approved"}
                       />
                       <Button
-                        className="h-9 w-full sm:w-auto shrink-0"
+                        className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto shrink-0"
                         variant="outline"
                         size="sm"
                         onClick={handleUpdateViewThreshold}
@@ -1022,11 +1138,11 @@ const CampaignAnalytics = () => {
                         type="date"
                         value={deadlineInput}
                         onChange={e => setDeadlineInput(e.target.value)}
-                        className="h-9 w-full sm:w-auto sm:flex-1 font-mono text-sm"
+                        className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto sm:flex-1 font-mono text-sm"
                         disabled={campaign.campaign_approval !== "approved"}
                       />
                       <Button
-                        className="h-9 w-full sm:w-auto shrink-0"
+                        className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto shrink-0"
                         variant="outline"
                         size="sm"
                         onClick={handleUpdateDeadline}
@@ -1040,9 +1156,9 @@ const CampaignAnalytics = () => {
               </div>
             </div>
 
-            {/* 4. Campaign Creative & Requirements */}
+            {/* 2. Campaign Creative & Requirements */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
                     <div>
@@ -1050,7 +1166,7 @@ const CampaignAnalytics = () => {
                         <Upload className="w-5 h-5 text-brand-blue" />
                         Campaign Cover Banner
                       </h3>
-                      <p className="text-xs text-slate mt-0.5">Crop and replace campaign cover (16:9 ratio)</p>
+                      <p className="font-helvetica text-xs text-slate mt-0.5">Crop and replace campaign cover (16:9 ratio)</p>
                     </div>
                     {imageFile && <StatusPill tone="brand">Unsaved Changes</StatusPill>}
                   </div>
@@ -1078,7 +1194,7 @@ const CampaignAnalytics = () => {
                       size="sm"
                       variant="outline"
                       onClick={handleRevertImage}
-                      className="h-9 px-3"
+                      className="min-h-[44px] sm:min-h-[36px] px-3"
                       title="Discard changes"
                     >
                       <Undo size={14} className="mr-1" /> Revert
@@ -1089,7 +1205,7 @@ const CampaignAnalytics = () => {
                       variant="brand"
                       onClick={handleUpdateImage}
                       disabled={isUploadingImage}
-                      className="h-9 px-4"
+                      className="min-h-[44px] sm:min-h-[36px] px-4"
                     >
                       {isUploadingImage ? (
                         <span className="flex items-center gap-2">
@@ -1103,7 +1219,7 @@ const CampaignAnalytics = () => {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4 sm:gap-5">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-4 sm:gap-5">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-xs font-semibold text-ink flex items-center gap-1.5">
@@ -1115,7 +1231,7 @@ const CampaignAnalytics = () => {
                       variant="outline"
                       onClick={handleUpdateRequirements}
                       disabled={campaign.campaign_approval !== "approved"}
-                      className="h-8 text-xs font-medium"
+                      className="min-h-[44px] sm:min-h-[34px] text-xs font-medium"
                     >
                       Update Requirements
                     </Button>
@@ -1124,7 +1240,7 @@ const CampaignAnalytics = () => {
                     value={requirements}
                     onChange={e => setRequirements(e.target.value)}
                     rows={3}
-                    className="resize-y text-sm rounded-lg"
+                    className="resize-y font-helvetica text-sm rounded-xl"
                     disabled={campaign.campaign_approval !== "approved"}
                     placeholder="Specify requirements for creators..."
                   />
@@ -1141,7 +1257,7 @@ const CampaignAnalytics = () => {
                       variant="outline"
                       onClick={handleUpdateDescription}
                       disabled={campaign.campaign_approval !== "approved"}
-                      className="h-8 text-xs font-medium"
+                      className="min-h-[44px] sm:min-h-[34px] text-xs font-medium"
                     >
                       Update Description
                     </Button>
@@ -1150,143 +1266,117 @@ const CampaignAnalytics = () => {
                     value={description}
                     onChange={e => setDescription(e.target.value)}
                     rows={3}
-                    className="resize-y text-sm rounded-lg"
+                    className="resize-y font-helvetica text-sm rounded-xl"
                     disabled={campaign.campaign_approval !== "approved"}
                     placeholder="Enter detailed campaign description..."
                   />
                 </div>
               </div>
             </div>
-
-            {/* 5. User-Level Performance Table */}
-            <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-                <div>
-                  <h3 className="font-display font-bold text-ink text-base">User-Level Performance</h3>
-                  <p className="text-xs text-slate">Breakdown of creator eyeball contributions</p>
-                </div>
-                {sortedCreators.length > 3 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowAllCreators(!showAllCreators)}
-                    className="text-brand-blue hover:bg-brand-blue/5 self-start sm:self-auto text-xs font-semibold"
-                  >
-                    {showAllCreators ? "Show Less" : `View All (${sortedCreators.length})`}
-                  </Button>
-                )}
-              </div>
-
-              {displayedCreators.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-black/[0.02] hover:bg-black/[0.02]">
-                        <TableHead className="w-20 font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Rank</TableHead>
-                        <TableHead className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Creator</TableHead>
-                        <TableHead className="font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Status</TableHead>
-                        <TableHead className="text-right font-mono text-[10px] font-bold uppercase tracking-widest text-steel">Total Eyeballs</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {displayedCreators.map((creator, index) => (
-                        <TableRow key={creator.id || creator.name} className="hover:bg-black/[0.02]">
-                          <TableCell className="font-mono font-bold text-xs text-steel">
-                            <span
-                              className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                                index === 0
-                                  ? "bg-amber-100 text-amber-800"
-                                  : index === 1
-                                  ? "bg-slate-100 text-slate-700"
-                                  : index === 2
-                                  ? "bg-orange-100 text-orange-800"
-                                  : "text-slate"
-                              }`}
-                            >
-                              #{index + 1}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-brand-blue/10 text-brand-blue font-mono font-bold text-xs flex items-center justify-center shrink-0">
-                                {(creator.name || "C").slice(0, 2).toUpperCase()}
-                              </div>
-                              <span className="font-semibold text-sm text-ink">{creator.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <StatusPill tone="success">
-                              {creator.clipCount > 0 ? `${creator.clipCount} clips` : "Active"}
-                            </StatusPill>
-                          </TableCell>
-                          <TableCell className="text-right font-mono font-semibold tabular-nums text-sm text-ink">
-                            {creator.views.toLocaleString()}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate text-sm">
-                  No creator performance data available yet.
-                </div>
-              )}
-            </div>
           </div>
         ) : (
           /* CONTENT VERIFICATION TAB */
-          <div className="w-full space-y-6">
+          <div className="w-full space-y-5">
             <ClipsListTable
               clips={clipsData?.all_clips || []}
               selectedClip={selectedClip}
-              onSelectClip={setSelectedClip}
+              onSelectClip={(clip) => {
+                setSelectedClip(clip);
+                if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                  setMobileClipSheetOpen(true);
+                }
+              }}
               loading={loadingClips}
             />
 
-            <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="font-display text-base font-bold text-ink">Reel Decision Panel</h3>
-                <p className="text-sm text-slate">
-                  {selectedClip
-                    ? `Selected clip is currently ${selectedClipStatusLabel.toLowerCase()}.`
-                    : "Select a reel from the table to approve or reject it."}
-                </p>
-                {selectedClip?.feedback ? (
-                  <p className="mt-2 text-xs text-rose-600 font-semibold">Rejection reason: {selectedClip.feedback}</p>
-                ) : null}
+            {/* Desktop Inline Decision & Inspector */}
+            <div className="hidden lg:block space-y-5">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-display text-base font-bold text-ink">Reel Decision Panel</h3>
+                  <p className="font-helvetica text-sm text-slate">
+                    {selectedClip
+                      ? `Selected clip is currently ${selectedClipStatusLabel.toLowerCase()}.`
+                      : "Select a reel from the table to approve or reject it."}
+                  </p>
+                  {selectedClip?.feedback ? (
+                    <p className="mt-2 text-xs text-rose-600 font-semibold">Rejection reason: {selectedClip.feedback}</p>
+                  ) : null}
+                </div>
+
+                <div className="flex flex-wrap gap-3 w-full sm:w-auto">
+                  <Button
+                    onClick={() => handleClipModeration("accepted")}
+                    disabled={!canModerateSelectedClip || isUpdatingClipStatus}
+                    className="min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    {isUpdatingClipStatus ? "Processing..." : "Approve Reel"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleClipModeration("rejected")}
+                    disabled={!canModerateSelectedClip || isUpdatingClipStatus}
+                    className="min-h-[40px] border-rose-300 text-rose-600 hover:bg-rose-50"
+                  >
+                    Reject Reel
+                  </Button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 w-full sm:w-auto">
-                <Button
-                  onClick={() => handleClipModeration("accepted")}
-                  disabled={!canModerateSelectedClip || isUpdatingClipStatus}
-                  className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
-                >
-                  {isUpdatingClipStatus ? "Processing..." : "Approve Reel"}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => handleClipModeration("rejected")}
-                  disabled={!canModerateSelectedClip || isUpdatingClipStatus}
-                  className="w-full sm:w-auto border-rose-300 text-rose-600 hover:bg-rose-50"
-                >
-                  Reject Reel
-                </Button>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
+                <ReelPlayFrame clip={selectedClip} />
+                <ReelMetricsPanel
+                  clip={selectedClip}
+                  campaignViewThreshold={campaign.view_threshold}
+                  avgViews={avgViews}
+                  timeFilter={timeFilter}
+                  onTimeFilterChange={setTimeFilter}
+                  formatViews={formatViews}
+                />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-              <ReelPlayFrame clip={selectedClip} />
-              <ReelMetricsPanel
-                clip={selectedClip}
-                campaignViewThreshold={campaign.view_threshold}
-                avgViews={avgViews}
-                timeFilter={timeFilter}
-                onTimeFilterChange={setTimeFilter}
-                formatViews={formatViews}
-              />
-            </div>
+            {/* Mobile Clip Verification Sheet Drawer (< 1024px) */}
+            <Sheet open={mobileClipSheetOpen} onOpenChange={setMobileClipSheetOpen}>
+              <SheetContent side="bottom" className="lg:hidden h-[90dvh] rounded-t-2xl p-4 sm:p-5 bg-canvas flex flex-col overflow-hidden">
+                <SheetHeader className="pb-3 border-b border-black/10 text-left shrink-0">
+                  <SheetTitle className="font-display text-base font-bold text-ink">
+                    {selectedClip ? `Inspect Clip #${selectedClip.id}` : "Clip Verification"}
+                  </SheetTitle>
+                </SheetHeader>
+
+                <div className="flex-1 overflow-y-auto py-4 space-y-4 overscroll-contain">
+                  <ReelPlayFrame clip={selectedClip} />
+                  <ReelMetricsPanel
+                    clip={selectedClip}
+                    campaignViewThreshold={campaign.view_threshold}
+                    avgViews={avgViews}
+                    timeFilter={timeFilter}
+                    onTimeFilterChange={setTimeFilter}
+                    formatViews={formatViews}
+                  />
+                </div>
+
+                {/* Sticky Thumb-Reachable Action Footer */}
+                <div className="pt-3 border-t border-black/10 bg-canvas grid grid-cols-2 gap-2.5 shrink-0 pb-[env(safe-area-inset-bottom)]">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleClipModeration("rejected")}
+                    disabled={!canModerateSelectedClip || isUpdatingClipStatus}
+                    className="min-h-[44px] border-rose-300 text-rose-600 hover:bg-rose-50"
+                  >
+                    Reject Reel
+                  </Button>
+                  <Button
+                    onClick={() => handleClipModeration("accepted")}
+                    disabled={!canModerateSelectedClip || isUpdatingClipStatus}
+                    className="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    {isUpdatingClipStatus ? "Processing..." : "Approve Reel"}
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         )}
       </div>

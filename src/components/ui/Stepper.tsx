@@ -18,7 +18,11 @@ const ACCENT_STYLES: Record<
     eyebrowText: string;
     badge: string;
     sidebarActive: string;
+    railActive: string;
     circleActive: string;
+    circleComplete: string;
+    labelComplete: string;
+    lineComplete: string;
     barActive: string;
     horizontalLabelActive: string;
   }
@@ -26,16 +30,24 @@ const ACCENT_STYLES: Record<
   brand: {
     eyebrowText: 'text-brand-blue',
     badge: 'bg-brand-blue/10 text-brand-blue border border-brand-blue/25',
-    sidebarActive: 'border-brand-blue bg-brand-blue/[0.06] text-ink font-semibold',
-    circleActive: 'bg-brand-blue text-white border border-brand-blue',
+    sidebarActive: 'bg-[#f4f4f6] border-black/[0.08] text-ink font-semibold',
+    railActive: 'bg-brand-blue',
+    circleActive: 'bg-brand-blue text-white border border-brand-blue ring-4 ring-brand-blue/15 scale-105',
+    circleComplete: 'bg-ink text-white border border-ink',
+    labelComplete: 'text-ink font-medium',
+    lineComplete: 'bg-brand-blue',
     barActive: 'bg-brand-blue',
     horizontalLabelActive: 'text-brand-blue font-bold',
   },
   creator: {
     eyebrowText: 'text-cobalt',
-    badge: 'bg-creator-pink/25 text-ink-deep border border-creator-pink/50',
-    sidebarActive: 'border-cobalt bg-creator-pink/15 text-ink font-semibold',
-    circleActive: 'bg-obsidian text-white border border-obsidian',
+    badge: 'bg-cobalt/[0.08] text-cobalt border border-cobalt/20',
+    sidebarActive: 'bg-[#f4f4f6] border-black/[0.08] text-ink font-semibold',
+    railActive: 'bg-cobalt',
+    circleActive: 'bg-cobalt text-white border border-cobalt ring-4 ring-cobalt/15 scale-105',
+    circleComplete: 'bg-ink text-white border border-ink',
+    labelComplete: 'text-ink font-medium',
+    lineComplete: 'bg-cobalt',
     barActive: 'bg-cobalt',
     horizontalLabelActive: 'text-cobalt font-bold',
   },
@@ -206,7 +218,7 @@ export function Stepper({
                       label={label}
                     />
                   )}
-                  {isNotLastStep && <StepConnector isComplete={currentStep > stepNumber} />}
+                  {isNotLastStep && <StepConnector isComplete={currentStep > stepNumber} accent={accent} />}
                 </React.Fragment>
               );
             })}
@@ -279,8 +291,8 @@ export function Stepper({
       )}
       {...rest}
     >
-      {/* Left panel: Vertical Steps Tracker */}
-      <aside className="hidden md:flex flex-col w-full md:w-[300px] lg:w-[320px] shrink-0 md:min-h-dvh p-4 sm:p-6 justify-between bg-white border-r border-black/10">
+      {/* Left panel: Sticky Vertical Steps Tracker */}
+      <aside className="hidden md:flex md:sticky md:top-0 md:h-dvh overflow-y-auto overscroll-contain flex-col w-full md:w-[276px] lg:w-[296px] shrink-0 p-5 sm:p-6 justify-between bg-white border-r border-black/[0.08]">
         <div className="space-y-6 min-w-0">
           {/* Header section (e.g. Profile banner) */}
           {sidebarHeader && (
@@ -305,7 +317,7 @@ export function Stepper({
           </div>
 
           {/* Steps List */}
-          <div className="space-y-3 relative">
+          <div className="space-y-2.5 relative">
             {stepsArray.map((_, index) => {
               const stepNumber = index + 1;
               const isNotLastStep = index < totalSteps - 1;
@@ -331,21 +343,32 @@ export function Stepper({
                       }
                     }}
                     className={cn(
-                      'flex items-center gap-3.5 px-4 py-3 rounded-xl border-l-4 transition-colors duration-150 min-w-0',
+                      'relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl border transition-all duration-300 [transition-timing-function:var(--ease-in-out)] min-w-0',
                       status === 'active'
                         ? accentStyle.sidebarActive
                         : 'border-transparent text-slate hover:text-ink hover:bg-black/[0.02]',
                       isInteractive ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
                     )}
                   >
+                    {/* Subtle flush vertical accent indicator bar */}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'w-0.5 h-5 rounded-full shrink-0 transition-all duration-300 [transition-timing-function:var(--ease-in-out)]',
+                        status === 'active'
+                          ? `${accentStyle.railActive} opacity-100 scale-y-100`
+                          : 'bg-transparent opacity-0 scale-y-50'
+                      )}
+                    />
+
                     {/* Circle Indicator */}
                     <div
                       className={cn(
-                        'w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-colors duration-150',
+                        'w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-all duration-300 [transition-timing-function:var(--ease-in-out)]',
                         status === 'active'
                           ? accentStyle.circleActive
                           : status === 'complete'
-                          ? 'bg-emerald-600 text-white'
+                          ? accentStyle.circleComplete
                           : 'bg-black/[0.03] text-steel border border-black/10'
                       )}
                     >
@@ -355,11 +378,11 @@ export function Stepper({
                     {/* Step label text */}
                     <span
                       className={cn(
-                        'text-xs sm:text-sm tracking-tight min-w-0 truncate',
+                        'font-helvetica text-xs sm:text-sm tracking-tight min-w-0 truncate transition-colors duration-300 [transition-timing-function:var(--ease-in-out)]',
                         status === 'active'
-                          ? 'text-ink font-bold'
+                          ? 'text-ink font-semibold'
                           : status === 'complete'
-                          ? 'text-emerald-700 font-medium'
+                          ? accentStyle.labelComplete
                           : 'text-steel'
                       )}
                     >
@@ -367,14 +390,20 @@ export function Stepper({
                     </span>
                   </div>
 
-                  {/* Vertical connecting line */}
+                  {/* Vertical connecting progress track with smooth ease-in-out fill */}
                   {isNotLastStep && (
                     <div
-                      className={cn(
-                        'absolute left-[35px] top-[46px] w-[2px] h-[30px] z-0',
-                        currentStep > stepNumber ? 'bg-emerald-600' : 'bg-black/10'
-                      )}
-                    />
+                      aria-hidden="true"
+                      className="ml-[37px] my-1 w-[2px] h-5 rounded-full bg-black/[0.08] overflow-hidden"
+                    >
+                      <div
+                        className={cn(
+                          'w-full rounded-full transition-[height] duration-300 [transition-timing-function:var(--ease-in-out)]',
+                          accentStyle.lineComplete,
+                          currentStep > stepNumber ? 'h-full' : 'h-0'
+                        )}
+                      />
+                    </div>
                   )}
                 </div>
               );
@@ -390,9 +419,9 @@ export function Stepper({
         )}
       </aside>
 
-      {/* Right panel: Centered Active Step Container */}
-      <div className="flex-1 min-w-0 min-h-screen bg-canvas p-3 sm:p-5 md:p-6 flex items-start md:items-center justify-center">
-        <div className="w-full max-w-xl rounded-2xl bg-white text-ink border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] p-4 sm:p-6 flex flex-col justify-between min-w-0">
+      {/* Right panel: Independently Scrolling Active Step Container */}
+      <div className="flex-1 min-w-0 min-h-dvh bg-canvas p-3 sm:p-6 md:py-10 md:px-8 flex flex-col items-center">
+        <div className="w-full max-w-xl my-auto rounded-2xl bg-white text-ink border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] p-4 sm:p-6 flex flex-col justify-between min-w-0">
           {/* Mobile progress: replaces the hidden split sidebar below md. */}
           <div className="md:hidden mb-5">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -442,15 +471,15 @@ export function Stepper({
                         updateStep(stepNumber);
                       }
                     }}
-                    className={cn(
-                      'h-2 rounded-full transition-colors duration-150',
-                      status === 'active'
-                        ? accentStyle.barActive
-                        : status === 'complete'
-                        ? 'bg-emerald-600'
-                        : 'bg-black/10',
-                      disableStepIndicators || status === 'inactive' ? 'cursor-default' : 'cursor-pointer'
-                    )}
+                      className={cn(
+                        'h-2 rounded-full transition-all duration-300 [transition-timing-function:var(--ease-in-out)]',
+                        status === 'active'
+                          ? accentStyle.barActive
+                          : status === 'complete'
+                          ? 'bg-ink'
+                          : 'bg-black/10',
+                        disableStepIndicators || status === 'inactive' ? 'cursor-default' : 'cursor-pointer'
+                      )}
                   />
                 );
               })}
@@ -539,7 +568,7 @@ function StepContentWrapper({
   if (isCompleted) return null;
 
   return (
-    <div key={currentStep} className={cn('w-full min-w-0', className)}>
+    <div key={currentStep} className={cn('w-full min-w-0 stepper-step-enter', className)}>
       {children}
     </div>
   );
@@ -586,7 +615,7 @@ function StepIndicator({
             status === 'active'
               ? accentStyle.circleActive
               : status === 'complete'
-              ? 'bg-emerald-600 text-white border-emerald-600'
+              ? accentStyle.circleComplete
               : 'bg-black/[0.03] text-steel border-black/10'
           )}
         >
@@ -602,11 +631,11 @@ function StepIndicator({
       {label && (
         <span
           className={cn(
-            'text-[11px] font-semibold text-center transition-colors duration-150 max-w-[80px] sm:max-w-none leading-tight',
+            'text-[11px] font-semibold text-center transition-colors duration-300 [transition-timing-function:var(--ease-in-out)] max-w-[80px] sm:max-w-none leading-tight',
             status === 'active'
               ? accentStyle.horizontalLabelActive
               : status === 'complete'
-              ? 'text-emerald-700'
+              ? 'text-ink'
               : 'text-steel'
           )}
         >
@@ -617,11 +646,12 @@ function StepIndicator({
   );
 }
 
-function StepConnector({ isComplete }: { isComplete: boolean }) {
+function StepConnector({ isComplete, accent = 'brand' }: { isComplete: boolean; accent?: StepperAccent }) {
+  const accentStyle = ACCENT_STYLES[accent] ?? ACCENT_STYLES.brand;
   return (
     <div className="step-connector mt-[-1.25rem]">
       <div
-        className="step-connector-inner bg-emerald-600 transition-colors duration-150"
+        className={cn('step-connector-inner', accentStyle.lineComplete)}
         style={{ width: isComplete ? '100%' : '0%' }}
       />
     </div>

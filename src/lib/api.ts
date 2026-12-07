@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 export const API_BASE = 
   localStorage.getItem('API_BASE_OVERRIDE') || 
   import.meta.env.VITE_API_BASE_URL || 
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '[::1]'
     ? 'http://localhost:5000' 
     : 'https://sellr-backend-wrns.onrender.com');
 
@@ -20,20 +20,26 @@ const MEMORY_CACHE = new Map<string, PersistentCacheEntry>();
 const INFLIGHT_REQUESTS = new Map<string, Promise<Response>>();
 
 // --- Token Management ---
-export const setAuthTokens = (userId: string, role: string) => {
+export const setAuthTokens = (userId: string, role: string, accessToken?: string) => {
   sessionStorage.setItem('user_id', userId); 
   sessionStorage.setItem('role', role);
   localStorage.setItem('user_id', userId);
   localStorage.setItem('role', role);
+  if (accessToken) {
+    sessionStorage.setItem('access_token', accessToken);
+    localStorage.setItem('access_token', accessToken);
+  }
 };
 
 export const getUserId = () => sessionStorage.getItem('user_id') || localStorage.getItem('user_id');
 export const getRole = () => sessionStorage.getItem('role') || localStorage.getItem('role');
+export const getAccessToken = () => sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
 
 export const clearAuthTokens = () => {
   sessionStorage.clear();
   localStorage.removeItem('user_id');
   localStorage.removeItem('role');
+  localStorage.removeItem('access_token');
   localStorage.removeItem('wallet_address');
 
   // Wipe all SWR / persistent profile & metadata cache entries to prevent cross-account leaks
@@ -150,7 +156,12 @@ function invalidateMatchingCaches(url: string) {
     Object.keys(localStorage)
       .filter(k => k.startsWith('mipoe_cache_') && (k.includes('campaign') || k.includes('profile')))
       .forEach(k => localStorage.removeItem(k));
-  } else if (url.includes('/profile') || url.includes('/onboarding')) {
+  } else if (
+    url.includes('/profile') ||
+    url.includes('/onboarding') ||
+    url.includes('/auth/meta') ||
+    url.includes('/verify-instagram')
+  ) {
     Object.keys(localStorage)
       .filter(k => k.startsWith('mipoe_cache_') && k.includes('profile'))
       .forEach(k => localStorage.removeItem(k));
@@ -195,10 +206,61 @@ export function getCachedAffiliateStatus(): AffiliateStatus | null {
   return getCachedJson<AffiliateStatus>('/api/brand/affiliate/status');
 }
 
+function buildRequestHeaders(
+  options: RequestInit,
+  tier: 'static' | 'profile' | 'none'
+): Record<string, string> {
+  const incomingHeaders = new Headers(options.headers || undefined);
+  const headers: Record<string, string> = {
+    'Accept': 'application/json',
+    'ngrok-skip-browser-warning': 'true',
+  };
+  incomingHeaders.forEach((value, key) => {
+    headers[key] = value;
+  });
+
+  const hasAuthHeader = Object.keys(headers).some(k => k.toLowerCase() === 'authorization');
+  if (!hasAuthHeader) {
+    const token = getAccessToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+
+  if (tier === 'none') {
+    headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+    headers['Pragma'] = 'no-cache';
+  }
+
+  if (!(options.body instanceof FormData)) {
+    const hasContentType = Object.keys(headers).some(k => k.toLowerCase() === 'content-type');
+    if (!hasContentType) {
+      headers['Content-Type'] = 'application/json';
+    }
+  }
+
+  return headers;
+}
+
+function extractErrorMessage(data: any, fallback: string): string {
+  if (!data || typeof data !== 'object') return fallback;
+  if (typeof data.msg === 'string' && data.msg) return data.msg;
+  if (typeof data.detail === 'string' && data.detail) return data.detail;
+  if (Array.isArray(data.detail) && data.detail.length > 0) {
+    const messages = data.detail
+      .map((item: any) => item?.msg || (typeof item === 'string' ? item : ''))
+      .filter(Boolean);
+    if (messages.length > 0) return messages.join(', ');
+  }
+  if (typeof data.error === 'string' && data.error) return data.error;
+  return fallback;
+}
+
 function triggerBackgroundRevalidate(url: string, options: RequestInit, tier: 'static' | 'profile' | 'none') {
   if (INFLIGHT_REQUESTS.has(url)) return;
 
-  const revalPromise = fetch(url, { ...options, credentials: 'include' })
+  const revalHeaders = buildRequestHeaders(options, tier);
+  const revalPromise = fetch(url, { ...options, headers: revalHeaders, credentials: 'include' })
     .then(async res => {
       if (res.ok) {
         const bodyText = await res.text();
@@ -291,28 +353,14 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
   const networkPromise = (async () => {
     try {
       options.credentials = 'include';
-      const headers: Record<string, string> = {
-        'Accept': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
-        ...(options.headers as any),
-      };
-
-      if (tier === 'none') {
-        headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-        headers['Pragma'] = 'no-cache';
-      }
-
-      if (!(options.body instanceof FormData)) {
-        headers['Content-Type'] = 'application/json';
-      }
-      options.headers = headers;
+      options.headers = buildRequestHeaders(options, tier);
 
       const response = await fetch(url, options);
 
       if (response.status === 401) {
         const isAuthRoute = url.endsWith('/login') || url.endsWith('/register') || url.endsWith('/api/auth/google-sync') || url.endsWith('/api/auth/me');
         const path = typeof window !== 'undefined' ? window.location.pathname : '';
-        const isPublicPage = path === '/' || path.startsWith('/creator/campaigns') || path.startsWith('/creator/affiliate-campaigns') || path.startsWith('/creator/dashboard/');
+        const isPublicPage = path === '/' || path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/creator/campaigns') || path.startsWith('/creator/affiliate-campaigns') || path.startsWith('/creator/dashboard/');
         if (!isAuthRoute && !isPublicPage) {
           clearAuthTokens();
           window.location.href = '/login';
@@ -362,6 +410,8 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
 
 export interface GoogleSyncResponse {
   msg: string;
+  access_token?: string;
+  token?: string;
   user_id?: string;
   role?: string;
   username?: string;
@@ -388,10 +438,10 @@ export async function syncGoogleUser(
   });
   
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || data.detail || 'Failed to sync Google user');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to sync Google user'));
 
   if (data.user_id && data.role) {
-    setAuthTokens(data.user_id, data.role);
+    setAuthTokens(data.user_id, data.role, data.access_token || data.token);
     if (data.wallet_address) {
       localStorage.setItem('wallet_address', data.wallet_address);
     }
@@ -400,6 +450,8 @@ export async function syncGoogleUser(
 }
 
 export interface WalletSyncResponse {
+  access_token?: string;
+  token?: string;
   role: string;
   username: string;
   user_id: string;
@@ -429,10 +481,10 @@ export async function syncWalletUser(params: {
     body: JSON.stringify(params),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || data.detail || 'Failed to sync wallet user');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to sync wallet user'));
 
   if (data.user_id && data.role) {
-    setAuthTokens(data.user_id, data.role);
+    setAuthTokens(data.user_id, data.role, data.access_token || data.token);
     if (data.wallet_address) {
       localStorage.setItem('wallet_address', data.wallet_address);
     }
@@ -474,9 +526,12 @@ export async function deleteAccount(reason?: string): Promise<{ status: string; 
 
 
 interface LoginResponse {
+  access_token?: string;
+  token?: string;
   role: string;
   username: string;
   user_id: string;
+  wallet_address?: string;
   profile_completed?: boolean;
   msg?: string;
 }
@@ -735,10 +790,13 @@ export async function register({ email, password, role, username, consentGiven }
       body: JSON.stringify({ email, password, role, username, consent_given: consentGiven })
     });
     const data: RegisterResponse = await res.json();
-    if (!res.ok) throw new Error(data.msg || 'Registration failed');
+    if (!res.ok) throw new Error(extractErrorMessage(data, 'Registration failed'));
 
     if (data.user_id && data.role) {
-        setAuthTokens(data.user_id, data.role);
+        setAuthTokens(data.user_id, data.role, data.access_token || data.token);
+        if (data.wallet_address) {
+          localStorage.setItem('wallet_address', data.wallet_address);
+        }
     }
 
     return data;
@@ -758,12 +816,14 @@ export async function login({ email, password, role, consentGiven }: { email: st
     });
     const data = await res.json();
     if (!res.ok) {
-      const errorData: ErrorResponse = data as ErrorResponse;
-      throw new Error(errorData.msg || 'Login failed');
+      throw new Error(extractErrorMessage(data, 'Login failed'));
     }
     
     if (data.user_id && data.role) {
-        setAuthTokens(data.user_id, data.role);
+        setAuthTokens(data.user_id, data.role, data.access_token || data.token);
+        if (data.wallet_address) {
+          localStorage.setItem('wallet_address', data.wallet_address);
+        }
     }
 
     return data;
@@ -1005,14 +1065,13 @@ export async function adminUpdateClip(id: number, payload: { status: string; fee
   return data;
 }
 
-export async function fetchCreatorProfile(): Promise<CreatorProfile> {
+export async function fetchCreatorProfile(nocache = false): Promise<CreatorProfile> {
   try {
-    const res = await apiFetch(`${API_BASE}/api/creator/profile`, {
-          });
+    const url = `${API_BASE}/api/creator/profile` + (nocache ? '?nocache=true' : '');
+    const res = await apiFetch(url);
     const data = await res.json();
     if (!res.ok) {
-      const errorData: ErrorResponse = data;
-      throw new Error(errorData.msg || 'Failed to fetch creator profile');
+      throw new Error(extractErrorMessage(data, 'Failed to fetch creator profile'));
     }
     return data as CreatorProfile;
   } catch (error: unknown) {
@@ -1029,14 +1088,14 @@ export async function verifyInstagram(username: string): Promise<{ exists: boole
     body: JSON.stringify({ username })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to verify Instagram username');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to verify Instagram username'));
   return data;
 }
 
 export async function getInstagramAuthUrl(): Promise<{ url: string }> {
   const res = await apiFetch(`${API_BASE}/api/auth/meta/authorize`);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to fetch Instagram authorization URL');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to fetch Instagram authorization URL'));
   return data;
 }
 
@@ -1046,7 +1105,7 @@ export async function simulateMockMetaCallback(payload: { status: 'success' | 'f
     body: JSON.stringify(payload)
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to simulate Instagram callback');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to simulate Instagram callback'));
   return data;
 }
 
@@ -1057,15 +1116,15 @@ export async function updateCreatorProfile(profileData: {
   instagram_username?: string;
   avatar_url?: string;
   banner_url?: string;
-}): Promise<UpdateClipResponse> {
+}): Promise<UpdateClipResponse & { profile_completed?: boolean }> {
   try {
     const res = await apiFetch(`${API_BASE}/api/creator/profile`, {
       method: 'PUT',
       
       body: JSON.stringify(profileData)
     });
-    const data: UpdateClipResponse = await res.json();
-    if (!res.ok) throw new Error(data.msg || 'Failed to update profile');
+    const data = await res.json();
+    if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to update profile'));
     return data;
   } catch (error: unknown) {
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
@@ -1105,8 +1164,7 @@ export async function getBrandProfile(nocache = false): Promise<BrandProfile> {
     const res = await apiFetch(url);
     const data = await res.json();
     if (!res.ok) {
-      const errorData: ErrorResponse = data;
-      throw new Error(errorData.msg || 'Failed to fetch brand profile');
+      throw new Error(extractErrorMessage(data, 'Failed to fetch brand profile'));
     }
     return data as BrandProfile;
   } catch (error: unknown) {
@@ -1124,8 +1182,8 @@ export async function updateBrandProfile(profileData: { username?: string; email
       
       body: JSON.stringify(profileData)
     });
-    const data: UpdateClipResponse = await res.json();
-    if (!res.ok) throw new Error(data.msg || 'Failed to update brand profile');
+    const data = await res.json();
+    if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to update brand profile'));
     return data;
   } catch (error: unknown) {
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
@@ -1148,13 +1206,13 @@ export async function verifyBrandPan(payload: VerifyPanRequest): Promise<{ msg: 
     body: JSON.stringify(payload)
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'PAN verification submission failed');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'PAN verification submission failed'));
   return data;
 }
 
 export interface SubmitBrandProfileRequest {
   logo_url?: string;
-  banner_url?: string;
+  banner_url?: string | null;
   description?: string;
   instagram_url?: string;
   youtube_url?: string;
@@ -1168,7 +1226,7 @@ export async function submitBrandProfile(payload: SubmitBrandProfileRequest): Pr
     body: JSON.stringify(payload)
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Brand profile submission failed');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Brand profile submission failed'));
   return data;
 }
 
@@ -1187,7 +1245,7 @@ export async function uploadBrandLogo(file: File): Promise<{ logo_url: string; m
     body: formData
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Logo upload failed');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Logo upload failed'));
   return data;
 }
 

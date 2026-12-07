@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import SlidingScribbleButton from "./SlidingScribbleButton";
 import HighlightedText from "./HighlightedText";
 import { SquishyWord } from "./SquishySectionHeading";
 import { EdgeWarpVideoCarousel } from "./EdgeWarpVideoCarousel";
@@ -44,15 +43,6 @@ export const ServicesPillars: React.FC = () => {
 
         {/* Full-bleed edge-warped UGC video carousel (gesture + GSAP momentum, zero pills/arrows) */}
         <EdgeWarpVideoCarousel isDesktop={isDesktop} />
-
-        {/* Centered Bottom CTA with Random Doodle Underline */}
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-12 mb-1 shrink-0 flex justify-center">
-          <SlidingScribbleButton
-            href="/login?role=creator"
-            label="Explore Platform"
-            accentColor="#0038ff"
-          />
-        </div>
       </div>
     </section>
   );

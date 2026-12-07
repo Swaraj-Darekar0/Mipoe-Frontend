@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PersonaProvider, usePersona } from "./PersonaContext";
+import { PersonaProvider, useOptionalPersona, usePersona } from "./PersonaContext";
 import PersonaNavbar from "./PersonaNavbar";
 import HeroCreator from "./HeroCreator";
 import HeroBrand from "./HeroBrand";
@@ -72,15 +72,24 @@ interface PersonaHomeProps {
 }
 
 const PersonaHome: React.FC<PersonaHomeProps> = ({ initialPersona }) => {
+  const existingPersonaContext = useOptionalPersona();
+  const inner = (
+    <div className="font-body">
+      <PersonaNavbar />
+      <PersonaBody />
+    </div>
+  );
+
+  if (existingPersonaContext) {
+    return inner;
+  }
+
   return (
     <PersonaProvider initialPersona={initialPersona}>
       {/* The Index page wrapper still carries the legacy `font-mono` class for
           the sections below; reset back to the Notion-spec Inter stack here
           so the persona redesign doesn't inherit the old terminal typeface. */}
-      <div className="font-body">
-        <PersonaNavbar />
-        <PersonaBody />
-      </div>
+      {inner}
     </PersonaProvider>
   );
 };

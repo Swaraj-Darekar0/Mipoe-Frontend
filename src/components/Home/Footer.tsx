@@ -6,9 +6,12 @@ import SlidingScribbleButton from './persona/SlidingScribbleButton';
 
 import HighlightedText from './persona/HighlightedText';
 import { SquishyWord } from './persona/SquishySectionHeading';
+import { useOptionalPersona } from './persona/PersonaContext';
 
 const Footer: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
+  const personaCtx = useOptionalPersona();
+  const isBrand = (personaCtx?.persona ?? 'creator') === 'brand';
 
   return (
     <footer
@@ -36,21 +39,23 @@ const Footer: React.FC = () => {
           </h2>
 
           <p className="mt-5 font-body text-[15px] sm:text-[17px] text-white/70 max-w-xl leading-relaxed">
-            Stop waiting for brand sponsorships. Monetize every 1,000 verified views automatically with instant escrow payouts.
+            {isBrand
+              ? 'Pay strictly for verified views. Launch performance creator campaigns backed by instant escrow payouts.'
+              : 'Stop waiting for brand sponsorships. Monetize every 1,000 verified views automatically with instant escrow payouts.'}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
             <SlidingScribbleButton
-              href="/login?role=creator"
+              href={isBrand ? '/login?role=brand' : '/login?role=creator'}
               label="Get Started Free"
-              accentColor="#ff77cd"
+              accentColor={isBrand ? '#ff5f04' : '#ff77cd'}
             />
 
             <a
-              href="/login?role=brand"
+              href={isBrand ? '/login?role=creator' : '/login?role=brand'}
               className="min-h-[48px] px-6 py-3.5 rounded-full bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/15 border border-white/15 text-white text-[13px] font-mono font-bold tracking-tight transition-[transform,background-color] duration-150 active:scale-[0.97] inline-flex items-center justify-center gap-2"
             >
-              <span>Launch Brand Campaign</span>
+              <span>{isBrand ? 'Join as a Creator' : 'Launch Brand Campaign'}</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>

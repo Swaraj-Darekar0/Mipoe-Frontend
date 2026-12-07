@@ -41,13 +41,13 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-slate-100 space-y-4 shadow-xl">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="bg-ink border border-white/15 rounded-2xl p-5 text-white/95 space-y-4 shadow-xl">
+      <div className="flex items-center justify-between border-b border-white/15 pb-3">
         <div className="flex items-center gap-2.5">
-          <Terminal className="w-5 h-5 text-indigo-450" />
+          <Terminal className="w-5 h-5 text-brand-blue" />
           <div>
-            <h5 className="font-bold text-xs text-slate-100">Live Integration Sandbox</h5>
-            <p className="text-[10px] text-slate-400">Verify client-to-server webhook telemetry</p>
+            <h5 className="font-bold text-xs text-white/95">Live Integration Sandbox</h5>
+            <p className="text-[10px] text-steel">Verify client-to-server webhook telemetry</p>
           </div>
         </div>
         
@@ -65,8 +65,8 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
             </span>
           )}
           {status === "success" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
-              <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-brand-blue/15 text-brand-blue border border-brand-blue/25/25">
+              <CheckCircle2 className="w-3.5 h-3.5 text-brand-blue" />
               Verified Success
             </span>
           )}
@@ -74,15 +74,15 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
       </div>
 
       {/* Simulated Console Screen */}
-      <div className="bg-slate-950 rounded-xl p-4 font-mono text-[10px] text-slate-350 border border-slate-800 h-40 overflow-y-auto space-y-1.5 scrollbar-thin scrollbar-thumb-slate-800">
+      <div className="bg-ink rounded-xl p-4 font-mono text-[10px] text-white/75 border border-white/15 h-40 overflow-y-auto space-y-1.5 scrollbar-thin scrollbar-thumb-slate-800">
         {logs.map((log, index) => {
-          let color = "text-slate-400";
+          let color = "text-steel";
           if (log.includes("[Ping]")) color = "text-amber-400";
           if (log.includes("[Verify]")) color = "text-blue-400";
           if (log.includes("[Success]") || log.includes("successfully")) color = "text-emerald-400 font-semibold";
           return (
             <div key={index} className="flex gap-2">
-              <span className="text-slate-650 select-none">{`>`}</span>
+              <span className="text-charcoal select-none">{`>`}</span>
               <span className={color}>{log}</span>
             </div>
           );
@@ -90,7 +90,7 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
       </div>
 
       <div className="flex justify-between items-center pt-1">
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[10px] text-steel">
           {status === "success" 
             ? "Connection test completed successfully. Ready for live traffic." 
             : `Click test connection to simulate a live event from ${gateway.toUpperCase()}.`}
@@ -101,7 +101,7 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
             <button
               type="button"
               onClick={resetSimulator}
-              className="text-[10px] font-bold text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition-all"
+              className="text-[10px] font-bold text-steel hover:text-white/95 px-3 py-1.5 rounded-lg border border-white/15 transition-all"
             >
               Reset
             </button>
@@ -110,7 +110,7 @@ export const ConnectionStatusSimulator: React.FC<ConnectionStatusSimulatorProps>
             type="button"
             onClick={handleTestPing}
             disabled={status === "testing"}
-            className="inline-flex items-center gap-1.5 text-[10px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3.5 py-2 rounded-lg transition-all shadow-md"
+            className="inline-flex items-center gap-1.5 text-[10px] font-bold bg-brand-blue hover:bg-brand-blue disabled:opacity-50 disabled:cursor-not-allowed text-white px-3.5 py-2 rounded-lg transition-all shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           >
             {status === "testing" ? (
               "Pinging..."

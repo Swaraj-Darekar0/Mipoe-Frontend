@@ -1,5 +1,7 @@
 import React from "react";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, Video, Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { FilterHorizontalIcon, Video01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Loader2 } from "lucide-react";
 import { ClipData } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/PortalPrimitives";
@@ -77,10 +79,10 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
             01 // SUBMITTED REELS
           </p>
           <h3 className="font-display text-lg font-bold tracking-tight text-ink">
-            Submitted Clips & Compliance Status
+            Submitted Clips &amp; Compliance Status
           </h3>
-          <p className="text-xs text-slate">
-            Click a row to load diagnostics, thumbnail, and view graphs below
+          <p className="font-helvetica text-xs text-slate">
+            Select a reel to inspect video preview, engagement telemetry, and approval controls
           </p>
         </div>
 
@@ -90,9 +92,9 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-xl border-black/15 px-3 font-mono text-xs font-bold uppercase tracking-wider text-ink"
+                className="min-h-[44px] sm:min-h-[36px] rounded-xl border-black/15 px-3 font-mono text-xs font-bold uppercase tracking-wider text-ink"
               >
-                <Filter className="mr-1.5 h-3.5 w-3.5" />
+                <HugeiconsIcon icon={FilterHorizontalIcon} size={14} strokeWidth={1.8} className="mr-1.5" aria-hidden="true" />
                 Filter
               </Button>
             </PopoverTrigger>
@@ -298,7 +300,7 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
         </>
       ) : (
         <div className="rounded-xl border border-dashed border-black/15 bg-black/[0.02] py-12 text-center px-4">
-          <Video className="mx-auto mb-2 h-10 w-10 text-steel" />
+          <HugeiconsIcon icon={Video01Icon} size={40} strokeWidth={1.5} className="mx-auto mb-2 text-steel" aria-hidden="true" />
           <p className="font-display text-sm font-bold text-ink">
             No clips match the current filters
           </p>

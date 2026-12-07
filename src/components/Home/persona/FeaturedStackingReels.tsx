@@ -1,9 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
-import RandomDoodleUnderline from "./RandomDoodleUnderline";
 import HighlightedText from "./HighlightedText";
 import { SquishyWord } from "./SquishySectionHeading";
 
@@ -16,10 +13,6 @@ interface DropCard {
   videoSrc: string;
   posterSrc: string;
   bgColor: string;
-  btnBg: string;
-  btnText: string;
-  btnLabel: string;
-  btnHref: string;
 }
 
 const DROPS: DropCard[] = [
@@ -30,10 +23,6 @@ const DROPS: DropCard[] = [
     videoSrc: "/assets/videos/desi_black_lehenga_trans.mp4",
     posterSrc: "/thumbnails/desi_black_trans_poster.webp",
     bgColor: "#0038ff", // Sellr Royal Blue frame
-    btnBg: "#ff77cd",   // Sellr Hot Pink button
-    btnText: "#000000",
-    btnLabel: "EXPLORE CAMPAIGNS",
-    btnHref: "/login?role=creator",
   },
   {
     id: "02",
@@ -42,10 +31,6 @@ const DROPS: DropCard[] = [
     videoSrc: "/assets/videos/indian_genz_grwm_beauty.mp4",
     posterSrc: "/thumbnails/indian_genz_grwm_poster.webp",
     bgColor: "#ff5f04", // Sellr Vivid Orange frame
-    btnBg: "#ffffff",   // High-contrast clean white button
-    btnText: "#000000",
-    btnLabel: "EXPLORE DROP",
-    btnHref: "/login?role=creator",
   },
   {
     id: "03",
@@ -54,10 +39,6 @@ const DROPS: DropCard[] = [
     videoSrc: "/assets/videos/indian_festive_grwm.mp4",
     posterSrc: "/thumbnails/indian_festive_grwm_poster.webp",
     bgColor: "#141418", // Cinema Charcoal frame with subtle white glow
-    btnBg: "#ff77cd",   // Hot Pink button
-    btnText: "#000000",
-    btnLabel: "JOIN CAMPAIGN",
-    btnHref: "/login?role=creator",
   },
 ];
 
@@ -86,72 +67,8 @@ const useQuickScale = (ref: React.RefObject<HTMLElement | null>, duration: numbe
 };
 
 /**
- * Isolated Action Pill Component
- * Features:
- * - GSAP-driven button scale (1.06) with overwrite: "auto", completely avoiding CSS transition boundary oscillation
- * - Notifies parent card to freeze/neutralize card squish upon button hover
- * - Smooth RandomDoodleUnderline reveal
- */
-const ReelActionPill: React.FC<{
-  drop: DropCard;
-}> = ({ drop }) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const btnRef = useRef<HTMLAnchorElement>(null);
-  const scaleTo = useQuickScale(btnRef, 0.2);
-
-  const handleMouseEnter = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsHovered(true);
-    scaleTo.current(1.05);
-  };
-
-  const handleMouseLeave = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsHovered(false);
-    scaleTo.current(1);
-  };
-
-  return (
-    <div className="relative inline-flex flex-col items-center p-1">
-      <a
-        ref={btnRef}
-        href={drop.btnHref}
-        onClick={(e) => e.stopPropagation()}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="group inline-flex items-center gap-2.5 px-5 py-2.5 min-h-[44px] rounded-full text-[12.5px] sm:text-[13.5px] font-sans font-black uppercase tracking-wider shadow-2xl cursor-pointer border border-black/10 select-none transform-gpu active:scale-[0.97] touch-manipulation"
-        style={{ backgroundColor: drop.btnBg, color: drop.btnText }}
-      >
-        <span className="relative overflow-hidden w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center bg-black/15 shrink-0">
-          <HugeiconsIcon
-            icon={ArrowRight02Icon}
-            size={12}
-            strokeWidth={2.4}
-            className="icon-action-conveyor-out"
-            aria-hidden="true"
-          />
-          <HugeiconsIcon
-            icon={ArrowRight02Icon}
-            size={12}
-            strokeWidth={2.4}
-            className="icon-action-conveyor-in absolute"
-            aria-hidden="true"
-          />
-        </span>
-        <span>{drop.btnLabel}</span>
-      </a>
-      <RandomDoodleUnderline
-        isHovered={isHovered}
-        accentColor={drop.btnBg === "#ffffff" ? "#ff5f04" : "#ffffff"}
-      />
-    </div>
-  );
-};
-
-/**
  * Desktop & Mobile Stacking Drop Card Component
- * Separates an unscaled outer pointer hitbox from the inner visual card so
- * cursor hover near edges or the CTA button never oscillates or flickers.
+ * Pure visual showcase card (conversion CTAs live in Hero, Earnings Calculator, and Footer).
  */
 const DesktopDropCard: React.FC<{
   drop: DropCard;
@@ -175,27 +92,12 @@ const DesktopDropCard: React.FC<{
     scaleTo.current(1);
   };
 
-  const handlePointerDown = () => {
-    if (!canHover()) return;
-    scaleTo.current(0.99);
-  };
-
-  const handlePointerUp = () => {
-    if (!canHover()) return;
-    scaleTo.current(1.015);
-  };
-
   return (
     <div
       data-featured-slide
       onMouseEnter={handleCardEnter}
       onMouseLeave={handleCardLeave}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onClick={() => {
-        window.location.href = drop.btnHref;
-      }}
-      className="absolute inset-0 w-full h-full cursor-pointer select-none"
+      className="absolute inset-0 w-full h-full select-none"
       style={{ backfaceVisibility: "hidden" }}
     >
       {/* Inner visual frame scales cleanly inside stable hitbox */}
@@ -221,17 +123,14 @@ const DesktopDropCard: React.FC<{
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
-          {/* Bottom Flex Stack: Tagline, Brand Title & Action Button */}
-          <div className="absolute inset-x-0 bottom-3.5 sm:bottom-5 px-4 sm:px-6 flex flex-col items-center justify-end z-20 pointer-events-none select-none">
-            <span className="text-[9px] sm:text-[11px] font-mono uppercase tracking-[2px] sm:tracking-[3px] text-white/70 block mb-1">
+          {/* Bottom Flex Stack: Tagline & Brand Title */}
+          <div className="absolute inset-x-0 bottom-4 sm:bottom-6 px-4 sm:px-6 flex flex-col items-center justify-end z-20 pointer-events-none select-none">
+            <span className="text-[9px] sm:text-[11px] font-mono uppercase tracking-[2px] sm:tracking-[3px] text-white/75 block mb-1">
               {drop.tagline}
             </span>
-            <h3 className="text-2xl sm:text-4xl md:text-5xl font-display font-black uppercase tracking-tight text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.7)] mb-2 sm:mb-3 text-center">
+            <h3 className="text-2xl sm:text-4xl md:text-5xl font-display font-black uppercase tracking-tight text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.7)] text-center">
               {drop.brand}
             </h3>
-            <div className="pointer-events-auto">
-              <ReelActionPill drop={drop} />
-            </div>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/PortalPrimitives";
-import { Loader2, IndianRupee, Layers } from "lucide-react";
+import { Loader2, IndianRupee, Layers, ArrowRight } from "lucide-react";
 
 interface QuickStatsProps {
   currentEarnings: number;
@@ -59,9 +59,10 @@ const QuickStats: React.FC<QuickStatsProps> = ({
             </p>
             <Link
               to="/creator/wallet"
-              className="font-helvetica text-xs font-semibold text-cobalt hover:underline truncate"
+              className="group inline-flex items-center gap-1 font-helvetica text-xs font-semibold text-cobalt hover:underline truncate"
             >
-              Withdraw to UPI →
+              <span>Withdraw to UPI</span>
+              <ArrowRight className="w-3.5 h-3.5 icon-action-nudge shrink-0" aria-hidden="true" />
             </Link>
           </div>
 
@@ -80,9 +81,10 @@ const QuickStats: React.FC<QuickStatsProps> = ({
             </p>
             <Link
               to="/creator/submissions"
-              className="font-helvetica text-xs font-semibold text-cobalt hover:underline truncate"
+              className="group inline-flex items-center gap-1 font-helvetica text-xs font-semibold text-cobalt hover:underline truncate"
             >
-              Track clips →
+              <span>Track clips</span>
+              <ArrowRight className="w-3.5 h-3.5 icon-action-nudge shrink-0" aria-hidden="true" />
             </Link>
           </div>
         </div>

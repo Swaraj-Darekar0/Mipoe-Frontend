@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   PortalPageHeader,
   MetricCell,
@@ -52,6 +53,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [selectedPartner, setSelectedPartner] = useState<any | null>(null);
+  const [mobilePartnerSheetOpen, setMobilePartnerSheetOpen] = useState(false);
 
   // Budget management
   const [showBudgetModal, setShowBudgetModal] = useState(false);
@@ -656,7 +658,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                             id="edit-weekly-active"
                             checked={weeklyActive}
                             onChange={(e) => setWeeklyActive(e.target.checked)}
-                            className="w-4 h-4 accent-[#2b5ce6] rounded border-black/20 focus:ring-brand-blue cursor-pointer"
+                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
                           />
                           <label htmlFor="edit-weekly-active" className="text-xs font-bold text-ink cursor-pointer">
                             Weekly Plan
@@ -692,7 +694,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                             id="edit-monthly-active"
                             checked={monthlyActive}
                             onChange={(e) => setMonthlyActive(e.target.checked)}
-                            className="w-4 h-4 accent-[#2b5ce6] rounded border-black/20 focus:ring-brand-blue cursor-pointer"
+                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
                           />
                           <label htmlFor="edit-monthly-active" className="text-xs font-bold text-ink cursor-pointer">
                             Monthly Plan
@@ -728,7 +730,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                             id="edit-yearly-active"
                             checked={yearlyActive}
                             onChange={(e) => setYearlyActive(e.target.checked)}
-                            className="w-4 h-4 accent-[#2b5ce6] rounded border-black/20 focus:ring-brand-blue cursor-pointer"
+                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
                           />
                           <label htmlFor="edit-yearly-active" className="text-xs font-bold text-ink cursor-pointer">
                             Yearly Plan
@@ -764,7 +766,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                           id="edit-recurring-comm"
                           checked={editRecurringCommission}
                           onChange={(e) => setEditRecurringCommission(e.target.checked)}
-                          className="w-4 h-4 accent-[#2b5ce6] rounded border-black/20 focus:ring-brand-blue cursor-pointer"
+                          className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
                         />
                         <label htmlFor="edit-recurring-comm" className="text-xs font-bold text-ink cursor-pointer">
                           Enable Recurring Commissions
@@ -894,7 +896,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                                 id={`edit-prod-${p.id}`}
                                 checked={isChecked}
                                 onChange={() => toggleProductSelect(p.id)}
-                                className="w-4 h-4 accent-[#2b5ce6] rounded border-black/20 focus:ring-brand-blue cursor-pointer"
+                                className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
                               />
                               <label
                                 htmlFor={`edit-prod-${p.id}`}
@@ -940,7 +942,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Column: Commission Rules */}
               <div className="lg:col-span-2 space-y-6">
-                <div className="bg-white border border-black/10 p-5 sm:p-6 rounded-2xl space-y-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+                <div className="bg-white border border-black/10 p-4 sm:p-5 rounded-2xl space-y-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h3 className="font-display font-bold text-ink text-sm flex items-center gap-2">
                       <Coins className="w-4 h-4 text-brand-blue" />
@@ -950,7 +952,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                       size="sm"
                       variant="outline"
                       onClick={startEditing}
-                      className="text-xs h-8 text-brand-blue border-brand-blue/30 hover:bg-brand-blue/10 w-full sm:w-auto"
+                      className="text-xs min-h-[44px] sm:min-h-[34px] text-brand-blue border-brand-blue/30 hover:bg-brand-blue/10 w-full sm:w-auto"
                     >
                       Edit Campaign Rules
                     </Button>
@@ -1117,7 +1119,12 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                         return (
                           <div
                             key={partner.creator_id}
-                            onClick={() => setSelectedPartner(partner)}
+                            onClick={() => {
+                              setSelectedPartner(partner);
+                              if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                                setMobilePartnerSheetOpen(true);
+                              }
+                            }}
                             className={`p-4 rounded-xl border transition-colors duration-150 space-y-3 cursor-pointer ${
                               isSelected
                                 ? "bg-brand-blue/[0.05] border-brand-blue/35"
@@ -1158,7 +1165,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                                 variant="outline"
                                 onClick={() => handleReviewCreator(partner.creator_id, "reject")}
                                 disabled={reviewingId === partner.creator_id}
-                                className="flex-1 h-8 text-xs text-rose-600 border-rose-500/25 hover:bg-rose-50 hover:text-rose-700"
+                                className="flex-1 min-h-[44px] sm:min-h-[34px] text-xs text-rose-600 border-rose-500/25 hover:bg-rose-50 hover:text-rose-700"
                               >
                                 Reject
                               </Button>
@@ -1166,7 +1173,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                                 size="sm"
                                 onClick={() => handleReviewCreator(partner.creator_id, "approve")}
                                 disabled={reviewingId === partner.creator_id}
-                                className="flex-1 h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                                className="flex-1 min-h-[44px] sm:min-h-[34px] text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                               >
                                 Approve
                               </Button>
@@ -1275,7 +1282,12 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                         return (
                           <div
                             key={partner.creator_id}
-                            onClick={() => setSelectedPartner(partner)}
+                            onClick={() => {
+                              setSelectedPartner(partner);
+                              if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                                setMobilePartnerSheetOpen(true);
+                              }
+                            }}
                             className={`p-4 rounded-xl border transition-colors duration-150 space-y-3 cursor-pointer ${
                               isSelected
                                 ? "bg-brand-blue/[0.05] border-brand-blue/35"
@@ -1316,7 +1328,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                                 variant="outline"
                                 onClick={() => handleReviewCreator(partner.creator_id, "reject")}
                                 disabled={reviewingId === partner.creator_id}
-                                className="w-full h-8 text-xs text-rose-600 border-rose-500/25 hover:bg-rose-50 hover:text-rose-700"
+                                className="w-full min-h-[44px] sm:min-h-[34px] text-xs text-rose-600 border-rose-500/25 hover:bg-rose-50 hover:text-rose-700"
                               >
                                 Revoke Access
                               </Button>
@@ -1398,9 +1410,9 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Side: Creator Profile Quick View Card */}
-            <div className="lg:col-span-1 lg:sticky lg:top-6">
-              <div className="bg-white border border-black/10 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] overflow-hidden">
+            {/* Right Side: Desktop Sticky Creator Profile Quick View Card */}
+            <div className="hidden lg:block lg:col-span-1 lg:sticky lg:top-6">
+              <div className="bg-white border border-black/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
                 <div className="bg-[#fafafb] border-b border-black/[0.08] p-5 text-center flex flex-col items-center">
                   <div className="w-14 h-14 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue flex items-center justify-center mb-3">
                     <User className="w-7 h-7" />
@@ -1531,6 +1543,139 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                 )}
               </div>
             </div>
+
+            {/* Mobile Partner Inspection Sheet Drawer (< 1024px) */}
+            <Sheet open={mobilePartnerSheetOpen} onOpenChange={setMobilePartnerSheetOpen}>
+              <SheetContent side="bottom" className="lg:hidden h-[82dvh] rounded-t-2xl p-4 sm:p-5 bg-white flex flex-col overflow-hidden">
+                <SheetHeader className="pb-3 border-b border-black/10 text-left shrink-0">
+                  <SheetTitle className="font-display text-base font-bold text-ink">
+                    {selectedPartner ? selectedPartner.username : "Creator Profile"}
+                  </SheetTitle>
+                </SheetHeader>
+
+                {selectedPartner && (
+                  <>
+                    <div className="flex-1 overflow-y-auto py-4 space-y-4 text-xs overscroll-contain">
+                      <div className="space-y-1">
+                        <span className="font-mono text-[10px] text-steel font-bold uppercase tracking-wider block">
+                          Instagram Profile Link
+                        </span>
+                        {selectedPartner.instagram_username ? (
+                          <a
+                            href={`https://instagram.com/${selectedPartner.instagram_username}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-brand-blue hover:underline flex items-center gap-1.5 bg-brand-blue/[0.05] p-3 rounded-xl border border-brand-blue/20 break-all min-h-[44px]"
+                          >
+                            https://instagram.com/{selectedPartner.instagram_username}
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                          </a>
+                        ) : (
+                          <span className="text-steel block bg-black/[0.02] p-3 rounded-xl border border-black/10">
+                            No Instagram profile linked
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-black/[0.03] p-3 rounded-xl border border-black/[0.06]">
+                          <span className="font-mono text-[9px] text-steel font-bold uppercase tracking-wider block">
+                            Follower Count
+                          </span>
+                          <span className="font-mono font-bold text-ink text-sm tabular-nums block mt-0.5">
+                            {(selectedPartner.follower_count || 0).toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="bg-black/[0.03] p-3 rounded-xl border border-black/[0.06]">
+                          <span className="font-mono text-[9px] text-steel font-bold uppercase tracking-wider block">
+                            Status
+                          </span>
+                          <div className="mt-1">
+                            {selectedPartner.status === "active" ? (
+                              <StatusPill tone="success">Approved</StatusPill>
+                            ) : selectedPartner.status === "applied" ? (
+                              <StatusPill tone="warning">Pending</StatusPill>
+                            ) : (
+                              <StatusPill tone="danger">Rejected</StatusPill>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5 pt-2 border-t border-black/[0.08]">
+                        <div className="flex justify-between items-center text-[11px]">
+                          <span className="font-mono text-steel font-bold uppercase tracking-wider">Applied Date</span>
+                          <span className="font-mono font-semibold text-ink tabular-nums">
+                            {new Date(selectedPartner.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {selectedPartner.code && (
+                          <div className="flex justify-between items-center text-[11px]">
+                            <span className="font-mono text-steel font-bold uppercase tracking-wider">Affiliate Code</span>
+                            <span className="font-mono font-bold text-ink bg-black/[0.03] px-2 py-0.5 rounded border border-black/10">
+                              {selectedPartner.code}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-black/10 bg-white space-y-2 shrink-0 pb-[env(safe-area-inset-bottom)]">
+                      {selectedPartner.status === "applied" && (
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              handleReviewCreator(selectedPartner.creator_id, "reject");
+                              setMobilePartnerSheetOpen(false);
+                            }}
+                            disabled={reviewingId === selectedPartner.creator_id}
+                            className="min-h-[44px] text-rose-600 border-rose-500/25 hover:bg-rose-50 text-xs font-semibold"
+                          >
+                            Reject
+                          </Button>
+                          <Button
+                            onClick={() => {
+                              handleReviewCreator(selectedPartner.creator_id, "approve");
+                              setMobilePartnerSheetOpen(false);
+                            }}
+                            disabled={reviewingId === selectedPartner.creator_id}
+                            className="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                          >
+                            Approve Creator
+                          </Button>
+                        </div>
+                      )}
+                      {selectedPartner.status === "active" && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            handleReviewCreator(selectedPartner.creator_id, "reject");
+                            setMobilePartnerSheetOpen(false);
+                          }}
+                          disabled={reviewingId === selectedPartner.creator_id}
+                          className="w-full min-h-[44px] text-rose-600 border-rose-500/25 hover:bg-rose-50 text-xs font-semibold"
+                        >
+                          Revoke Access
+                        </Button>
+                      )}
+                      {selectedPartner.status === "rejected" && (
+                        <Button
+                          onClick={() => {
+                            handleReviewCreator(selectedPartner.creator_id, "approve");
+                            setMobilePartnerSheetOpen(false);
+                          }}
+                          disabled={reviewingId === selectedPartner.creator_id}
+                          className="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                        >
+                          Re-Approve Creator
+                        </Button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </SheetContent>
+            </Sheet>
           </div>
         )}
       </div>
