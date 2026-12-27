@@ -1,4 +1,4 @@
-export type BrandMode = "traditional" | "sellr";
+export type BrandMode = "traditional" | "wescroll";
 
 export interface TraditionalCapsuleItem {
   text: string;
@@ -6,7 +6,7 @@ export interface TraditionalCapsuleItem {
   compactW: number;
 }
 
-export interface SellrCapsuleItem {
+export interface WeScrollCapsuleItem {
   text: string;
   imageUrl: string;
   w: number;
@@ -28,9 +28,9 @@ export const TRADITIONAL_CAPSULES: readonly TraditionalCapsuleItem[] = [
 ];
 
 /**
- * sellr. mode verified results with thumbnail on far left + snug, content-fitted widths.
+ * WeScroll. mode verified results with thumbnail on far left + snug, content-fitted widths.
  */
-export const SELLR_CAPSULES: readonly SellrCapsuleItem[] = [
+export const WESCROLL_CAPSULES: readonly WeScrollCapsuleItem[] = [
   {
     text: "Clip had 248K views",
     imageUrl: "/thumbnails/real_clip_1.webp",
@@ -97,7 +97,7 @@ export const TRADITIONAL_PAYOUTS: readonly PayoutItem[] = [
   { text: "+₹18,000", isProfit: true },
 ];
 
-export const SELLR_PAYOUTS: readonly PayoutItem[] = [
+export const WESCROLL_PAYOUTS: readonly PayoutItem[] = [
   { text: "+₹40,000", isProfit: true },
   { text: "+₹72,000", isProfit: true },
   { text: "+₹1,10,000", isProfit: true },

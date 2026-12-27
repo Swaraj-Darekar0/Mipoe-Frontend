@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Play, Volume2, Flame, Heart, Eye, Sparkles } from 'lucide-react';
+import { motion, useScroll, useTransform } from "motion/react";
+import { Flame, Heart, Eye, Sparkles } from 'lucide-react';
+import { PlayPauseIcon, VolumeIcon } from '@/components/ui/morphing-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 
@@ -49,7 +50,7 @@ export const DEFAULT_CLIPS: UGCClip[] = [
     creatorHandle: '@karan_vibe',
     views: '184.2K',
     likes: '22.8K',
-    title: 'Nico sure x sellr. ',
+    title: 'Nico sure x WeScroll. ',
     tag: 'Tech & Lifestyle',
     imageUrl: '/thumbnails/real_clip_3.webp',
     storeUsername: 'karanvibe',
@@ -136,6 +137,7 @@ interface UGCShowcaseProps {
 const UGCShowcase: React.FC<UGCShowcaseProps> = ({ clips = DEFAULT_CLIPS }) => {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hoveredClipId, setHoveredClipId] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"]
@@ -205,6 +207,8 @@ const UGCShowcase: React.FC<UGCShowcaseProps> = ({ clips = DEFAULT_CLIPS }) => {
                     y: -6,
                     transition: { type: "spring", stiffness: 300, damping: 20 }
                   }}
+                  onMouseEnter={() => setHoveredClipId(clip.id)}
+                  onMouseLeave={() => setHoveredClipId((prev) => (prev === clip.id ? null : prev))}
                   onClick={openCreatorStore}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -246,7 +250,7 @@ const UGCShowcase: React.FC<UGCShowcaseProps> = ({ clips = DEFAULT_CLIPS }) => {
                 {/* 4. Center Play Indicator on Hover */}
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                   <div className="w-14 h-14 rounded-full bg-primary/90 text-white flex items-center justify-center backdrop-blur-md shadow-2xl transform group-hover:scale-110 transition-transform">
-                    <Play className="w-6 h-6 fill-white ml-1" />
+                    <PlayPauseIcon playing={hoveredClipId === clip.id} size={24} strokeWidth={2} />
                   </div>
                 </div>
 
@@ -272,7 +276,7 @@ const UGCShowcase: React.FC<UGCShowcaseProps> = ({ clips = DEFAULT_CLIPS }) => {
                       </span>
                     </div>
 
-                    <Volume2 className="w-3.5 h-3.5 text-dusty-grey" />
+                    <VolumeIcon muted={hoveredClipId !== clip.id} size={14} strokeWidth={1.8} className="text-dusty-grey" />
                   </div>
                 </div>
 

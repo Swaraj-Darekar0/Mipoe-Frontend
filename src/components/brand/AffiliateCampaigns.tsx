@@ -31,18 +31,9 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { SaasCampaignBuilder } from "./SaasCampaignBuilder";
 import { useNavigate } from "react-router-dom";
 
-interface AffiliateCampaignsProps {
-  brandCategory?: string;
-  brandWebsiteUrl?: string;
-}
-
-export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
-  brandCategory = "Product Based",
-  brandWebsiteUrl = "",
-}) => {
+export const AffiliateCampaigns: React.FC = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [campaigns, setCampaigns] = useState<any[]>([]);
@@ -62,6 +53,10 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
   const [deadline, setDeadline] = useState("");
   const [commType, setCommType] = useState<"percentage" | "fixed">("percentage");
   const [commValue, setCommValue] = useState("");
+  const [basePayout, setBasePayout] = useState("1000");
+  const [minViewsThreshold, setMinViewsThreshold] = useState("2500");
+  const [rtoHoldDays, setRtoHoldDays] = useState("7");
+  const [minCreatorLevel, setMinCreatorLevel] = useState("1");
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
 
   // Budget Modal
@@ -111,6 +106,37 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
       return;
     }
 
+    const numericComm = parseFloat(commValue);
+    const numericBase = parseFloat(basePayout) || 1000;
+    const numericViews = parseInt(minViewsThreshold, 10) || 2500;
+    const numericRto = parseInt(rtoHoldDays, 10) || 7;
+    const numericLevel = Math.min(10, Math.max(1, parseInt(minCreatorLevel, 10) || 1));
+
+    if (commType === "percentage" && (isNaN(numericComm) || numericComm < 10)) {
+      toast({
+        title: "Minimum Commission Floor",
+        description: "Affiliate percentage commission must be at least 10%.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (commType === "fixed" && (isNaN(numericComm) || numericComm < 100)) {
+      toast({
+        title: "Minimum Commission Floor",
+        description: "Fixed Affiliate commission must be at least ₹100 per order.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (numericBase < 1000 || numericViews < 2500 || numericRto < 3 || numericRto > 14) {
+      toast({
+        title: "Invalid Program Floors",
+        description: "Requires ₹1,000+ base pay, 2,500+ demo views gate, and 3–14 days RTO hold.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSubmittingCampaign(true);
     try {
       let finalImageUrl = imageUrl;
@@ -130,7 +156,12 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
         start_date: startDate,
         deadline,
         commission_type: commType,
-        commission_value: parseFloat(commValue),
+        commission_value: numericComm,
+        base_payout: numericBase,
+        min_views_threshold: numericViews,
+        rto_hold_days: numericRto,
+        min_creator_level: numericLevel,
+        require_whisper_check: true,
         product_ids: selectedProductIds,
       });
       toast({
@@ -146,6 +177,10 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
       setImagePreview("");
       setDeadline("");
       setCommValue("");
+      setBasePayout("1000");
+      setMinViewsThreshold("2500");
+      setRtoHoldDays("7");
+      setMinCreatorLevel("1");
       setSelectedProductIds([]);
       setShowCreateModal(false);
 
@@ -270,8 +305,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
         <Button
           variant="brand"
           onClick={() => {
-            const isSaas = brandCategory?.toLowerCase().includes("saas");
-            if (!isSaas && products.length === 0) {
+            if (products.length === 0) {
               toast({
                 title: "Products Needed",
                 description: "Please add products to your catalog first.",
@@ -382,10 +416,10 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
                       </div>
                       <div>
                         <span className="font-mono text-[10px] text-steel font-medium block uppercase tracking-wider">
-                          Deadline
+                          Demo Gate & RTO
                         </span>
                         <span className="font-mono font-semibold tabular-nums text-xs text-ink">
-                          {new Date(c.deadline).toLocaleDateString()}
+                          ₹{(c.base_payout ?? 1000).toLocaleString()} @ {(c.min_views_threshold ?? 2500).toLocaleString()} · {c.rto_hold_days ?? 7}d hold
                         </span>
                       </div>
                     </div>
@@ -454,44 +488,7 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
           if (!open && !submittingCampaign) setShowCreateModal(false);
         }}
       >
-        {brandCategory?.toLowerCase().includes("saas") ? (
-          <DialogContent className="max-w-2xl p-0 border-0 bg-transparent shadow-none max-h-[92dvh] overflow-y-auto overscroll-contain [&>button]:hidden">
-            <DialogTitle className="sr-only">
-              Launch SaaS Affiliate Campaign
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              Configure SaaS affiliate campaign milestones, attribution URL, and reward structure.
-            </DialogDescription>
-            <SaasCampaignBuilder
-              products={products}
-              brandWebsiteUrl={brandWebsiteUrl}
-              onCancel={() => setShowCreateModal(false)}
-              submitting={submittingCampaign}
-              onSubmit={async (campaignData) => {
-                setSubmittingCampaign(true);
-                try {
-                  await createAffiliateCampaign(campaignData);
-                  toast({
-                    title: "Campaign Created",
-                    description:
-                      "Your SaaS affiliate campaign has been submitted for compliance review.",
-                  });
-                  setShowCreateModal(false);
-                  await loadData(true);
-                } catch (err: any) {
-                  toast({
-                    title: "Error",
-                    description: err.message || "Failed to create campaign",
-                    variant: "destructive",
-                  });
-                } finally {
-                  setSubmittingCampaign(false);
-                }
-              }}
-            />
-          </DialogContent>
-        ) : (
-          <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain bg-white border border-black/10 rounded-2xl">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain bg-white border border-black/10 rounded-2xl">
             <DialogHeader>
               <DialogTitle className="font-display text-lg font-bold text-ink flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-brand-blue" />
@@ -588,9 +585,62 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
                   </label>
                   <Input
                     type="number"
-                    placeholder={commType === "percentage" ? "e.g. 10" : "e.g. 150"}
+                    placeholder={commType === "percentage" ? "Min 10%" : "Min ₹100"}
                     value={commValue}
                     onChange={(e) => setCommValue(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="space-y-1">
+                  <label className="block font-mono text-[10px] font-medium text-steel uppercase tracking-wider">
+                    Base Pay (₹1k+)
+                  </label>
+                  <Input
+                    type="number"
+                    min={1000}
+                    value={basePayout}
+                    onChange={(e) => setBasePayout(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-mono text-[10px] font-medium text-steel uppercase tracking-wider">
+                    Demo Gate (2.5k+)
+                  </label>
+                  <Input
+                    type="number"
+                    min={2500}
+                    value={minViewsThreshold}
+                    onChange={(e) => setMinViewsThreshold(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-mono text-[10px] font-medium text-steel uppercase tracking-wider">
+                    RTO Hold (3–14d)
+                  </label>
+                  <Input
+                    type="number"
+                    min={3}
+                    max={14}
+                    value={rtoHoldDays}
+                    onChange={(e) => setRtoHoldDays(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-mono text-[10px] font-medium text-steel uppercase tracking-wider">
+                    Min Level (1–10)
+                  </label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={minCreatorLevel}
+                    onChange={(e) => setMinCreatorLevel(e.target.value)}
                     required
                   />
                 </div>
@@ -641,7 +691,6 @@ export const AffiliateCampaigns: React.FC<AffiliateCampaignsProps> = ({
               </DialogFooter>
             </form>
           </DialogContent>
-        )}
       </Dialog>
 
       {/* BUDGET ALLOCATION MODAL */}

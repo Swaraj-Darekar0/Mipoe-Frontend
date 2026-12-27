@@ -13,13 +13,17 @@ import {
   rejectCampaign,
   fetchAdminAffiliateCampaigns,
   approveAffiliateCampaign,
-  rejectAffiliateCampaign
+  rejectAffiliateCampaign,
+  fetchAdminAffiliateDemos,
+  reviewAdminAffiliateDemo,
+  AdminAffiliateDemoGroup
 } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { EyeIcon } from "@/components/ui/morphing-icons";
 import { useNavigate } from "react-router-dom";
 import { 
   ChevronDown, 
@@ -28,10 +32,8 @@ import {
   CheckCircle, 
   Clock, 
   ExternalLink, 
-  Eye, 
   Calendar, 
   Hash, 
-  MessageCircle,
   ShieldCheck,
   Building,
   Video,
@@ -43,14 +45,37 @@ import {
   Phone,
   AlertCircle,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Menu
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { AdminSidebar, AdminSection } from "@/components/admin/AdminSidebar";
+import { ClipsGroupedTable } from "@/components/admin/ClipsGroupedTable";
+import { AffiliateDemosGroupedTable } from "@/components/admin/AffiliateDemosGroupedTable";
+import { QueueInspectorLayout } from "@/components/admin/QueueInspectorLayout";
 
 const AdminPage = () => {
-  const [activeTab, setActiveTab] = useState<"clips" | "brands" | "campaigns" | "affiliates">("clips");
+  const [activeSection, setActiveSection] = useState<AdminSection>("clips");
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(256);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Auto-adapt sidebar state between tablet (icon rail) and desktop (expanded)
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        setSidebarOpen(false);
+      } else if (window.innerWidth >= 1024) {
+        setSidebarOpen(true);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Clips Tab States
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -74,6 +99,8 @@ const AdminPage = () => {
 
   // Affiliate Campaign States
   const [affiliateCampaigns, setAffiliateCampaigns] = useState<any[]>([]);
+  const [affiliateDemoGroups, setAffiliateDemoGroups] = useState<AdminAffiliateDemoGroup[]>([]);
+  const [affiliateSubTab, setAffiliateSubTab] = useState<"campaigns" | "demos">("campaigns");
   const [selectedAffiliateCampaign, setSelectedAffiliateCampaign] = useState<any | null>(null);
   const [showAffiliateRejectModal, setShowAffiliateRejectModal] = useState(false);
   const [affiliateRejectionReason, setAffiliateRejectionReason] = useState("");
@@ -124,8 +151,12 @@ const AdminPage = () => {
     if (!silent) setAffiliatesLoading(true);
     setAffiliatesError("");
     try {
-      const data = await fetchAdminAffiliateCampaigns();
+      const [data, demoData] = await Promise.all([
+        fetchAdminAffiliateCampaigns(),
+        fetchAdminAffiliateDemos().catch(() => []),
+      ]);
       setAffiliateCampaigns(data);
+      setAffiliateDemoGroups(demoData);
 
       // Sync selected affiliate campaign details
       if (selectedAffiliateCampaign) {
@@ -162,16 +193,25 @@ const AdminPage = () => {
     setExpandedId(prev => (prev === id ? null : id));
   };
 
-  const handleAction = async (clipId: number, status: "accepted" | "rejected") => {
+  const handleAction = async (
+    clipId: number,
+    status: "accepted" | "rejected",
+    rejectionType: "soft" | "hard" = "soft"
+  ) => {
     let feedback: string | undefined;
     if (status === "rejected") {
-      feedback = prompt("Provide feedback for the creator (optional)") || undefined;
+      const label = rejectionType === "hard" ? "Hard Reject (+1 Strike, -2 Levels, 72h Lock)" : "Soft Reject (24h Cooldown)";
+      feedback = prompt(`${label} — Provide feedback for the creator (optional)`) || undefined;
     }
     try {
-      await adminUpdateClip(clipId, { status, feedback });
+      await adminUpdateClip(clipId, {
+        status,
+        feedback,
+        ...(status === "rejected" ? { rejection_type: rejectionType } : {}),
+      });
       loadClips();
       toast({
-        title: `Clip ${status === "accepted" ? "Approved" : "Rejected"}`,
+        title: `Clip ${status === "accepted" ? "Approved" : rejectionType === "hard" ? "Hard Rejected (+Strike)" : "Soft Rejected"}`,
         description: "Status successfully updated on the server.",
       });
     } catch (err: unknown) {
@@ -350,7 +390,7 @@ const AdminPage = () => {
   const pendingAffiliateCampaignsCount = pendingAffiliateCampaigns.length;
 
   const renderClipsTab = () => (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {clipsError && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-800 text-sm">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -358,187 +398,14 @@ const AdminPage = () => {
         </div>
       )}
 
-      {campaigns.length === 0 && !clipsError && (
-        <div className="text-center py-12 bg-white border rounded-xl">
-          <Clock className="w-12 h-12 mx-auto mb-3 text-gray-300 animate-pulse" />
-          <h3 className="text-lg font-medium text-gray-900 mb-1">No campaigns active</h3>
-          <p className="text-gray-500 text-sm">There are no campaigns to review currently.</p>
-        </div>
-      )}
-
-      <div className="space-y-4">
-        {campaigns.map(camp => (
-          <div key={camp.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-200">
-            {/* Campaign Header Toggle */}
-            <button
-              onClick={() => toggle(camp.id)}
-              className="w-full flex justify-between items-center px-6 py-4 text-left hover:bg-gray-50 transition-colors duration-150"
-            >
-              <div className="flex items-center space-x-3">
-                <h2 className="text-lg font-bold text-gray-900">{camp.name}</h2>
-                <div className="flex space-x-2">
-                  {camp.submitted_clips && camp.submitted_clips.length > 0 && (
-                    <Badge variant="secondary" className="bg-amber-100 text-amber-800 font-semibold">
-                      {camp.submitted_clips.length} Pending
-                    </Badge>
-                  )}
-                  {camp.accepted_clips && camp.accepted_clips.length > 0 && (
-                    <Badge variant="secondary" className="bg-green-100 text-green-800 font-semibold">
-                      {camp.accepted_clips.length} Accepted
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${expandedId === camp.id ? "rotate-180" : "rotate-0"}`} />
-            </button>
-
-            {/* Expanded Content */}
-            {expandedId === camp.id && (
-              <div className="px-6 pb-6 space-y-6 mt-4">
-                {/* Submitted Pending Clips */}
-                <div>
-                  <div className="flex items-center space-x-2 mb-3">
-                    <Clock className="w-4 h-4 text-amber-600" />
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">Pending Submission Review</h3>
-                  </div>
-                  
-                  {camp.submitted_clips && camp.submitted_clips.length > 0 ? (
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {camp.submitted_clips.map((clip: SubmittedClipData) => (
-                        <div
-                          key={clip.id}
-                          className={`bg-amber-50/50 border border-amber-150 rounded-xl p-4 transition duration-200 ${clip.is_deleted_by_admin ? 'opacity-50 grayscale' : ''}`}
-                        >
-                          <div className="flex items-start justify-between mb-3">
-                            <a
-                              href={clip.clip_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-semibold text-sm"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                              <span className="break-all">{formatUrl(clip.clip_url)}</span>
-                            </a>
-                            
-                            <button
-                              title="Delete Clip"
-                              className="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                              onClick={() => handleDelete(clip.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          <div className="mb-3">
-                            {clip.is_deleted_by_admin ? (
-                              <Badge variant="destructive">Rejected</Badge>
-                            ) : (
-                              <Badge variant="secondary" className="bg-amber-100 text-amber-800">Pending Review</Badge>
-                            )}
-                            {clip.feedback && (
-                              <p className="mt-2 p-2 bg-red-50 border border-red-100 text-xs text-red-700 rounded">
-                                <strong>Feedback:</strong> {clip.feedback}
-                              </p>
-                            )}
-                          </div>
-
-                          {!clip.is_deleted_by_admin && (
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                                onClick={() => handleAction(clip.id, "accepted")}
-                              >
-                                <CheckCircle className="w-4 h-4 mr-1" />
-                                Approve
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="flex-1 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-                                onClick={() => handleAction(clip.id, "rejected")}
-                              >
-                                <XCircle className="w-4 h-4 mr-1" />
-                                Reject
-                              </Button>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-400 text-sm italic">No pending clips submitted.</p>
-                  )}
-                </div>
-
-                <Separator />
-
-                {/* Accepted Verified Clips */}
-                <div>
-                  <div className="flex items-center space-x-2 mb-3">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">Accepted Active Clips</h3>
-                  </div>
-
-                  {camp.accepted_clips && camp.accepted_clips.length > 0 ? (
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {camp.accepted_clips.map((clip: AcceptedClipData) => (
-                        <div
-                          key={clip.id}
-                          className="bg-green-50/30 border border-green-100 rounded-xl p-4"
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <a
-                              href={clip.clip_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-semibold text-sm"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                              <span className="break-all">{formatUrl(clip.clip_url)}</span>
-                            </a>
-                            
-                            <button
-                              title=" Delete clip permanently"
-                              className="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                              onClick={() => handleDelete(clip.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          <Badge variant="secondary" className="bg-green-100 text-green-800 mb-3">Accepted</Badge>
-
-                          <div className="space-y-1.5 text-xs text-gray-500">
-                            <div className="flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5" />
-                              <span>Submitted: {formatDate(clip.submitted_at)}</span>
-                            </div>
-                            {clip.media_id && (
-                              <div className="flex items-center gap-1.5">
-                                <Hash className="w-3.5 h-3.5" />
-                                <span>Media ID: {clip.media_id}</span>
-                              </div>
-                            )}
-                            {clip.view_count !== undefined && clip.view_count !== null && (
-                              <div className="flex items-center gap-1.5 font-medium text-gray-700">
-                                <Eye className="w-3.5 h-3.5" />
-                                <span>Views: {clip.view_count.toLocaleString()}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-400 text-sm italic">No accepted clips yet.</p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      <ClipsGroupedTable
+        campaigns={campaigns}
+        onApprove={(clipId) => handleAction(clipId, "accepted")}
+        onReject={(clipId, type) => handleAction(clipId, "rejected", type)}
+        onDelete={handleDelete}
+        formatUrl={formatUrl}
+        formatDate={formatDate}
+      />
     </div>
   );
 
@@ -553,16 +420,16 @@ const AdminPage = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Side: Brand Application List */}
-          <div className="lg:col-span-1 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm h-[600px] overflow-y-auto">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 px-2">Applications ({pendingBrands.length})</h2>
-            
-            {brandsLoading && pendingBrands.length === 0 ? (
-              <div className="text-center py-20 text-gray-400">Loading applications...</div>
+        <QueueInspectorLayout
+          queueTitle="Applications"
+          queueCount={pendingBrands.length}
+          hasSelection={Boolean(selectedBrand)}
+          onClearSelection={() => setSelectedBrand(null)}
+          queueContent={
+            brandsLoading && pendingBrands.length === 0 ? (
+              <div className="text-center py-20 text-gray-400 text-sm">Loading applications...</div>
             ) : pendingBrands.length === 0 ? (
-              <div className="text-center py-20 text-gray-400">No pending applications received.</div>
+              <div className="text-center py-20 text-gray-400 text-sm">No pending applications received.</div>
             ) : (
               <div className="space-y-2">
                 {pendingBrands.map(brand => (
@@ -572,20 +439,20 @@ const AdminPage = () => {
                       setSelectedBrand(brand);
                       setShowRejectModal(false);
                     }}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all duration-150 ${
                       selectedBrand?.id === brand.id
                         ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
                         : "border-gray-150 bg-white hover:bg-gray-50"
                     }`}
                   >
                     <div className="flex justify-between items-start mb-1">
-                      <span className="font-bold text-gray-900 truncate">{brand.username}</span>
+                      <span className="font-bold text-gray-900 truncate text-sm">{brand.username}</span>
                       <span className="text-xs text-gray-400">#{brand.id}</span>
                     </div>
-                    <p className="text-xs text-gray-500 truncate mb-3">{brand.email}</p>
+                    <p className="text-xs text-gray-500 truncate mb-2.5">{brand.email}</p>
                     
                     <div className="flex justify-between items-center">
-                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">
+                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 text-[11px]">
                         Pending Review
                       </Badge>
 
@@ -598,11 +465,10 @@ const AdminPage = () => {
                   </button>
                 ))}
               </div>
-            )}
-          </div>
-
-        {/* Right Side: Detail Verification Card */}
-        <div className="lg:col-span-2 space-y-6">
+            )
+          }
+          inspectorContent={
+            <div className="space-y-6">
           {selectedBrand ? (
             <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
               
@@ -798,8 +664,8 @@ const AdminPage = () => {
             </div>
           )}
         </div>
-
-      </div>
+          }
+        />
 
       {/* Reject Modal dialog form */}
       {showRejectModal && selectedBrand && (
@@ -864,14 +730,14 @@ const AdminPage = () => {
 
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Side: Campaigns List */}
-          <div className="lg:col-span-1 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm h-[600px] overflow-y-auto">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 px-2">Campaigns ({pendingCampaigns.length})</h2>
-            
-            {pendingCampaigns.length === 0 ? (
-              <div className="text-center py-20 text-gray-400">No campaigns pending approval.</div>
+        <QueueInspectorLayout
+          queueTitle="Campaigns"
+          queueCount={pendingCampaigns.length}
+          hasSelection={Boolean(selectedCampaign)}
+          onClearSelection={() => setSelectedCampaign(null)}
+          queueContent={
+            pendingCampaigns.length === 0 ? (
+              <div className="text-center py-20 text-gray-400 text-sm">No campaigns pending approval.</div>
             ) : (
               <div className="space-y-2">
                 {pendingCampaigns.map(camp => (
@@ -881,14 +747,14 @@ const AdminPage = () => {
                       setSelectedCampaign(camp);
                       setShowCampaignRejectModal(false);
                     }}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all duration-150 ${
                       selectedCampaign?.id === camp.id
                         ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
                         : "border-gray-150 bg-white hover:bg-gray-50"
                     }`}
                   >
                     <div className="flex justify-between items-start mb-1">
-                      <span className="font-bold text-gray-900 truncate">{camp.name}</span>
+                      <span className="font-bold text-gray-900 truncate text-sm">{camp.name}</span>
                       <span className="text-xs text-gray-400">#{camp.id}</span>
                     </div>
                     <div className="flex gap-1.5 flex-wrap my-2">
@@ -907,24 +773,23 @@ const AdminPage = () => {
                     </div>
                     <div className="flex justify-between items-center text-xs text-gray-500">
                       <span>Budget: ₹{camp.budget.toLocaleString()}</span>
-                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">
+                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 text-[11px]">
                         Pending Approval
                       </Badge>
                     </div>
                   </button>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* Right Side: Detail & Creator Dashboard Preview (Dark Theme Container) */}
-          <div className="lg:col-span-2">
+            )
+          }
+          inspectorContent={
+            <div>
             {selectedCampaign ? (
               <div className="bg-[#0A0A0B] border border-zinc-800 text-zinc-100 rounded-2xl shadow-2xl overflow-hidden h-[600px] overflow-y-auto flex flex-col">
                 {/* Visual Header / Banner */}
                 <div className="p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/40">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-5 h-5 text-indigo-400" />
+                    <EyeIcon closed={false} size={20} strokeWidth={1.8} className="text-indigo-400" />
                     <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Creator Dashboard Preview</span>
                   </div>
                   <Badge className="bg-amber-500/20 border border-amber-500/30 text-amber-400 uppercase text-[10px] font-bold tracking-wider px-2.5 py-0.5">
@@ -1118,8 +983,8 @@ const AdminPage = () => {
               </div>
             )}
           </div>
-
-        </div>
+          }
+        />
 
         {/* Campaign Reject Modal dialog form */}
         {showCampaignRejectModal && selectedCampaign && (
@@ -1172,17 +1037,41 @@ const AdminPage = () => {
     );
   };
 
+  const handleAffiliateDemoReview = async (
+    demoId: number,
+    status: "accepted" | "rejected",
+    rejectionType?: "soft" | "hard"
+  ) => {
+    try {
+      const res = await reviewAdminAffiliateDemo(demoId, status, undefined, rejectionType);
+      toast({
+        title: status === "accepted" ? "Demo Approved" : rejectionType === "hard" ? "Hard Strike Issued" : "Soft Rejected",
+        description:
+          status === "accepted" && res.base_payout_released
+            ? `Released ₹${res.base_payout_released} base honorarium (Level ${res.creator_level ?? 1}).`
+            : res.msg,
+      });
+      await loadAffiliateCampaigns(true);
+    } catch (err: unknown) {
+      toast({
+        title: "Review Failed",
+        description: err instanceof Error ? err.message : "Could not review affiliate demo",
+        variant: "destructive",
+      });
+    }
+  };
+
   const renderAffiliatesTab = () => {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Side: Campaigns List */}
-          <div className="lg:col-span-1 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm h-[600px] overflow-y-auto">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 px-2">Affiliate Campaigns ({pendingAffiliateCampaigns.length})</h2>
-            
-            {pendingAffiliateCampaigns.length === 0 ? (
-              <div className="text-center py-20 text-gray-400">No affiliate campaigns pending approval.</div>
+        <QueueInspectorLayout
+          queueTitle="Affiliate Campaigns"
+          queueCount={pendingAffiliateCampaigns.length}
+          hasSelection={Boolean(selectedAffiliateCampaign)}
+          onClearSelection={() => setSelectedAffiliateCampaign(null)}
+          queueContent={
+            pendingAffiliateCampaigns.length === 0 ? (
+              <div className="text-center py-20 text-gray-400 text-sm">No affiliate campaigns pending approval.</div>
             ) : (
               <div className="space-y-2">
                 {pendingAffiliateCampaigns.map(camp => (
@@ -1192,23 +1081,19 @@ const AdminPage = () => {
                       setSelectedAffiliateCampaign(camp);
                       setShowAffiliateRejectModal(false);
                     }}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all duration-150 ${
                       selectedAffiliateCampaign?.id === camp.id
                         ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
                         : "border-gray-150 bg-white hover:bg-gray-50"
                     }`}
                   >
                     <div className="flex justify-between items-start mb-1">
-                      <span className="font-bold text-gray-900 truncate">{camp.name}</span>
+                      <span className="font-bold text-gray-900 truncate text-sm">{camp.name}</span>
                       <span className="text-xs text-gray-400">#{camp.id}</span>
                     </div>
                     <div className="flex gap-1.5 flex-wrap my-2">
-                      <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded ${
-                        camp.campaign_type === 'saas_subscription' 
-                          ? 'bg-violet-100 text-violet-800' 
-                          : 'bg-blue-100 text-blue-800'
-                      }`}>
-                        {camp.campaign_type === 'saas_subscription' ? 'SaaS / Subscription' : 'Product Catalog'}
+                      <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-blue-100 text-blue-800">
+                        Product Catalog
                       </span>
                       {camp.brand_category && (
                         <span className="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-800 text-[10px] font-semibold uppercase tracking-wider rounded">
@@ -1218,24 +1103,23 @@ const AdminPage = () => {
                     </div>
                     <div className="flex justify-between items-center text-xs text-gray-500 mt-2">
                       <span>Brand: {camp.brand_name || "Unknown"}</span>
-                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">
+                      <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 text-[11px]">
                         Pending
                       </Badge>
                     </div>
                   </button>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* Right Side: Detail & Creator Dashboard Preview (Dark Theme Container) */}
-          <div className="lg:col-span-2">
+            )
+          }
+          inspectorContent={
+            <div>
             {selectedAffiliateCampaign ? (
               <div className="bg-[#0A0A0B] border border-zinc-800 text-zinc-100 rounded-2xl shadow-2xl overflow-hidden h-[600px] overflow-y-auto flex flex-col">
                 {/* Visual Header / Banner */}
                 <div className="p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/40">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-5 h-5 text-indigo-400" />
+                    <EyeIcon closed={false} size={20} strokeWidth={1.8} className="text-indigo-400" />
                     <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Creator Dashboard Preview</span>
                   </div>
                   <Badge className="bg-amber-500/20 border border-amber-500/30 text-amber-400 uppercase text-[10px] font-bold tracking-wider px-2.5 py-0.5">
@@ -1276,27 +1160,13 @@ const AdminPage = () => {
                           </div>
                           
                           <div className="flex gap-2 flex-wrap items-center">
-                            <span className={`inline-flex items-center px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest border rounded ${
-                              selectedAffiliateCampaign.campaign_type === 'saas_subscription' 
-                                ? 'border-violet-500/40 text-violet-400 bg-violet-500/10' 
-                                : 'border-blue-500/40 text-blue-400 bg-blue-50/10'
-                            }`}>
-                              {selectedAffiliateCampaign.campaign_type === 'saas_subscription' ? 'SaaS / Subscription' : 'Product Catalog'}
+                            <span className="inline-flex items-center px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest border rounded border-blue-500/40 text-blue-400 bg-blue-50/10">
+                              Product Catalog
                             </span>
                           </div>
                         </div>
 
-                        {selectedAffiliateCampaign.landing_page_url ? (
-                          <a
-                            href={selectedAffiliateCampaign.landing_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-indigo-400 hover:text-indigo-300 text-[11px] sm:text-xs underline font-medium flex items-center gap-1 w-fit mt-1 animate-pulse"
-                          >
-                            <Globe className="w-3.5 h-3.5" />
-                            Landing Page: {formatUrl(selectedAffiliateCampaign.landing_page_url)}
-                          </a>
-                        ) : selectedAffiliateCampaign.brand_website ? (
+                        {selectedAffiliateCampaign.brand_website && (
                           <a
                             href={selectedAffiliateCampaign.brand_website}
                             target="_blank"
@@ -1306,7 +1176,7 @@ const AdminPage = () => {
                             <Globe className="w-3.5 h-3.5" />
                             Brand Website: {formatUrl(selectedAffiliateCampaign.brand_website)}
                           </a>
-                        ) : null}
+                        )}
                       </div>
 
                       {selectedAffiliateCampaign.description && (
@@ -1320,10 +1190,10 @@ const AdminPage = () => {
                         </div>
                       )}
 
-                      {/* Associated Products/Plans */}
+                      {/* Associated Products */}
                       <div className="flex flex-col gap-3 border-t border-zinc-800/80 pt-6">
                         <h4 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
-                          Associated Products / Subscription Plans
+                          Associated Products
                         </h4>
                         {selectedAffiliateCampaign.products && selectedAffiliateCampaign.products.length > 0 ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1359,56 +1229,20 @@ const AdminPage = () => {
                         <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-widest font-mono">Commission Details</h4>
                         <div className="h-px bg-zinc-800" />
                         
-                        {selectedAffiliateCampaign.campaign_type === 'saas_subscription' ? (
-                          <div className="space-y-4 text-xs">
-                            {selectedAffiliateCampaign.commission_schedule && (
-                              <div>
-                                <span className="text-zinc-500 text-[10px] uppercase tracking-wider block font-semibold">Commission Rates</span>
-                                <div className="space-y-1.5 mt-1">
-                                  {Object.entries(selectedAffiliateCampaign.commission_schedule).map(([interval, details]: [string, any]) => (
-                                    <div key={interval} className="flex justify-between items-center bg-zinc-950 px-2 py-1 rounded border border-zinc-800/40">
-                                      <span className="capitalize text-zinc-400">{interval}:</span>
-                                      <span className="font-bold text-white">
-                                        {details.type === 'percentage' ? `${details.value}%` : `₹${details.value}`}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            <div>
-                              <span className="text-zinc-500 text-[10px] uppercase tracking-wider block font-semibold">Recurring Commission</span>
-                              <span className="font-bold text-white text-sm">
-                                {selectedAffiliateCampaign.recurring_commission ? "Enabled" : "Disabled"}
-                              </span>
-                            </div>
-
-                            {selectedAffiliateCampaign.recurring_commission && (
-                              <div>
-                                <span className="text-zinc-500 text-[10px] uppercase tracking-wider block font-semibold">Renewal Limit</span>
-                                <span className="font-bold text-white text-sm">
-                                  {selectedAffiliateCampaign.recurring_commission_limit ? `${selectedAffiliateCampaign.recurring_commission_limit} payments` : "Unlimited Lifetime"}
-                                </span>
-                              </div>
-                            )}
+                        <div className="space-y-4">
+                          <div>
+                            <span className="text-zinc-500 text-[10px] uppercase tracking-wider block">Commission Model</span>
+                            <span className="font-semibold text-white capitalize">{selectedAffiliateCampaign.commission_type}</span>
                           </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <div>
-                              <span className="text-zinc-500 text-[10px] uppercase tracking-wider block">Commission Model</span>
-                              <span className="font-semibold text-white capitalize">{selectedAffiliateCampaign.commission_type}</span>
-                            </div>
-                            <div>
-                              <span className="text-zinc-500 text-[10px] uppercase tracking-wider block">Commission Value</span>
-                              <span className="font-bold text-lg text-white">
-                                {selectedAffiliateCampaign.commission_type === 'percentage' 
-                                  ? `${selectedAffiliateCampaign.commission_value}%` 
-                                  : `₹${selectedAffiliateCampaign.commission_value}`}
-                              </span>
-                            </div>
+                          <div>
+                            <span className="text-zinc-500 text-[10px] uppercase tracking-wider block">Commission Value</span>
+                            <span className="font-bold text-lg text-white">
+                              {selectedAffiliateCampaign.commission_type === 'percentage' 
+                                ? `${selectedAffiliateCampaign.commission_value}%` 
+                                : `₹${selectedAffiliateCampaign.commission_value}`}
+                            </span>
                           </div>
-                        )}
+                        </div>
 
                         <div className="h-px bg-zinc-800" />
                         
@@ -1463,8 +1297,8 @@ const AdminPage = () => {
               </div>
             )}
           </div>
-
-        </div>
+          }
+        />
 
         {/* Affiliate Campaign Reject Modal dialog form */}
         {showAffiliateRejectModal && selectedAffiliateCampaign && (
@@ -1517,120 +1351,108 @@ const AdminPage = () => {
     );
   };
 
+  const pendingClipsCount = campaigns.reduce(
+    (sum, c) => sum + (c.submitted_clips?.filter((clip) => !clip.is_deleted_by_admin).length ?? 0),
+    0
+  );
+  const pendingAffiliateDemosCount = affiliateDemoGroups.reduce(
+    (sum, g) => sum + g.submitted_demos.length,
+    0
+  );
+
+  const sectionTitleMap: Record<AdminSection, string> = {
+    clips: "Clips Moderation & Review",
+    affiliate_demos: "Affiliate Product Demos",
+    brands: "Brand Compliance Verification",
+    campaigns: "Campaigns Approval",
+    affiliate_campaigns: "Affiliate Campaigns Approval",
+  };
+
+  const sectionBadgeMap: Record<AdminSection, number> = {
+    clips: pendingClipsCount,
+    affiliate_demos: pendingAffiliateDemosCount,
+    brands: pendingBrandsCount,
+    campaigns: pendingCampaignsCount,
+    affiliate_campaigns: pendingAffiliateCampaignsCount,
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      
-      {/* Sidebar Navigation */}
-      <div className="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800">
-        <div className="p-6 border-b border-slate-800 flex items-center gap-3 justify-between md:justify-start">
-          <div className="flex items-center gap-2">
-            <img src="/play-symbol.svg" alt="Mipoe" className="h-6 w-6 invert" />
-            <span className="text-xl font-extrabold tracking-tight text-white">Mipoe Admin</span>
-          </div>
-          <Badge className="bg-indigo-600 hover:bg-indigo-600 text-white">Portal</Badge>
-        </div>
-        
-        <nav className="p-4 space-y-2 flex-1">
-          <button
-            onClick={() => setActiveTab("clips")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition ${
-              activeTab === "clips"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            <Video className="w-5 h-5" />
-            Clips Moderation
-          </button>
-          
-          <button
-            onClick={() => setActiveTab("brands")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition ${
-              activeTab === "brands"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            <Building className="w-5 h-5" />
-            Brand Onboarding
-            {pendingBrandsCount > 0 && (
-              <span className="ml-auto bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
-                {pendingBrandsCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab("campaigns")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition ${
-              activeTab === "campaigns"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            <ShieldCheck className="w-5 h-5" />
-            Campaigns Approval
-            {pendingCampaignsCount > 0 && (
-              <span className="ml-auto bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
-                {pendingCampaignsCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab("affiliates")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition ${
-              activeTab === "affiliates"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            <ShieldCheck className="w-5 h-5 text-indigo-400" />
-            Affiliate Approvals
-            {pendingAffiliateCampaignsCount > 0 && (
-              <span className="ml-auto bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-bold animate-pulse">
-                {pendingAffiliateCampaignsCount}
-              </span>
-            )}
-          </button>
-        </nav>
-
-        <div className="p-4 border-t border-slate-800 text-xs text-slate-500">
-          Admin Security Context
-        </div>
-      </div>
+      <AdminSidebar
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+        counts={{
+          clips: pendingClipsCount,
+          affiliate_demos: pendingAffiliateDemosCount,
+          brands: pendingBrandsCount,
+          campaigns: pendingCampaignsCount,
+          affiliate_campaigns: pendingAffiliateCampaignsCount,
+        }}
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
+        mobileOpen={mobileSidebarOpen}
+        onMobileOpenChange={setMobileSidebarOpen}
+        onBackHome={() => navigate("/")}
+        width={sidebarWidth}
+        onWidthChange={setSidebarWidth}
+      />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-screen overflow-y-auto">
-        <header className="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-slate-900">
-            {activeTab === "clips" 
-              ? "Clips Moderation & Review" 
-              : activeTab === "brands" 
-              ? "Brand Compliance Verification" 
-              : activeTab === "campaigns"
-              ? "Campaigns Approval"
-              : "Affiliate Campaigns Approval"}
-          </h1>
-          <button 
-            onClick={() => navigate("/")} 
-            className="text-sm font-semibold text-indigo-600 hover:underline"
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        <header className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-14 flex justify-between items-center gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open navigation"
+              className="md:hidden p-1.5 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <h1 className="text-base sm:text-xl font-bold text-slate-900 truncate">
+              {sectionTitleMap[activeSection]}
+            </h1>
+            {sectionBadgeMap[activeSection] > 0 && (
+              <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 text-[11px] font-bold shrink-0">
+                {sectionBadgeMap[activeSection]} Pending
+              </Badge>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="hidden sm:inline-flex text-xs sm:text-sm font-semibold text-indigo-600 hover:underline shrink-0"
           >
             Back to Home
           </button>
         </header>
 
-        <main className="p-8 max-w-7xl w-full mx-auto flex-1">
-          {activeTab === "clips" 
-            ? renderClipsTab() 
-            : activeTab === "brands" 
-            ? renderBrandsTab() 
-            : activeTab === "campaigns"
-            ? renderCampaignsTab()
-            : renderAffiliatesTab()}
+        <main className="p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto flex-1">
+          {activeSection === "clips" ? (
+            renderClipsTab()
+          ) : activeSection === "affiliate_demos" ? (
+            <div className="space-y-4">
+              {affiliatesError && (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-800 text-sm">
+                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                  <p>{affiliatesError}</p>
+                </div>
+              )}
+              <AffiliateDemosGroupedTable
+                demoGroups={affiliateDemoGroups}
+                onReviewDemo={handleAffiliateDemoReview}
+                formatUrl={formatUrl}
+              />
+            </div>
+          ) : activeSection === "brands" ? (
+            renderBrandsTab()
+          ) : activeSection === "campaigns" ? (
+            renderCampaignsTab()
+          ) : (
+            renderAffiliatesTab()
+          )}
         </main>
       </div>
-
     </div>
   );
 };

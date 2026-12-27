@@ -12,12 +12,12 @@ import {
   Building03Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
-  Copy01Icon,
-  Download01Icon,
   Edit02Icon,
   Invoice01Icon,
   Shield01Icon,
 } from "@hugeicons/core-free-icons";
+import { CopyIcon, DownloadIcon } from "@/components/ui/morphing-icons";
+import { useReceipt } from "@/components/ui/copy-check";
 import {
   getBrandTaxInvoices,
   updateBrandTaxDetails,
@@ -138,8 +138,17 @@ export const TaxInvoicesTab: React.FC = () => {
     }
   };
 
+  const [copiedGstin, showCopiedGstin] = useReceipt();
+  const [downloadedKey, setDownloadedKey] = useState<string | null>(null);
+
+  const markDownloaded = (key: string) => {
+    setDownloadedKey(key);
+    setTimeout(() => setDownloadedKey((prev) => (prev === key ? null : prev)), 1500);
+  };
+
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
+    showCopiedGstin();
     toast({
       title: `${label} Copied`,
       description: text,
@@ -147,6 +156,7 @@ export const TaxInvoicesTab: React.FC = () => {
   };
 
   const handleDownloadInvoice = (inv: BrandTaxInvoice) => {
+    markDownloaded(inv.invoice_id);
     // Generate an official printable B2B GST tax invoice window
     const buyerName = taxInfo.legal_business_name || legalName || "Valued Brand Client";
     const buyerGst = taxInfo.gstin || gstin || "Unregistered Buyer (B2C)";
@@ -214,7 +224,7 @@ export const TaxInvoicesTab: React.FC = () => {
         <div class="grid">
           <div class="box">
             <div class="box-title">Supplier (Service Provider)</div>
-            <div style="font-weight: 700; font-size: 14px;">SELLR MEDIA TECHNOLOGIES INDIA</div>
+            <div style="font-weight: 700; font-size: 14px;">WESCROLL MEDIA TECHNOLOGIES INDIA</div>
             <div>Registered Business Operator</div>
             <div>GSTIN: <strong>27AAPFU0939F1ZV</strong></div>
             <div>PAN: <strong>AAPFU0939F</strong></div>
@@ -369,10 +379,13 @@ export const TaxInvoicesTab: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={handleExportGstr1}
+            onClick={() => {
+              markDownloaded("gstr1");
+              handleExportGstr1();
+            }}
             className="min-h-[44px] sm:min-h-[38px] flex items-center gap-2 text-xs font-semibold shrink-0"
           >
-            <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.8} className="text-emerald-700" aria-hidden="true" />
+            <DownloadIcon done={downloadedKey === "gstr1"} size={16} strokeWidth={1.8} className="text-emerald-700" />
             Export GSTR-1 Statement (.CSV)
           </Button>
         )}
@@ -400,7 +413,7 @@ export const TaxInvoicesTab: React.FC = () => {
                       </StatusPill>
                     </div>
                     <p className="font-helvetica text-[11px] text-slate">
-                      Official B2B tax profile active on sellr.
+                      Official B2B tax profile active on WeScroll.
                     </p>
                   </div>
                 </div>
@@ -433,7 +446,7 @@ export const TaxInvoicesTab: React.FC = () => {
                       }
                       className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center text-steel hover:text-ink rounded-lg hover:bg-black/[0.04] transition-colors duration-150 shrink-0 cursor-pointer"
                     >
-                      <HugeiconsIcon icon={Copy01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                      <CopyIcon copied={copiedGstin} size={15} strokeWidth={1.8} className={copiedGstin ? "text-emerald-600" : undefined} />
                     </button>
                   </div>
                 </div>
@@ -754,7 +767,7 @@ export const TaxInvoicesTab: React.FC = () => {
                     onClick={() => handleDownloadInvoice(inv)}
                     className="w-full min-h-[44px] text-xs text-brand-blue gap-1.5"
                   >
-                    <HugeiconsIcon icon={Download01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                    <DownloadIcon done={downloadedKey === inv.invoice_id} size={15} strokeWidth={1.8} />
                     Print / PDF
                   </Button>
                 </div>
@@ -826,7 +839,7 @@ export const TaxInvoicesTab: React.FC = () => {
                           onClick={() => handleDownloadInvoice(inv)}
                           className="h-8 text-xs text-brand-blue hover:bg-brand-blue/10 font-semibold gap-1.5"
                         >
-                          <HugeiconsIcon icon={Download01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                          <DownloadIcon done={downloadedKey === inv.invoice_id} size={14} strokeWidth={1.8} />
                           Print / PDF
                         </Button>
                       </td>

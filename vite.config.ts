@@ -57,19 +57,29 @@ function v2VideosManifestPlugin(): Plugin {
   };
 }
 
-// react-three-fiber treats hyphenated JSX props (e.g. "position-x") as nested
-// property paths on the underlying three.js object. lovable-tagger's dev-only
-// componentTagger injects a `data-lov-id` attribute on every JSX element,
-// which crashes any r3f element it doesn't already know about (e.g. the
-// custom `meshLineGeometry`/`meshLineMaterial` elements registered via
-// `extend()` in Lanyard.tsx) with "Cannot read properties of undefined
-// (reading 'lov')". Skip tagging for files that render a react-three-fiber
-// scene so this dev-only instrumentation can't reach those elements.
+const DEV_BACKEND_TARGET = "http://127.0.0.1:5000";
+
+function bypassHtmlNavigation(req: { method?: string; headers?: { accept?: string }; url?: string }) {
+  if (req.method === "GET" && req.headers?.accept?.includes("text/html")) {
+    return req.url;
+  }
+  return null;
+}
+
 export default defineConfig(({ mode }) => ({
   assetsInclude: ["**/*.glb"],
   server: {
     host: "::",
     port: 8080,
+    proxy: {
+      "/api": { target: DEV_BACKEND_TARGET, changeOrigin: true },
+      "/logout": { target: DEV_BACKEND_TARGET, changeOrigin: true },
+      "/register": { target: DEV_BACKEND_TARGET, changeOrigin: true, bypass: bypassHtmlNavigation },
+      "/login": { target: DEV_BACKEND_TARGET, changeOrigin: true, bypass: bypassHtmlNavigation },
+      "/request-password-reset": { target: DEV_BACKEND_TARGET, changeOrigin: true },
+      "/reset-password": { target: DEV_BACKEND_TARGET, changeOrigin: true, bypass: bypassHtmlNavigation },
+      "/verify-instagram": { target: DEV_BACKEND_TARGET, changeOrigin: true },
+    },
   },
   plugins: [
     v2VideosManifestPlugin(),

@@ -120,7 +120,8 @@ const CreatorDashboard = () => {
     
   }, [creatorId, toast]);
 
-  const handleCardClick = (id: number) => navigate(`/creator/dashboard/${id}`);
+  const handleCardClick = (id: number, campaignType?: string) =>
+    navigate(campaignType === "affiliate" ? `/creator/affiliate-campaigns/${id}` : `/creator/dashboard/${id}`);
 
   const handleDismissNotification = async (notificationId: string) => {
     try {
@@ -216,27 +217,23 @@ const CreatorDashboard = () => {
           </div>
 
           {yourCampaigns.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 sm:gap-4 lg:gap-5 items-stretch">
               {yourCampaigns.map(camp => {
                 const isEnded = Boolean(
                   camp.is_deadline_ended ||
                   (camp.deadline && new Date(camp.deadline) < new Date(new Date().setHours(0, 0, 0, 0)))
                 );
                 return (
-                  <div
+                  <CampaignCard
                     key={camp.id}
-                    className="flex justify-center"
-                  >
-                    <CampaignCard
-                      {...camp}
-                      is_deadline_ended={isEnded}
-                      earned={camp.earned}
-                      submitted={true}
-                      hideStatusActions={true}
-                      total_view_count={camp.total_view_count}
-                      onClick={!isEnded ? () => handleCardClick(camp.id) : undefined}
-                    />
-                  </div>
+                    {...camp}
+                    is_deadline_ended={isEnded}
+                    earned={camp.earned}
+                    submitted={true}
+                    hideStatusActions={true}
+                    total_view_count={camp.total_view_count}
+                    onClick={!isEnded ? () => handleCardClick(camp.id, camp.campaign_type) : undefined}
+                  />
                 );
               })}
             </div>

@@ -38,7 +38,6 @@ interface CRMPartner {
     campaign_type: string;
     commission_type: string;
     commission_value: number;
-    landing_page_url: string | null;
   };
   affiliate_code: string;
   status: string;
@@ -361,9 +360,7 @@ export const AffiliateCRM: React.FC = () => {
                               {p.campaign.name}
                             </span>
                             <span className="font-mono text-[9px] bg-black/[0.04] border border-black/10 text-slate px-1.5 py-0.5 rounded font-medium uppercase tracking-wider inline-block mt-1">
-                              {p.campaign.campaign_type === "saas_subscription"
-                                ? "SaaS"
-                                : "Product Store"}
+                              Product Store
                             </span>
                           </td>
                           <td className="px-5 py-3.5 font-mono text-xs text-slate font-semibold">
@@ -488,43 +485,13 @@ export const AffiliateCRM: React.FC = () => {
                     <span className="font-mono text-[10px] text-steel uppercase tracking-wider block">
                       Commission Model
                     </span>
-                    {selectedPartner.campaign.campaign_type ===
-                    "saas_subscription" ? (
-                      <div className="mt-1 space-y-1">
-                        <span className="font-semibold text-brand-blue block">
-                          SaaS Interval Schedule
-                        </span>
-                        {/* We fetch full campaign payout structure from details */}
-                        <span className="text-[11px] text-slate leading-normal block">
-                          Calculated dynamically based on weekly/monthly/yearly pricing plans.
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="font-mono font-bold text-ink block mt-0.5 capitalize">
-                        {selectedPartner.campaign.commission_type ===
-                        "percentage"
-                          ? `${selectedPartner.campaign.commission_value}% per sale`
-                          : `₹${selectedPartner.campaign.commission_value} flat per sale`}
-                      </span>
-                    )}
+                    <span className="font-mono font-bold text-ink block mt-0.5 capitalize">
+                      {selectedPartner.campaign.commission_type ===
+                      "percentage"
+                        ? `${selectedPartner.campaign.commission_value}% per sale`
+                        : `₹${selectedPartner.campaign.commission_value} flat per sale`}
+                    </span>
                   </div>
-
-                  {selectedPartner.campaign.landing_page_url && (
-                    <div>
-                      <span className="font-mono text-[10px] text-steel uppercase tracking-wider block">
-                        Promo Landing Page
-                      </span>
-                      <a
-                        href={selectedPartner.campaign.landing_page_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-brand-blue hover:underline flex items-center gap-1 mt-0.5 break-all"
-                      >
-                        {selectedPartner.campaign.landing_page_url}
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>

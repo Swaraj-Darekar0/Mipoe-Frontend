@@ -9,7 +9,6 @@ import {
   Login03Icon,
   Logout01Icon,
   Megaphone01Icon,
-  MenuTwoLineIcon,
   ScissorIcon,
   SentIcon,
   SparklesIcon,
@@ -17,6 +16,7 @@ import {
   Wallet01Icon,
 } from '@hugeicons/core-free-icons';
 import { ReceiptText } from 'lucide-react';
+import { MenuIcon } from '@/components/ui/morphing-icons';
 import { fetchCreatorProfile, CreatorProfile as ApiCreatorProfile, logout as logoutApi, getUserId } from '@/lib/api';
 import {
   Sheet,
@@ -134,8 +134,8 @@ export const CreatorSidebarContent: React.FC<CreatorSidebarContentProps> = ({ on
           onClick={onNavigate}
           className="flex items-center gap-2 min-h-[44px]"
         >
-          <span className="font-display text-xl font-bold tracking-tight text-ink lowercase">
-            sellr<span className="text-cobalt">.</span>
+          <span className="font-display text-xl font-bold tracking-tight text-ink">
+            WeScroll<span className="text-cobalt">.</span>
           </span>
           <span className="bg-creator-pink/25 text-ink-deep border border-creator-pink/50 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
             CREATOR
@@ -324,7 +324,7 @@ export const MobileCreatorSidebar: React.FC = () => {
           aria-label="Open Navigation Menu"
           className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
         >
-          <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={1.8} aria-hidden="true" />
+          <MenuIcon open={open} size={20} strokeWidth={1.8} />
         </button>
       </SheetTrigger>
       <SheetContent

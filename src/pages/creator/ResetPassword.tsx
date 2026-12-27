@@ -62,7 +62,7 @@ const ResetPassword = () => {
             to="/"
             className="font-display text-lg font-bold tracking-tight text-ink shrink-0"
           >
-            sellr.
+            WeScroll.
           </Link>
         </div>
 

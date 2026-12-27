@@ -39,7 +39,7 @@ export const PersonaProvider: React.FC<PersonaProviderProps> = ({ children, init
     if (queryParam === "creator") return "creator";
 
     try {
-      const stored = sessionStorage.getItem("sellr_active_persona");
+      const stored = sessionStorage.getItem("wescroll_active_persona");
       if (stored === "brand" || stored === "creator") return stored;
     } catch {}
 
@@ -62,7 +62,7 @@ export const PersonaProvider: React.FC<PersonaProviderProps> = ({ children, init
     (newPersona: Persona) => {
       setPersonaState(newPersona);
       try {
-        sessionStorage.setItem("sellr_active_persona", newPersona);
+        sessionStorage.setItem("wescroll_active_persona", newPersona);
       } catch {}
 
       const path = location.pathname.toLowerCase();
@@ -94,7 +94,7 @@ export const PersonaProvider: React.FC<PersonaProviderProps> = ({ children, init
       togglePersona,
       brandMode,
       setBrandMode,
-      toggleBrandMode: () => setBrandMode((prev) => (prev === "traditional" ? "sellr" : "traditional")),
+      toggleBrandMode: () => setBrandMode((prev) => (prev === "traditional" ? "wescroll" : "traditional")),
       hasInteractedBrandPill,
       setHasInteractedBrandPill,
     }),

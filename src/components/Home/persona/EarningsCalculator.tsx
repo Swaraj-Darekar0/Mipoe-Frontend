@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import * as SliderPrimitive from "@radix-ui/react-slider";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import gsap from "gsap";
 import { personaContent, calculatorSubtext, formatINR, formatLakhViews } from "./personaContent";
 import type { Persona } from "./personaContent";
 import SlidingScribbleButton from "./SlidingScribbleButton";
+import { resolveCreatorEntryPath } from "@/lib/api";
 
 import HighlightedText from "./HighlightedText";
 import SquishyWord from "./SquishySectionHeading";
@@ -40,6 +42,7 @@ const TickerValue: React.FC<{
 };
 
 const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
+  const navigate = useNavigate();
   const content = personaContent[persona].calculator;
   const [a, setA] = useState(content.sliders[0].defaultValue);
   const [b, setB] = useState(content.sliders[1].defaultValue);
@@ -160,7 +163,7 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
             {persona === "creator" ? (
               <div>
                 <p className="font-display text-[15px] sm:text-[18px] md:text-[21px] leading-[1.32] text-ink font-bold max-w-2xl mx-auto">
-                  Creators like you on sellr earn between{" "}
+                  Creators like you on WeScroll earn between{" "}
                   <HighlightedText
                     colorClass="bg-orange-400/25"
                     textColorClass="text-orange-950 font-mono font-black"
@@ -287,6 +290,15 @@ const EarningsCalculator: React.FC<EarningsCalculatorProps> = ({ persona }) => {
                 href={personaContent[persona].ctaHref}
                 label={content.ctaLabel}
                 accentColor={persona === "creator" ? "#ff77cd" : "#ff5f04"}
+                onClick={
+                  persona === "creator"
+                    ? async (e) => {
+                        e.preventDefault();
+                        const target = await resolveCreatorEntryPath();
+                        navigate(target);
+                      }
+                    : undefined
+                }
               />
             </div>
           </div>

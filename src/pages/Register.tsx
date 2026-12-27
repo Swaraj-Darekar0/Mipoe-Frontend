@@ -136,7 +136,7 @@ const Register = () => {
                 <span>No Passwords Needed for Creators!</span>
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                Creators on Mipoe don't need passwords or seed phrases. Your secure Web 2.5 smart account is automatically provisioned via Google on our Sign In portal.
+                Creators on WeScroll don't need passwords or seed phrases. Your secure Web 2.5 smart account is automatically provisioned via Google on our Sign In portal.
               </p>
               <div className="pt-2 flex flex-col gap-2.5">
                 <Link

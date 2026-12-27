@@ -10,7 +10,6 @@ import {
   LockIcon,
   Logout01Icon,
   Megaphone01Icon,
-  MenuTwoLineIcon,
   ScissorIcon,
   Settings02Icon,
   ShoppingBag01Icon,
@@ -24,6 +23,7 @@ import {
   BrandProfile,
   logout as logoutApi,
 } from '@/lib/api';
+import { MenuIcon } from '@/components/ui/morphing-icons';
 import {
   Sheet,
   SheetContent,
@@ -195,7 +195,6 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
     navigate('/');
   };
 
-  const isSaas = profile?.category?.toLowerCase().includes('saas');
   const isPersonalAgency = profile?.category === 'Personal Agency';
   const affiliateLocked = affiliateLoaded && affiliateStatus !== 'completed';
   const location = useLocation();
@@ -215,8 +214,8 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
       {/* Brand Header */}
       <div className="flex items-center gap-2 mb-5 pt-0.5 pr-10 md:pr-0">
         <Link to="/brand/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-h-[44px]">
-          <span className="font-display text-xl font-bold tracking-tight text-ink lowercase">
-            sellr<span className="text-brand-blue">.</span>
+          <span className="font-display text-xl font-bold tracking-tight text-ink">
+            WeScroll<span className="text-brand-blue">.</span>
           </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/20 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
             BRAND PORTAL
@@ -283,16 +282,14 @@ export const BrandSidebarContent: React.FC<BrandSidebarContentProps> = ({ onNavi
               >
                 Affiliate Campaigns
               </NavLink>
-              {!isSaas && (
-                <NavLink
-                  to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=product_catalog'}
-                  icon={<HugeiconsIcon icon={ShoppingBag01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
-                  onClick={onNavigate}
-                  locked={affiliateLocked}
-                >
-                  Product Catalog
-                </NavLink>
-              )}
+              <NavLink
+                to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=product_catalog'}
+                icon={<HugeiconsIcon icon={ShoppingBag01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />}
+                onClick={onNavigate}
+                locked={affiliateLocked}
+              >
+                Product Catalog
+              </NavLink>
               <NavLink
                 to={affiliateLocked ? '/brand/dashboard?tab=affiliate_onboarding' : '/brand/dashboard?tab=affiliate_crm'}
                 icon={<HugeiconsIcon icon={UserMultipleIcon} size={16} strokeWidth={1.8} aria-hidden="true" />}
@@ -426,7 +423,7 @@ export const MobileBrandSidebar: React.FC = () => {
               aria-label="Open Navigation Menu"
               className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
-              <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={2} aria-hidden="true" />
+              <MenuIcon open={open} size={20} strokeWidth={2} />
             </button>
           </SheetTrigger>
           <SheetContent
@@ -441,8 +438,8 @@ export const MobileBrandSidebar: React.FC = () => {
 
       <div className="flex items-center justify-center">
         <Link to="/brand/dashboard" className="flex items-center gap-2 whitespace-nowrap">
-          <span className="font-display text-lg font-bold tracking-tight text-ink lowercase">
-            sellr<span className="text-brand-blue">.</span>
+          <span className="font-display text-lg font-bold tracking-tight text-ink">
+            WeScroll<span className="text-brand-blue">.</span>
           </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
             BRAND

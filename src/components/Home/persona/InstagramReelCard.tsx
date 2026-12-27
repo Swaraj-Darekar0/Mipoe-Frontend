@@ -6,11 +6,10 @@ import {
   Bookmark,
   Music,
   MoreHorizontal,
-  Volume2,
-  VolumeX,
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
+import { VolumeIcon } from "@/components/ui/morphing-icons";
 
 export interface InstagramReelCardProps {
   username?: string;
@@ -37,7 +36,7 @@ export interface InstagramReelCardProps {
  * - Center: High-definition vertical 4:5 media frame with speaker toggle
  * - Action Bar: Heart (Like count), Comment bubble, Send/Share, Bookmark ribbon
  * - Caption: Bold username + authentic UGC caption + hashtags
- * - Optional Sellr Settlement chip
+ * - Optional WeScroll Settlement chip
  */
 export const InstagramReelCard: React.FC<InstagramReelCardProps> = ({
   username = "varenform",
@@ -47,7 +46,7 @@ export const InstagramReelCard: React.FC<InstagramReelCardProps> = ({
   videoSrc = "/REFER.mp4",
   posterSrc = "/refer_poster.jpg",
   caption = "The cleanest wireless audio drop this year",
-  hashtags = ["#ootd", "#fit", "#mensstyle", "#sellr"],
+  hashtags = ["#ootd", "#fit", "#mensstyle", "#wescroll"],
   likesCount = 174,
   commentsCount = 2,
   sharesCount = 3,
@@ -179,7 +178,7 @@ export const InstagramReelCard: React.FC<InstagramReelCardProps> = ({
           aria-label={isMuted ? "Unmute video" : "Mute video"}
           className="absolute bottom-1.5 right-1.5 size-5 rounded-full bg-black/65 hover:bg-black/80 backdrop-blur-sm text-white flex items-center justify-center transition-all cursor-pointer shadow-md active:scale-95"
         >
-          {isMuted ? <VolumeX className="w-2.5 h-2.5" /> : <Volume2 className="w-2.5 h-2.5" />}
+          <VolumeIcon muted={isMuted} size={11} strokeWidth={2} />
         </button>
       </div>
 
@@ -253,7 +252,7 @@ export const InstagramReelCard: React.FC<InstagramReelCardProps> = ({
         )}
       </div>
 
-      {/* 5. Sellr Settlement Bottom Pill */}
+      {/* 5. WeScroll Settlement Bottom Pill */}
       {payoutBadge && (
         <div className="mt-1.5 pt-1 border-t border-black/5 flex items-center justify-between text-[9px] font-mono min-w-0">
           <span className="text-charcoal/60 truncate">Monetization Verified</span>

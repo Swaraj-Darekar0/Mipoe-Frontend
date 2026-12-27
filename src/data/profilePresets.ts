@@ -10,74 +10,74 @@ export const PRESET_AVATARS: AestheticPreset[] = [
   // Girls
   {
     id: "avatar_desi_girl_pout",
-    name: "Aaliyah (Desi Pout)",
-    description: "Sleek bun, gold jhumkas & bindi with iconic playful pout",
+    name: "XOXO",
+    description: "Gossip Girl inspired glam pout & sleek bun energy",
     url: "/avatars/avatar_desi_girl_pout.webp",
-    tag: "Playful"
+    tag: "XOXO"
   },
   {
     id: "avatar_desi_girl_wink",
-    name: "Tara (Wink & Specs)",
-    description: "High ponytail, round wire specs & cheeky tongue-bite wink",
+    name: "How U Doin'?",
+    description: "Friends inspired playful specs & confident wink",
     url: "/avatars/avatar_desi_girl_wink.webp",
-    tag: "Cheeky"
+    tag: "How U Doin'?"
   },
   {
     id: "avatar_desi_girl_bubblegum",
-    name: "Meera (Bubblegum Pop)",
-    description: "Bouncy curls & bindi blowing a pink bubblegum bubble",
+    name: "So Fetch",
+    description: "Mean Girls inspired bubblegum pop curls",
     url: "/avatars/avatar_desi_girl_bubblegum.webp",
-    tag: "Pop Art"
+    tag: "So Fetch"
   },
   {
     id: "avatar_desi_girl_lipbite",
-    name: "Zoya (Sassy Lip Bite)",
-    description: "Flowing dark waves, baby braids & confident lip-bite",
+    name: "Bitchin'",
+    description: "Stranger Things inspired bold braids & attitude",
     url: "/avatars/avatar_desi_girl_lipbite.webp",
-    tag: "Editorial"
+    tag: "Bitchin'"
   },
   {
     id: "avatar_desi_girl_headphones",
-    name: "Ananya (Studio Vibe)",
-    description: "Blunt bob with bangs, clear retro specs & studio headphones",
+    name: "Cool Cool Cool",
+    description: "Brooklyn Nine-Nine inspired blunt bob & studio focus",
     url: "/avatars/avatar_desi_girl_headphones.webp",
-    tag: "Chill"
+    tag: "Cool Cool Cool"
   },
   // Boys
   {
     id: "avatar_desi_boy_sweet_fade",
-    name: "Kabir (Sweet Fade)",
-    description: "Textured curly fade, silver Cuban chain & boy-next-door smile",
+    name: "Noice",
+    description: "Brooklyn Nine-Nine inspired warm fade & easy charm",
     url: "/avatars/avatar_desi_boy_sweet_fade.webp",
-    tag: "Sweet"
+    tag: "Noice"
   },
   {
     id: "avatar_desi_boy_aviator_flow",
-    name: "Rohan (90s Curtain Specs)",
-    description: "Curtain flow hair, clear aviator specs & gentle half-smile",
+    name: "Suit Up",
+    description: "How I Met Your Mother inspired aviators & curtain flow",
     url: "/avatars/avatar_desi_boy_aviator_flow.webp",
-    tag: "Retro"
+    tag: "Suit Up"
   },
   {
     id: "avatar_desi_boy_smoke_edgy",
-    name: "Dev (Edgy Rebel)",
-    description: "Clean buzz cut, razor eyebrow slit & smoke aesthetic",
+    name: "Diabolical",
+    description: "The Boys inspired buzz cut & razor eyebrow slit",
     url: "/avatars/avatar_desi_boy_smoke_edgy.webp",
-    tag: "Edgy"
+    tag: "Diabolical"
   },
   {
     id: "avatar_desi_boy_nerd_smirk",
-    name: "Arjun (Nerdy Chic)",
-    description: "Messy wolf cut, stylish dark glasses & clever charming smirk",
+    name: "Yeah, Science!",
+    description: "Breaking Bad inspired dark frames & sharp smirk",
     url: "/avatars/avatar_desi_boy_nerd_smirk.webp",
-    tag: "Nerdy Cool"
+    tag: "Yeah, Science!"
   },
   {
     id: "avatar_desi_boy_earbud_smile",
-    name: "Neil (Wholesome Wave)",
-    description: "Short wave fade, wireless earbud, thin chain & magnetic smile",
+    name: "Litt Up",
+    description: "Suits inspired crisp fade & winning confidence",
     url: "/avatars/avatar_desi_boy_earbud_smile.webp",
-    tag: "Magnetic"
+    tag: "Litt Up"
   }
 ];
 

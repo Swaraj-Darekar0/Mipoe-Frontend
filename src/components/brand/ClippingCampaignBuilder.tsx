@@ -75,13 +75,6 @@ export const ClippingCampaignBuilder: React.FC<ClippingCampaignBuilderProps> = (
         { value: "home_kitchen", label: "Home & Kitchen" },
         { value: "fitness_wellness", label: "Fitness & Wellness" },
       ];
-    } else if (businessCategory === "SaaS Based") {
-      return [
-        { value: "software_tools", label: "Software & SaaS Tools" },
-        { value: "gaming", label: "Gaming" },
-        { value: "education", label: "Education & EdTech" },
-        { value: "finance_crypto", label: "Finance & Crypto" },
-      ];
     }
     return [
       { value: "promotional", label: "Promotional (YouTube, Gaming, Business)" },
@@ -90,7 +83,6 @@ export const ClippingCampaignBuilder: React.FC<ClippingCampaignBuilderProps> = (
       { value: "electronics", label: "Electronics & Tech" },
       { value: "home_kitchen", label: "Home & Kitchen" },
       { value: "fitness_wellness", label: "Fitness & Wellness" },
-      { value: "software_tools", label: "Software Tools" },
       { value: "gaming", label: "Gaming" },
       { value: "education", label: "Education" },
       { value: "finance_crypto", label: "Finance & Crypto" },
@@ -473,7 +465,7 @@ export const ClippingCampaignBuilder: React.FC<ClippingCampaignBuilderProps> = (
                   <HugeiconsIcon icon={EyeIcon} size={16} strokeWidth={1.8} className="text-steel absolute left-3 top-3.5" aria-hidden="true" />
                 </div>
                 <p className="font-helvetica text-[11px] text-steel">
-                  Minimum views a clip must hit before payout unlocks (min 1,000).
+                  Views per payout milestone (min 1,000), unlocked once a clip crosses 10,000 views.
                 </p>
               </div>
 

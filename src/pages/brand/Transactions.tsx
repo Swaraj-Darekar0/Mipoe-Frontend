@@ -29,7 +29,9 @@ import { Label } from "@/components/ui/label";
 import BrandLayout from "@/layouts/BrandLayout";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowDownRight, ArrowUpRight, Download, MoreVertical, Wallet, DollarSign, Loader2, ArrowLeft, ShieldCheck, Building2, QrCode } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, MoreVertical, Wallet, DollarSign, Loader2, ArrowLeft, ShieldCheck, Building2, QrCode } from "lucide-react";
+import { DownloadIcon } from "@/components/ui/morphing-icons";
+import { useReceipt } from "@/components/ui/copy-check";
 import { getTransactions, getUserId, getRole, getBrandRefundableSummary, brandWithdrawFunds, BrandRefundableSummary } from "@/lib/api";
 import { PortalPageHeader, MetricCell, StatusPill } from "@/components/ui/PortalPrimitives";
 
@@ -82,6 +84,7 @@ const BrandTransactions = () => {
   const [refundIfsc, setRefundIfsc] = useState<string>("");
   const [refundAccountHolder, setRefundAccountHolder] = useState<string>("");
   const [submittingRefund, setSubmittingRefund] = useState(false);
+  const [exportedCsv, showExportedCsv] = useReceipt();
 
   const fetchTransactions = async () => {
     try {
@@ -462,6 +465,7 @@ const BrandTransactions = () => {
     a.href = url;
     a.download = `transactions-${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
+    showExportedCsv();
   };
 
   const columns = getColumnsForType(typeFilter, navigate);
@@ -584,7 +588,7 @@ const BrandTransactions = () => {
               onClick={exportToCSV}
               className="w-full lg:w-auto min-h-[44px] sm:min-h-[40px] gap-2 shrink-0"
             >
-              <Download className="w-4 h-4" />
+              <DownloadIcon done={exportedCsv} size={16} strokeWidth={1.8} />
               Export CSV
             </Button>
           </div>

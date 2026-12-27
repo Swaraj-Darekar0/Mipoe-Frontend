@@ -25,12 +25,12 @@ const FeatureSplit: React.FC = () => {
           </span>
         </div>
         <h2 className="font-display font-bold text-3xl md:text-4xl text-snow mb-6 leading-tight">
-          Traditional platforms chase cold metrics. sellr disrupts the status quo.
+          Traditional platforms chase cold metrics. WeScroll disrupts the status quo.
         </h2>
         <p className="font-mono text-sm md:text-base text-snow leading-relaxed text-justify tracking-tight mb-6">
           India has 200 million content creators. Less than 1% of them are paid
           fairly for what they create. Meanwhile, brands spend crores on ads
-          that feel like spam. sellr fixes both sides of that equation.
+          that feel like spam. WeScroll fixes both sides of that equation.
           Creators get paid for reach. Brands pay only for results. No agency
           cut. No algorithm lottery. Just a marketplace where talent meets
           opportunity — and both sides win.

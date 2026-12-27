@@ -335,7 +335,6 @@
   }
 }
 
-
 @theme {
   --container-padding: 2rem;
   --container-screens-2xl: 1400px;
@@ -367,28 +366,28 @@
   --color-ring: hsl(var(--ring));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
-  
+
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
-  
+
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
-  
+
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
-  
+
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
-  
+
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
-  
+
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
-  
+
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
-  
+
   --color-dark-void: #151419;
   --color-glucon-grey-1: #1b1a1f;
   --color-glucon-grey-2: #262626;
@@ -483,4 +482,61 @@
       transform: rotate(3deg);
     }
   }
+}
+  [data-slot='copy-check'] [data-copy-sheet='back'] {
+    transition: translate 160ms var(--ease-out);
+}
+  :where(button, a, [role='button']):not(:disabled, [aria-disabled='true']):hover [data-slot='copy-check']:not([data-copied]) [data-copy-sheet='back'] {
+    translate: 2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='copy-check'] [data-copy-sheet='back'] {
+    transition: none;
+  }
+  .sound-slash, .sound-wave, .sound-speaker {
+    transition: none;
+  }
+}
+  .sound-slash {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    --slash-ms: 200ms;
+    transition: stroke-dashoffset var(--slash-ms) var(--ease-out);
+}
+  [data-muted='true'] .sound-slash {
+    stroke-dashoffset: 0;
+    --slash-ms: 260ms;
+}
+  .sound-wave {
+    transform-box: view-box;
+    transform-origin: 11px 12px;
+    transition: opacity 130ms var(--ease-out) var(--wave-delay), transform 130ms var(--ease-out) var(--wave-delay), filter 130ms var(--ease-out) var(--wave-delay);
+}
+  [data-muted='true'] .sound-wave {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(1px);
+}
+  .sound-wave-inner {
+    --wave-delay: 45ms;
+}
+  .sound-wave-outer {
+    --wave-delay: 20ms;
+}
+  [data-muted='true'] .sound-wave-inner {
+    --wave-delay: 50ms;
+}
+  [data-muted='true'] .sound-wave-outer {
+    --wave-delay: 75ms;
+}
+  .sound-speaker {
+    --speaker-ms: 220ms;
+    --speaker-delay: 0ms;
+    transition: transform var(--speaker-ms) var(--ease-out) var(--speaker-delay);
+}
+  [data-muted='true'] .sound-speaker {
+    transform: translateX(5.5px);
+    --speaker-ms: 260ms;
+    --speaker-delay: 80ms;
 }

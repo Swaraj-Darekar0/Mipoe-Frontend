@@ -84,14 +84,14 @@ const BrandProfileModal: React.FC<BrandProfileModalProps> = ({
         {/* Light Paper styles for react-phone-number-input */}
         <style>
           {`
-            .sellr-phone-input {
+            .wescroll-phone-input {
               display: flex;
               align-items: center;
               gap: 0.5rem;
               width: 100%;
               min-width: 0;
             }
-            .sellr-phone-input .PhoneInputCountry {
+            .wescroll-phone-input .PhoneInputCountry {
               height: 40px;
               padding: 0 0.625rem;
               border-radius: 0.75rem;
@@ -99,7 +99,7 @@ const BrandProfileModal: React.FC<BrandProfileModalProps> = ({
               background-color: #ffffff;
               margin-right: 0;
             }
-            .sellr-phone-input .PhoneInputInput {
+            .wescroll-phone-input .PhoneInputInput {
               display: flex;
               height: 40px;
               width: 100%;
@@ -114,7 +114,7 @@ const BrandProfileModal: React.FC<BrandProfileModalProps> = ({
               outline: none;
               transition: border-color 150ms ease;
             }
-            .sellr-phone-input .PhoneInputInput:focus {
+            .wescroll-phone-input .PhoneInputInput:focus {
               border-color: #2b5ce6;
             }
           `}
@@ -165,7 +165,7 @@ const BrandProfileModal: React.FC<BrandProfileModalProps> = ({
                 defaultCountry="IN"
                 international
                 countryCallingCodeEditable={false}
-                className="sellr-phone-input"
+                className="wescroll-phone-input"
               />
             </div>
           </div>

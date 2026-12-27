@@ -38,12 +38,12 @@ import {
   ChevronLeft,
   CreditCard,
   CheckCircle2,
-  Copy,
   ExternalLink,
   Check,
   Palette,
   Image as ImageIcon
 } from "lucide-react";
+import { CopyIcon } from "@/components/ui/morphing-icons";
 
 const CompleteProfile = () => {
   const [profile, setProfile] = useState<ApiCreatorProfile>({
@@ -161,7 +161,7 @@ const CompleteProfile = () => {
       // Pre-save inputs to backend before connecting or redirecting
       await updateCreatorProfile({
         nickname: profile.nickname?.trim() || profile.username || "Creator",
-        bio: profile.bio?.trim() || "Creator at sellr",
+        bio: profile.bio?.trim() || "Creator at WeScroll",
         phone: (profile.phone?.trim() || "9999999999").slice(0, 20),
         avatar_url: selectedAvatar,
         banner_url: selectedBanner,
@@ -262,14 +262,14 @@ const CompleteProfile = () => {
     try {
       await updateCreatorProfile({
         nickname: profile.nickname || profile.username || "Creator",
-        bio: profile.bio || "Creator at sellr",
+        bio: profile.bio || "Creator at WeScroll",
         phone: profile.phone || "9999999999",
         avatar_url: selectedAvatar,
         banner_url: selectedBanner,
       });
       toast({
         title: "Onboarding Completed",
-        description: "Welcome to sellr! Your creator hub is activated."
+        description: "Welcome to WeScroll! Your creator hub is activated."
       });
       navigate("/creator/dashboard");
     } catch (err: any) {
@@ -290,7 +290,7 @@ const CompleteProfile = () => {
     try {
       await updateCreatorProfile({
         nickname: profile.nickname?.trim() || profile.username || "Creator",
-        bio: profile.bio?.trim() || "Creator at sellr",
+        bio: profile.bio?.trim() || "Creator at WeScroll",
         phone: (profile.phone?.trim() || "9999999999").slice(0, 20),
         avatar_url: selectedAvatar,
         banner_url: selectedBanner,
@@ -361,7 +361,7 @@ const CompleteProfile = () => {
                   Step 01 // Channel Identity
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink">Personal & Channel Information</h3>
-                <p className="font-helvetica text-xs text-slate">Tell us how you would like to be identified on sellr.</p>
+                <p className="font-helvetica text-xs text-slate">Tell us how you would like to be identified on WeScroll.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -494,10 +494,10 @@ const CompleteProfile = () => {
                             ? "border-cobalt ring-2 ring-cobalt/25 bg-cobalt/[0.04]"
                             : "border-black/10 hover:border-black/30 bg-white"
                         }`}
-                        title={av.name}
+                        title={av.tag || av.name}
                       >
                         <div className="w-full h-full rounded-xl overflow-hidden bg-black/5">
-                          <img src={av.url} alt={av.name} className="w-full h-full object-cover" />
+                          <img src={av.url} alt={av.tag || av.name} className="w-full h-full object-cover" />
                         </div>
                         {isSelected && (
                           <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-cobalt text-white flex items-center justify-center shadow-xs">
@@ -724,7 +724,7 @@ const CompleteProfile = () => {
                         className="text-steel hover:text-ink transition-colors duration-150 p-1 shrink-0 cursor-pointer"
                         title="Copy address"
                       >
-                        {copiedWallet ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        <CopyIcon copied={copiedWallet} size={14} strokeWidth={1.8} className={copiedWallet ? "text-emerald-600" : undefined} />
                       </button>
                     </div>
 

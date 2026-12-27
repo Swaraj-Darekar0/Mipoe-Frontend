@@ -5,9 +5,9 @@ import {
   ArrowRight02Icon,
   CheckmarkCircle02Icon,
   Clock01Icon,
-  Copy01Icon,
   Megaphone01Icon,
 } from "@hugeicons/core-free-icons";
+import { CopyIcon } from "@/components/ui/morphing-icons";
 import { CreatorAffiliateCampaign } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
@@ -35,7 +35,6 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
   const [copied, setCopied] = useState(false);
 
   const isJoined = campaign.joined;
-  const isSaas = campaign.campaign_type === "saas_subscription";
   const displayName = campaign.name || campaign.product_name || "Affiliate Program";
   const coverImage = image_url || campaign.image_url;
 
@@ -63,19 +62,6 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
   };
 
   const renderCommissionLabel = () => {
-    if (isSaas && campaign.commission_schedule) {
-      const schedule = campaign.commission_schedule;
-      const intervals = Object.keys(schedule);
-      if (intervals.length > 0) {
-        return intervals
-          .map((interval) => {
-            const data = schedule[interval];
-            const valStr = data.type === "percentage" ? `${data.value}%` : `₹${data.value}`;
-            return `${interval.charAt(0).toUpperCase() + interval.slice(1)}: ${valStr}`;
-          })
-          .join(" · ");
-      }
-    }
     if (campaign.commission_value !== undefined) {
       return campaign.commission_type === "percentage"
         ? `${campaign.commission_value}% per sale`
@@ -99,9 +85,9 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
       role="button"
       tabIndex={0}
       aria-label={`View affiliate program ${displayName}`}
-      className="group w-full max-w-[380px] rounded-[22px] bg-surface-soft p-1.5 border border-black/[0.08] transition-[border-color,background-color] duration-150 [@media(hover:hover)]:hover:border-cobalt/35 [@media(hover:hover)]:hover:bg-[#eef1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 cursor-pointer"
+      className="group w-full h-full rounded-[16px] sm:rounded-[22px] bg-surface-soft p-1 sm:p-1.5 border border-black/[0.08] transition-[border-color,background-color] duration-150 [@media(hover:hover)]:hover:border-cobalt/35 [@media(hover:hover)]:hover:bg-[#eef1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 cursor-pointer"
     >
-      <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden flex flex-col h-full">
+      <div className="rounded-[12px] sm:rounded-2xl bg-white border border-black/[0.06] overflow-hidden flex flex-col h-full">
         {/* Clean 16:9 Media Banner */}
         <div className="relative w-full aspect-video bg-surface-soft border-b border-black/[0.06] overflow-hidden shrink-0">
           {coverImage && !imgError ? (
@@ -114,38 +100,38 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
             />
           ) : (
             <div className="w-full h-full bg-surface-soft flex flex-col items-center justify-center gap-1.5 text-steel">
-              <div className="size-9 rounded-xl bg-white border border-black/[0.08] flex items-center justify-center text-ink">
-                <HugeiconsIcon icon={Megaphone01Icon} size={17} strokeWidth={1.8} aria-hidden="true" />
+              <div className="size-8 sm:size-9 rounded-xl bg-white border border-black/[0.08] flex items-center justify-center text-ink">
+                <HugeiconsIcon icon={Megaphone01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
               </div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                {isSaas ? "SAAS PARTNER" : "STORE DROP"}
+              <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em]">
+                STORE DROP
               </span>
             </div>
           )}
         </div>
 
         {/* Content Core */}
-        <div className="p-4 sm:p-[18px] flex flex-col flex-1 justify-between gap-3.5">
-          <div className="space-y-3">
+        <div className="p-2.5 sm:p-4 lg:p-[18px] flex flex-col flex-1 justify-between gap-2 sm:gap-3.5">
+          <div className="space-y-1.5 sm:space-y-3">
             {/* Row 1: Identity & Approval Pill */}
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-well border border-black/[0.06] text-charcoal px-2 py-0.5 rounded-md truncate">
-                {isSaas ? "SAAS AFFILIATE" : "PRODUCT STORE"}
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-well border border-black/[0.06] text-charcoal px-1.5 sm:px-2 py-0.5 rounded-md truncate">
+                AFFILIATE
               </span>
 
               {campaign.application_status === "active" && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={11} strokeWidth={2.2} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-500/20 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={10} strokeWidth={2.2} aria-hidden="true" />
                   Approved
                 </span>
               )}
               {campaign.application_status === "applied" && (
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-500/20 px-2 py-0.5 rounded-full shrink-0">
-                  In Review
+                <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-500/20 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                  Review
                 </span>
               )}
               {campaign.application_status === "rejected" && (
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-500/20 px-2 py-0.5 rounded-full shrink-0">
+                <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-500/20 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
                   Closed
                 </span>
               )}
@@ -154,38 +140,38 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
             {/* Row 2: Title & Concise Subtitle */}
             <div className="space-y-1">
               <h3
-                className="font-helvetica font-bold text-[15px] sm:text-[16px] leading-[1.3] text-ink line-clamp-2 min-h-[2.6rem] [@media(hover:hover)]:group-hover:text-cobalt transition-colors duration-150"
+                className="font-helvetica font-bold text-[12.5px] sm:text-[15px] leading-[1.28] text-ink line-clamp-2 min-h-[2rem] sm:min-h-[2.6rem] [@media(hover:hover)]:group-hover:text-cobalt transition-colors duration-150"
                 title={displayName}
               >
                 {displayName}
               </h3>
               {campaign.description && (
-                <p className="font-helvetica text-[12.5px] text-slate line-clamp-2 leading-relaxed">
+                <p className="hidden sm:line-clamp-2 font-helvetica text-[12.5px] text-slate leading-relaxed">
                   {campaign.description}
                 </p>
               )}
             </div>
 
             {/* Row 3: Recessed Commission & Timeline Well */}
-            <div className="rounded-xl bg-well border border-black/[0.06] p-3 flex items-center justify-between gap-3">
+            <div className="rounded-lg sm:rounded-xl bg-well border border-black/[0.06] p-2 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-3">
               <div className="min-w-0">
-                <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+                <p className="hidden sm:block font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
                   Commission
                 </p>
                 <p
-                  className="font-mono font-bold tabular-nums text-[14.5px] text-emerald-600 truncate mt-0.5"
+                  className="font-mono font-bold tabular-nums text-[12.5px] sm:text-[14.5px] text-emerald-600 truncate sm:mt-0.5"
                   title={renderCommissionLabel()}
                 >
                   {renderCommissionLabel()}
                 </p>
               </div>
 
-              <div className="text-right shrink-0">
-                <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
+              <div className="sm:text-right shrink-0">
+                <p className="hidden sm:block font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-steel">
                   Window
                 </p>
-                <p className="font-mono font-semibold tabular-nums text-[12px] text-ink flex items-center justify-end gap-1 mt-0.5">
-                  <HugeiconsIcon icon={Clock01Icon} size={12} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
+                <p className="font-mono font-medium sm:font-semibold tabular-nums text-[10.5px] sm:text-[12px] text-slate sm:text-ink flex items-center sm:justify-end gap-1 sm:mt-0.5">
+                  <HugeiconsIcon icon={Clock01Icon} size={11} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
                   {daysLeft === null ? "Ongoing" : daysLeft > 0 ? `${daysLeft}d left` : "Ended"}
                 </p>
               </div>
@@ -193,46 +179,37 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
           </div>
 
           {/* Row 4: Fitts Action Button */}
-          <div className="pt-1">
+          <div className="pt-0.5 sm:pt-1">
             {isJoined && campaign.affiliate_code ? (
               <Button
                 type="button"
                 onClick={handleCopyLink}
-                className={`w-full font-display font-bold text-[12.5px] min-h-[44px] rounded-xl transition-colors duration-150 ${
+                className={`w-full font-display font-bold text-[11px] sm:text-[12.5px] min-h-[36px] sm:min-h-[44px] px-2.5 sm:px-4 rounded-lg sm:rounded-xl transition-colors duration-150 ${
                   copied
                     ? "bg-emerald-600 hover:bg-emerald-600 text-white"
                     : "bg-cobalt hover:bg-cobalt-hover text-white"
                 }`}
               >
-                {copied ? (
-                  <>
-                    <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-                    Copied Referral Link
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon icon={Copy01Icon} size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-                    Copy Referral Link
-                  </>
-                )}
+                <CopyIcon copied={copied} size={14} strokeWidth={2} className="mr-1 shrink-0" />
+                <span className="truncate">{copied ? "Copied Link" : "Copy Link"}</span>
               </Button>
             ) : campaign.application_status === "applied" ? (
               <Button
                 type="button"
                 disabled
                 variant="outline"
-                className="w-full bg-well text-steel font-helvetica font-medium text-xs min-h-[44px] rounded-xl cursor-not-allowed border-black/10"
+                className="w-full bg-well text-steel font-helvetica font-medium text-[11px] sm:text-xs min-h-[36px] sm:min-h-[44px] px-2.5 sm:px-4 rounded-lg sm:rounded-xl cursor-not-allowed border-black/10"
               >
-                <HugeiconsIcon icon={Clock01Icon} size={15} strokeWidth={1.8} className="mr-1.5" aria-hidden="true" />
-                Application Under Review
+                <HugeiconsIcon icon={Clock01Icon} size={14} strokeWidth={1.8} className="mr-1 shrink-0" aria-hidden="true" />
+                <span className="truncate">Under Review</span>
               </Button>
             ) : campaign.application_status === "rejected" ? (
               <Button
                 type="button"
                 disabled
-                className="w-full bg-rose-50 text-rose-700 font-helvetica font-medium text-xs min-h-[44px] rounded-xl cursor-not-allowed border border-rose-200"
+                className="w-full bg-rose-50 text-rose-700 font-helvetica font-medium text-[11px] sm:text-xs min-h-[36px] sm:min-h-[44px] rounded-lg sm:rounded-xl cursor-not-allowed border border-rose-200"
               >
-                Application Closed
+                Closed
               </Button>
             ) : (
               <Button
@@ -240,13 +217,13 @@ export const AffiliateCampaignCard: React.FC<AffiliateCampaignCardProps> = ({
                 variant="creator"
                 disabled={joiningId === campaign.id}
                 onClick={handleJoinClick}
-                className="w-full font-display font-bold text-[12.5px] min-h-[44px] rounded-xl flex items-center justify-between px-4"
+                className="w-full font-display font-bold text-[11px] sm:text-[12.5px] min-h-[36px] sm:min-h-[44px] rounded-lg sm:rounded-xl flex items-center justify-between gap-1 px-2.5 sm:px-4"
               >
-                <span>{joiningId === campaign.id ? "Joining..." : "View & Apply to Earn"}</span>
-                <span className="size-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <span className="truncate">{joiningId === campaign.id ? "Joining..." : "View & Apply"}</span>
+                <span className="size-5 sm:size-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
                   <HugeiconsIcon
                     icon={ArrowRight02Icon}
-                    size={13}
+                    size={12}
                     strokeWidth={2.2}
                     className="icon-action-nudge"
                     aria-hidden="true"

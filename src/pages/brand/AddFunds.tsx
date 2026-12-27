@@ -8,13 +8,14 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
   CheckmarkCircle02Icon,
-  Copy01Icon,
   CreditCardIcon,
   FlashIcon,
   LinkSquare02Icon,
   QrCodeIcon,
   Shield01Icon,
 } from "@hugeicons/core-free-icons";
+import { CopyIcon } from "@/components/ui/morphing-icons";
+import { useReceipt } from "@/components/ui/copy-check";
 import { createDepositOrder, getVirtualAccount, verifyDeposit, VirtualAccountResponse } from "@/lib/api";
 import { openOnrampWidget } from "@/utils/payments/onramp";
 import { useToast } from "@/hooks/use-toast";
@@ -135,9 +136,12 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
     }
   };
 
+  const [copiedAddress, showCopiedAddress] = useReceipt();
+
   const copyToClipboard = (text: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
+    showCopiedAddress();
     toast({ description: "Settlement address copied to clipboard" });
   };
 
@@ -210,7 +214,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
               <span>Zero-Fee Treasury Guarantee</span>
             </div>
             <p className="font-helvetica text-xs text-slate leading-relaxed">
-              Sellr absorbs all onramp conversion fees. Your full deposit of{" "}
+              WeScroll absorbs all onramp conversion fees. Your full deposit of{" "}
               <strong className="font-mono tabular-nums text-ink">
                 ₹{Number.isFinite(parsedAmount) ? parsedAmount.toLocaleString("en-IN") : "0"}
               </strong>{" "}
@@ -297,7 +301,7 @@ const AddFunds: React.FC<AddFundsProps> = ({ onSuccess }) => {
                     title="Copy address"
                     aria-label="Copy Base address"
                   >
-                    <HugeiconsIcon icon={Copy01Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                    <CopyIcon copied={copiedAddress} size={15} strokeWidth={1.8} className={copiedAddress ? "text-emerald-600" : undefined} />
                   </button>
                 </div>
                 {displayWallet && displayWallet.startsWith("0x") && (

@@ -117,7 +117,7 @@ const DESKTOP: Scene = {
   letterSpacing: 0.2,
   speed: 40,
   character: { cx: 600, bottom: 500, width: 266 },
-  badge: { cx: 600, cy: 508, w: 140, h: 56, fontSize: 45 },
+  badge: { cx: 600, cy: 508, w: 204, h: 56, fontSize: 31 },
   // Beside her head rather than over it: the copy block bottoms out around
   // y 272, and her silhouette owns x 467–733, so this is the one pocket that
   // is clear of both.
@@ -166,7 +166,7 @@ const COMPACT: Scene = {
   letterSpacing: 0.1,
   speed: 26,
   character: { cx: 275, bottom: 362, width: 290 },
-  badge: { cx: 275, cy: 371, w: 96, h: 42, fontSize: 28 },
+  badge: { cx: 275, cy: 371, w: 136, h: 42, fontSize: 20 },
   // Beside the phone, which is what the comments are about. Measured off a
   // render, then rescaled for her 290 width: the phone occupies x 222–320 with
   // its top at y ≈ 267 (its bottom is under the band), and her face owns
@@ -574,10 +574,10 @@ const CreatorRibbon: React.FC = () => {
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={badge.fontSize}
-                letterSpacing={-1.4}
+                letterSpacing="-0.03em"
                 fill="#0b0b0b"
               >
-                <tspan className="font-HomeDisplay">sellr.</tspan>
+                <tspan className="font-HomeDisplay">WeScroll.</tspan>
                 <tspan
                   className="font-body"
                   fontSize={badge.fontSize * 0.22}

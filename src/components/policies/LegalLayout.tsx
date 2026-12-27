@@ -31,7 +31,7 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, children 
             to="/"
             className="min-h-[44px] inline-flex items-center font-display text-xl font-bold tracking-tight text-ink hover:text-lava transition-colors duration-150"
           >
-            sellr<span className="text-lava">.</span>
+            WeScroll<span className="text-lava">.</span>
           </Link>
           <Link
             to="/"
@@ -78,12 +78,12 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, children 
         <footer className="mt-14 border-t border-black/10 pt-8 text-xs text-steel">
           <p>
             Questions about this document? Write to{" "}
-            <a href="mailto:info@sellr.in" className="font-semibold text-lava hover:underline">
-              info@sellr.in
+            <a href="mailto:info@wescroll.in" className="font-semibold text-lava hover:underline">
+              info@wescroll.in
             </a>
             .
           </p>
-          <p className="mt-4 font-mono uppercase tracking-wider text-steel/80">© 2026 sellr · Mumbai, India</p>
+          <p className="mt-4 font-mono uppercase tracking-wider text-steel/80">© 2026 WeScroll · Mumbai, India</p>
         </footer>
       </main>
     </div>

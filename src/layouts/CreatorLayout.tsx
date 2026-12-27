@@ -72,8 +72,8 @@ const CreatorLayout: React.FC<CreatorLayoutProps> = ({ children }) => {
 
         <div className="flex items-center justify-center">
           <Link to={homePath} className="flex items-center gap-1.5 whitespace-nowrap min-h-[44px]">
-            <span className="font-display text-lg font-bold tracking-tight text-ink lowercase">
-              sellr<span className="text-cobalt">.</span>
+            <span className="font-display text-lg font-bold tracking-tight text-ink">
+              WeScroll<span className="text-cobalt">.</span>
             </span>
             <span className="bg-creator-pink/25 text-ink-deep border border-creator-pink/50 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
               CREATOR

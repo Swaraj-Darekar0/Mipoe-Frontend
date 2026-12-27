@@ -3,7 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import BrandSidebar, { BrandSidebarContent } from "@/components/brand/Sidebar";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, MenuTwoLineIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { MenuIcon } from "@/components/ui/morphing-icons";
 
 interface BrandLayoutProps {
   children: React.ReactNode;
@@ -49,8 +50,8 @@ const BrandLayout: React.FC<BrandLayoutProps> = ({
           </div>
           <div className="flex items-center justify-center">
             <Link to="/brand/dashboard" className="flex items-center gap-1.5 whitespace-nowrap min-h-[44px]">
-              <span className="font-display text-lg font-bold tracking-tight text-ink lowercase">
-                sellr<span className="text-brand-blue">.</span>
+              <span className="font-display text-lg font-bold tracking-tight text-ink">
+                WeScroll<span className="text-brand-blue">.</span>
               </span>
               <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                 Brand
@@ -89,7 +90,7 @@ const BrandLayout: React.FC<BrandLayoutProps> = ({
                   aria-label="Open Navigation Menu"
                   className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/30"
                 >
-                  <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={2} aria-hidden="true" />
+                  <MenuIcon open={mobileOpen} size={20} strokeWidth={2} />
                 </button>
               </SheetTrigger>
               <SheetContent side="left" className="p-5 w-[84vw] max-w-xs sm:w-72 bg-white border-r border-black/10 flex flex-col h-dvh overflow-hidden">
@@ -123,11 +124,11 @@ const BrandLayout: React.FC<BrandLayoutProps> = ({
           )}
         </div>
 
-        {/* Center / Middle: sellr. logo with Brand badge */}
+        {/* Center / Middle: WeScroll. logo with Brand badge */}
         <div className="flex items-center justify-center">
           <Link to="/brand/dashboard" className="flex items-center gap-1.5 whitespace-nowrap min-h-[44px]">
-            <span className="font-display text-lg font-bold tracking-tight text-ink lowercase">
-              sellr<span className="text-brand-blue">.</span>
+            <span className="font-display text-lg font-bold tracking-tight text-ink">
+              WeScroll<span className="text-brand-blue">.</span>
             </span>
             <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
               Brand

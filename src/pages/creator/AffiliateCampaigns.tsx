@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Coins, Search, SlidersHorizontal, Loader2, Megaphone } from "lucide-react";
 import { CategoryFilter } from "@/components/ui/CategoryFilter";
-import { PortalPageHeader } from "@/components/ui/PortalPrimitives";
+import { MetricCell, PortalPageHeader } from "@/components/ui/PortalPrimitives";
 
 const CreatorAffiliateCampaignsPage: React.FC = () => {
   const { toast } = useToast();
@@ -41,7 +41,6 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
     { value: "electronics", label: "Electronics" },
     { value: "home_kitchen", label: "Home & Kitchen" },
     { value: "fitness_wellness", label: "Fitness & Wellness" },
-    { value: "software_tools", label: "Software Tools" },
     { value: "gaming", label: "Gaming" },
     { value: "education", label: "Education" },
     { value: "finance_crypto", label: "Finance & Crypto" }
@@ -127,7 +126,7 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
           title="Affiliate"
           highlighted="Campaigns"
           accent="creator"
-          subtitle="Partner with brands, promote SaaS subscriptions or product orders, and earn ongoing commissions on conversions."
+          subtitle="Partner with brands, promote product drops, and earn ongoing commissions on conversions."
           action={
             <div className="bg-white border border-black/10 p-4 rounded-2xl flex items-center gap-3.5 w-full md:w-auto md:min-w-[210px] shrink-0">
               <div className="p-2.5 bg-emerald-50 border border-emerald-500/20 rounded-xl">
@@ -256,16 +255,15 @@ const CreatorAffiliateCampaignsPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 sm:gap-4 lg:gap-5 items-stretch">
             {filteredCampaigns.map((camp) => (
-              <div key={camp.id} className="flex justify-center">
-                <AffiliateCampaignCard
-                  campaign={camp}
-                  onJoin={handleJoinCampaign}
-                  joiningId={joiningId}
-                  onCardClick={handleCardClick}
-                />
-              </div>
+              <AffiliateCampaignCard
+                key={camp.id}
+                campaign={camp}
+                onJoin={handleJoinCampaign}
+                joiningId={joiningId}
+                onCardClick={handleCardClick}
+              />
             ))}
           </div>
         )}

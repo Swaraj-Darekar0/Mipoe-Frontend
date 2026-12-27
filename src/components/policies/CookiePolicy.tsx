@@ -21,13 +21,13 @@ export const CookiePolicy: React.FC = () => {
         <p>
           Cookies are small data files placed on your device when you visit a website to remember your session or preferences.
           Modern web applications also use <strong className="text-ink">browser local storage</strong> (<Code>localStorage</Code> and <Code>sessionStorage</Code>)
-          to store state client-side. This policy explains how Mipoe (operating as Sellr / Mipoe) uses both technologies transparently and responsibly.
+          to store state client-side. This policy explains how WeScroll uses both technologies transparently and responsibly.
         </p>
       </LegalSection>
 
       <LegalSection title="2. How We Use Cookies & Session Tokens">
         <p>
-          Mipoe uses a modern, lightweight Web 2.5 architecture designed to minimize browser storage footprint. We set <strong className="text-ink">no advertising, no analytics, and no cross-site profiling cookies</strong>.
+          WeScroll uses a modern, lightweight Web 2.5 architecture designed to minimize browser storage footprint. We set <strong className="text-ink">no advertising, no analytics, and no cross-site profiling cookies</strong>.
         </p>
         <div className="space-y-3 mt-3">
           <p><strong className="text-ink">A. Client-Side Session Tokens (Local Storage):</strong></p>
@@ -66,7 +66,7 @@ export const CookiePolicy: React.FC = () => {
         </p>
         <ul className="list-disc space-y-2 pl-5 mt-2">
           <li>The link click is securely logged on our server (timestamp, referring page, and campaign attribution tag) so commissions can be accurately credited to the creator — see our <Link to="/privacy" className="text-lava font-medium hover:underline">Privacy Policy</Link>.</li>
-          <li>The visitor is seamlessly redirected to the brand's destination site with standard campaign parameters (<Code>utm_source=sellr</Code>).</li>
+          <li>The visitor is seamlessly redirected to the brand's destination site with standard campaign parameters (<Code>utm_source=wescroll</Code>).</li>
           <li>The destination store operates under its own independent terms and cookie policy.</li>
         </ul>
       </LegalSection>
@@ -84,8 +84,7 @@ export const CookiePolicy: React.FC = () => {
         </p>
         <p className="mt-2">
           For technical or privacy inquiries, contact our data protection team at{" "}
-          <a href="mailto:info@mipoe.com" className="text-lava font-medium hover:underline">info@mipoe.com</a> or{" "}
-          <a href="mailto:info@sellr.in" className="text-lava font-medium hover:underline">info@sellr.in</a>.
+          <a href="mailto:info@wescroll.in" className="text-lava font-medium hover:underline">info@wescroll.in</a>.
         </p>
       </LegalSection>
     </LegalLayout>

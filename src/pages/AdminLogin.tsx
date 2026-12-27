@@ -66,7 +66,7 @@ const AdminLogin = () => {
             to="/"
             className="font-display text-lg font-bold tracking-tight text-ink shrink-0"
           >
-            sellr.
+            WeScroll.
           </Link>
         </div>
 
@@ -115,7 +115,7 @@ const AdminLogin = () => {
                   setEmail(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="admin@sellr.in"
+                placeholder="admin@wescroll.in"
                 required
               />
             </div>

@@ -7,9 +7,9 @@ import {
   Cancel01Icon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
-  Message01Icon,
   Notification02Icon,
 } from "@hugeicons/core-free-icons";
+import { MessageIcon } from "@/components/ui/morphing-icons";
 import { Notification as ApiNotification } from "@/lib/api";
 
 export interface DisplayNotification extends ApiNotification {
@@ -76,12 +76,11 @@ const Notifications: React.FC<NotificationsProps> = ({
         );
       case "withdrawal_initiated":
         return (
-          <HugeiconsIcon
-            icon={Message01Icon}
+          <MessageIcon
+            typing={drawerOpen}
             size={16}
             strokeWidth={2}
             className="text-cobalt"
-            aria-hidden="true"
           />
         );
       default:

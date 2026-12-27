@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import AuthLayout from "@/layouts/AuthLayout";
-import { login as loginApi, requestPasswordReset, syncGoogleUser, setAuthTokens, clearAuthTokens } from "@/lib/api";
+import { login as loginApi, register as registerApi, requestPasswordReset, syncGoogleUser, setAuthTokens, clearAuthTokens } from "@/lib/api";
 import { preloadPostLoginRoutes } from "@/utils/route-preloader";
 import { toast } from "sonner"; 
 import { supabase } from "@/lib/supabaseClient";
@@ -16,6 +16,8 @@ const Login = () => {
   const [role, setRole] = useState<"brand" | "creator">(queryRole);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [devAuthMode, setDevAuthMode] = useState<"login" | "register">("login");
+  const [devUsername, setDevUsername] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSuccessVideoPlaying, setIsSuccessVideoPlaying] = useState(false);
@@ -304,6 +306,60 @@ const Login = () => {
         setError(err.message);
       } else {
         setError("An unknown error occurred");
+      }
+    }
+  };
+
+  const handleDevCreatorAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!consentGiven) {
+      setError("Please accept the Privacy Policy and Terms & Conditions above.");
+      return;
+    }
+    if (devAuthMode === "login") {
+      await handleLogin(e);
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    setAvatarState("submitting");
+    try {
+      const derivedUsername = (devUsername.trim() || email.split("@")[0] || "devcreator")
+        .replace(/[^a-zA-Z0-9_.-]/g, "")
+        .slice(0, 32);
+      const data = await registerApi({
+        email: email.trim(),
+        password,
+        username: derivedUsername || "devcreator",
+        role: "creator",
+        consentGiven,
+      });
+      setAvatarState("success");
+      preloadPostLoginRoutes();
+
+      pendingNavigationRef.current = () => {
+        const redirectParam = searchParams.get("redirect");
+        if (redirectParam) {
+          navigate(decodeURIComponent(redirectParam));
+          return;
+        }
+        if (data.profile_completed) {
+          navigate("/creator/dashboard");
+        } else {
+          navigate("/creator/complete-profile");
+        }
+      };
+
+      setIsSuccessVideoPlaying(true);
+    } catch (err: unknown) {
+      setAvatarState("invalid");
+      setLoading(false);
+      setIsSuccessVideoPlaying(false);
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to create dev creator account");
       }
     }
   };
@@ -703,6 +759,102 @@ const Login = () => {
                     </div>
                   )}
                 </div>
+
+                {import.meta.env.DEV && (
+                  <div className="pt-4 border-t border-zinc-200/80 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        Local Dev Creator Auth
+                      </p>
+                      <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 text-[11px] font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDevAuthMode("login");
+                            setError("");
+                          }}
+                          className={`px-2.5 py-1 rounded-md transition-colors ${
+                            devAuthMode === "login"
+                              ? "bg-white text-zinc-900 shadow-sm"
+                              : "text-zinc-500 hover:text-zinc-800"
+                          }`}
+                        >
+                          Sign In
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDevAuthMode("register");
+                            setError("");
+                          }}
+                          className={`px-2.5 py-1 rounded-md transition-colors ${
+                            devAuthMode === "register"
+                              ? "bg-white text-zinc-900 shadow-sm"
+                              : "text-zinc-500 hover:text-zinc-800"
+                          }`}
+                        >
+                          Create Dev Account
+                        </button>
+                      </div>
+                    </div>
+                    <form className="space-y-3" onSubmit={handleDevCreatorAuth}>
+                      {devAuthMode === "register" && (
+                        <input
+                          disabled={loading || isSuccessVideoPlaying}
+                          className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#FF5C00] focus:outline-none focus:ring-2 focus:ring-[#FF5C00]/20"
+                          type="text"
+                          value={devUsername}
+                          onChange={(e) => {
+                            setDevUsername(e.target.value);
+                            if (error) setError("");
+                          }}
+                          placeholder="Username (optional, defaults from email)"
+                        />
+                      )}
+                      <input
+                        disabled={loading || isSuccessVideoPlaying}
+                        className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#FF5C00] focus:outline-none focus:ring-2 focus:ring-[#FF5C00]/20"
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (error) setError("");
+                        }}
+                        placeholder="Creator email"
+                        required
+                      />
+                      <input
+                        disabled={loading || isSuccessVideoPlaying}
+                        className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#FF5C00] focus:outline-none focus:ring-2 focus:ring-[#FF5C00]/20"
+                        type="password"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          if (error) setError("");
+                        }}
+                        placeholder="Password"
+                        required
+                      />
+                      {error && <div className="text-red-600 text-xs text-center">{error}</div>}
+                      <button
+                        type="submit"
+                        className="flex h-10 w-full items-center justify-center rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                        disabled={!email || !password || loading || isSuccessVideoPlaying}
+                      >
+                        {loading
+                          ? devAuthMode === "register"
+                            ? "Creating Dev Account..."
+                            : "Signing In..."
+                          : devAuthMode === "register"
+                          ? "Create & Sign In (Local Dev)"
+                          : "Sign In (Local Dev)"}
+                      </button>
+                      <p className="text-[11px] text-zinc-500 text-center leading-snug">
+                        OAuth-created accounts have no password. Use <span className="font-semibold text-zinc-700">Create Dev Account</span> for local password testing.
+                      </p>
+                    </form>
+                  </div>
+                )}
               </div>
             ) : (
               /* BRAND CORPORATE AUTH (Email + Password + Google) - Untouched */
@@ -983,7 +1135,7 @@ const Login = () => {
                 Existing Account Detected
               </DialogTitle>
               <DialogDescription className="text-sm text-zinc-600 leading-relaxed">
-                This Google account (<span className="font-semibold text-zinc-900">{roleMismatchData?.email}</span>) is already registered on Mipoe as a{" "}
+                This Google account (<span className="font-semibold text-zinc-900">{roleMismatchData?.email}</span>) is already registered on WeScroll as a{" "}
                 <span className="font-bold text-[#FF5C00] uppercase tracking-wide">
                   {roleMismatchData?.existingRole}
                 </span>.

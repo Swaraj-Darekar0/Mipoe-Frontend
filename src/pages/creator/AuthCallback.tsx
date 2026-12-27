@@ -21,7 +21,7 @@ const AuthCallback = () => {
       <div className="w-full max-w-sm rounded-2xl bg-white border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] p-6 sm:p-8 text-center space-y-4">
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/8">
           <span className="font-display text-lg font-bold tracking-tight text-ink">
-            sellr.
+            WeScroll.
           </span>
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
             AUTH // HANDSHAKE

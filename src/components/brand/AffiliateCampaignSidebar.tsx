@@ -5,9 +5,9 @@ import {
   ArrowLeft01Icon,
   DashboardSquare01Icon,
   Logout01Icon,
-  MenuTwoLineIcon,
   UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
+import { MenuIcon } from "@/components/ui/morphing-icons";
 import { getBrandProfile, BrandProfile, logout as logoutApi } from "@/lib/api";
 import {
   Sheet,
@@ -63,15 +63,13 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
     navigate("/");
   };
 
-  const isSaas = campaign?.campaign_type === "saas_subscription";
-
   return (
     <div className="flex flex-col h-full text-ink">
       {/* Brand Header */}
       <div className="flex items-center gap-2 mb-4 pt-1 pr-10 md:pr-0">
         <Link to="/brand/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-h-[44px]">
-          <span className="font-display text-2xl font-bold tracking-tight text-ink lowercase">
-            sellr<span className="text-brand-blue">.</span>
+          <span className="font-display text-2xl font-bold tracking-tight text-ink">
+            WeScroll<span className="text-brand-blue">.</span>
           </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
             Brand
@@ -86,7 +84,7 @@ export const AffiliateCampaignSidebarContent: React.FC<AffiliateCampaignSidebarP
             #{campaign?.id ?? "---"}
           </span>
           <span className="font-mono text-[9px] bg-brand-blue/10 border border-brand-blue/25 text-brand-blue px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-            {isSaas ? "SaaS Subscription" : "Product Store"}
+            Product Store
           </span>
         </div>
         <p className="font-display font-bold text-xs text-ink truncate leading-snug" title={campaign?.name}>
@@ -209,7 +207,7 @@ export const MobileAffiliateCampaignSidebar: React.FC<AffiliateCampaignSidebarPr
               aria-label="Open Navigation Menu"
               className="min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-charcoal hover:text-ink hover:bg-black/[0.04] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
             >
-              <HugeiconsIcon icon={MenuTwoLineIcon} size={20} strokeWidth={2} aria-hidden="true" />
+              <MenuIcon open={open} size={20} strokeWidth={2} />
             </button>
           </SheetTrigger>
           <SheetContent side="left" className="p-5 w-72 bg-white border-r border-black/10 flex flex-col h-full overflow-hidden">
@@ -229,8 +227,8 @@ export const MobileAffiliateCampaignSidebar: React.FC<AffiliateCampaignSidebarPr
 
       <div className="flex items-center justify-center">
         <Link to="/brand/dashboard" className="flex items-center gap-2 min-h-[44px]">
-          <span className="font-display text-xl font-bold tracking-tight text-ink lowercase">
-            sellr<span className="text-brand-blue">.</span>
+          <span className="font-display text-xl font-bold tracking-tight text-ink">
+            WeScroll<span className="text-brand-blue">.</span>
           </span>
           <span className="bg-brand-blue/10 text-brand-blue border border-brand-blue/25 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
             Brand

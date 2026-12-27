@@ -1,11 +1,39 @@
 import { supabase } from './supabaseClient';
 
-export const API_BASE = 
-  localStorage.getItem('API_BASE_OVERRIDE') || 
-  import.meta.env.VITE_API_BASE_URL || 
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '[::1]'
-    ? 'http://localhost:5000' 
-    : 'https://sellr-backend-wrns.onrender.com');
+function resolveApiBase(): string {
+  const override = typeof window !== 'undefined' ? localStorage.getItem('API_BASE_OVERRIDE') : null;
+  if (override) return override;
+
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  const normalizedHost = host === '[::1]' ? '127.0.0.1' : host;
+  const isLocalBrowser = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+
+  // In local Vite dev (`npm run dev`), proxy backend requests same-origin via `vite.config.ts`
+  // to avoid Windows IPv6 [::1] -> IPv4 127.0.0.1 ~2s stall and cross-host SameSite cookie drops.
+  if (import.meta.env.DEV && isLocalBrowser) {
+    return '';
+  }
+
+  if (envUrl) {
+    if (isLocalBrowser && (envUrl.includes('://localhost:') || envUrl.includes('://127.0.0.1:'))) {
+      try {
+        const parsed = new URL(envUrl);
+        if (parsed.hostname !== normalizedHost) {
+          parsed.hostname = normalizedHost;
+          return parsed.toString().replace(/\/$/, '');
+        }
+      } catch {
+        // fall through to configured URL
+      }
+    }
+    return envUrl;
+  }
+
+  return isLocalBrowser ? `http://${normalizedHost}:5000` : 'https://api.wescroll.in';
+}
+
+export const API_BASE = resolveApiBase();
 
 interface PersistentCacheEntry {
   bodyText: string;
@@ -56,19 +84,47 @@ export const clearAuthTokens = () => {
   INFLIGHT_REQUESTS.clear();
 };
 
-export async function checkAuthStatus(): Promise<{ authenticated: boolean; user_id?: string; role?: string; username?: string }> {
+export async function checkAuthStatus(
+  timeoutMs = 3500
+): Promise<{ authenticated: boolean; user_id?: string; role?: string; username?: string; reachable?: boolean }> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await apiFetch(`${API_BASE}/api/auth/me`);
-    if (!res.ok) return { authenticated: false };
+    const res = await apiFetch(`${API_BASE}/api/auth/me`, { signal: controller.signal });
+    if (res.status === 401 || res.status === 403) {
+      clearAuthTokens();
+      return { authenticated: false, reachable: true };
+    }
+    if (!res.ok) return { authenticated: false, reachable: true };
     const data = await res.json();
     if (data.authenticated && data.user_id && data.role) {
       setAuthTokens(data.user_id, data.role);
-      return data;
+      return { ...data, reachable: true };
     }
-    return { authenticated: false };
+    return { authenticated: false, reachable: true };
   } catch {
-    return { authenticated: false };
+    return { authenticated: false, reachable: false };
+  } finally {
+    window.clearTimeout(timer);
   }
+}
+
+export async function resolveCreatorEntryPath(): Promise<string> {
+  const session = await checkAuthStatus(4500);
+  if (session.authenticated && session.role === 'creator') {
+    return '/creator/dashboard';
+  }
+  if (session.authenticated && session.role === 'brand') {
+    return '/brand/dashboard';
+  }
+
+  if (!session.reachable && getUserId()) {
+    const storedRole = getRole();
+    if (storedRole === 'creator') return '/creator/dashboard';
+    if (storedRole === 'brand') return '/brand/dashboard';
+  }
+
+  return '/creator/campaigns';
 }
 
 export async function logout(): Promise<void> {
@@ -111,6 +167,7 @@ export function getEndpointTier(url: string): 'static' | 'profile' | 'none' {
     url.includes('/create-deposit-order') ||
     url.includes('/verify-deposit') ||
     url.includes('/api/auth/verify-pan') ||
+    url.includes('/api/auth/me') ||
     url.includes('/campaign-summary/') ||
     url.includes('/affiliate-dashboard/')
   ) {
@@ -123,8 +180,7 @@ export function getEndpointTier(url: string): 'static' | 'profile' | 'none' {
     url.includes('/api/creator/profile') ||
     url.includes('/api/creator/your-campaigns') ||
     url.includes('/api/creator/campaign-clips') ||
-    url.includes('/api/brand/campaigns') ||
-    url.includes('/api/auth/me')
+    url.includes('/api/brand/campaigns')
   ) {
     return 'profile';
   }
@@ -360,7 +416,7 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
       if (response.status === 401) {
         const isAuthRoute = url.endsWith('/login') || url.endsWith('/register') || url.endsWith('/api/auth/google-sync') || url.endsWith('/api/auth/me');
         const path = typeof window !== 'undefined' ? window.location.pathname : '';
-        const isPublicPage = path === '/' || path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/creator/campaigns') || path.startsWith('/creator/affiliate-campaigns') || path.startsWith('/creator/dashboard/');
+        const isPublicPage = path === '/' || path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/explore') || path.startsWith('/creator/campaigns') || path.startsWith('/creator/affiliate-campaigns') || path.startsWith('/creator/dashboard/');
         if (!isAuthRoute && !isPublicPage) {
           clearAuthTokens();
           window.location.href = '/login';
@@ -561,6 +617,11 @@ export interface Campaign {
   is_active: boolean;
   total_view_count: number;
   view_threshold: number;
+  baseline_view_threshold?: number;
+  base_payout?: number;
+  min_spread_ratio?: number;
+  min_creator_level?: number;
+  waiting_below_threshold_count?: number;
   category: string;  // Changed from specific union type to string
   campaign_type?: 'influencer' | 'clipping';
   campaign_approval?: 'pending_approval' | 'approved' | 'rejected';
@@ -711,9 +772,18 @@ export interface ClipData { // New interface to combine submitted and accepted c
   creator_id: string;
   clip_url: string;
   submitted_at: string;
-  status: 'in_review' | 'accepted' | 'rejected'; // Inferred status
+  status: 'pending' | 'in_review' | 'accepted' | 'rejected'; // Inferred status
   is_deleted_by_admin?: boolean; // Only for submitted clips (rejected by admin)
   feedback?: string; // Only for submitted clips (rejection feedback)
+  rejection_type?: 'soft' | 'hard' | null;
+  rejected_at?: string | null;
+  is_qualified?: boolean;
+  baseline_view_threshold?: number;
+  share_count?: number;
+  save_count?: number;
+  spread_ratio?: number;
+  min_spread_ratio?: number;
+  spread_qualified?: boolean;
   media_id?: string; // Only for accepted clips
   view_count?: number; // Only for accepted clips
   caption?: string; // Only for accepted clips
@@ -730,7 +800,15 @@ export interface SubmittedClipData {
   status: string;
   is_deleted_by_admin?: boolean;
   feedback?: string;
+  rejection_type?: 'soft' | 'hard' | null;
+  rejected_at?: string | null;
+  is_qualified?: boolean;
   view_count?: number; // Added as per app.py's expectation for this object
+  share_count?: number;
+  save_count?: number;
+  spread_ratio?: number;
+  min_spread_ratio?: number;
+  spread_qualified?: boolean;
 }
 
 export interface AcceptedClipData {
@@ -744,6 +822,70 @@ export interface AcceptedClipData {
   caption?: string;
   instagram_posted_at?: string;
   // removed accepted_date as it's now in ClipData
+}
+
+export interface ClippingNextLevel {
+  level: number;
+  required_accepted_clips: number;
+  required_verified_views: number;
+  daily_cap: number;
+  per_campaign_cap?: number | null;
+}
+
+export interface ClippingProfile {
+  track?: 'clipping' | 'ugc';
+  level: number;
+  max_level: number;
+  daily_cap: number;
+  daily_used: number;
+  daily_remaining: number;
+  per_campaign_cap?: number | null;
+  min_spread_ratio?: number | null;
+  accepted_clips: number;
+  verified_views: number;
+  lifetime_accepted_clips: number;
+  lifetime_verified_views: number;
+  next_level?: ClippingNextLevel | null;
+  inactivity_status: 'active' | 'dormant' | 'reset';
+  days_until_dormant: number;
+  days_until_reset?: number | null;
+  strikes: number;
+  banned?: boolean;
+  cooldown_active: boolean;
+  cooldown_until?: string | null;
+}
+
+export interface AffiliateNextLevel {
+  level: number;
+  required_accepted_demos: number;
+  required_cleared_sales: number;
+  max_rto_rate?: number | null;
+  daily_cap: number;
+  per_campaign_cap?: number | null;
+}
+
+export interface AffiliateProfile {
+  track: 'affiliate';
+  level: number;
+  max_level: number;
+  daily_cap: number;
+  daily_used: number;
+  daily_remaining: number;
+  per_campaign_cap?: number | null;
+  accepted_demos: number;
+  cleared_sales: number;
+  refunded_sales: number;
+  rto_rate: number;
+  max_rto_rate?: number | null;
+  upholding_sales_30d: number;
+  next_level?: AffiliateNextLevel | null;
+  inactivity_status: 'active' | 'dormant' | 'demoted' | 'reset';
+  days_until_dormant: number;
+  days_until_reset?: number | null;
+  strikes: number;
+  banned?: boolean;
+  cooldown_active: boolean;
+  cooldown_until?: string | null;
 }
 
 export interface CreatorProfile {
@@ -762,6 +904,9 @@ export interface CreatorProfile {
   instagram_follower_count?: number;
   avatar_url?: string;
   banner_url?: string;
+  clipping_profile?: ClippingProfile;
+  ugc_profile?: ClippingProfile;
+  affiliate_profile?: AffiliateProfile;
   msg?: string;
 }
 
@@ -858,8 +1003,9 @@ export async function fetchAllCampaigns(): Promise<Campaign[]> {
   return res.json();
 }
 
-export async function fetchCampaignById(id: number): Promise<Campaign> {
-  const res = await apiFetch(`${API_BASE}/api/campaigns/${id}`);
+export async function fetchCampaignById(id: number, nocache = false): Promise<Campaign> {
+  const url = `${API_BASE}/api/campaigns/${id}${nocache ? '?nocache=true' : ''}`;
+  const res = await apiFetch(url);
   if (!res.ok) throw new Error('Failed to fetch campaign');
   return res.json();
 }
@@ -1054,14 +1200,36 @@ export async function fetchAdminCampaigns(): Promise<Campaign[]> {
   return res.json();
 }
 
-export async function adminUpdateClip(id: number, payload: { status: string; feedback?: string }): Promise<UpdateClipResponse> {
+export async function adminUpdateClip(
+  id: number,
+  payload: { status: string; feedback?: string; rejection_type?: 'soft' | 'hard' }
+): Promise<UpdateClipResponse> {
   const res = await apiFetch(`${API_BASE}/api/admin/clip/${id}`, {
     method: 'PUT',
     
     body: JSON.stringify(payload)
   });
   const data: UpdateClipResponse = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to update clip');
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to update clip'));
+  return data;
+}
+
+export async function updateSubmittedClipViewCount(
+  clipId: number,
+  viewCount: number,
+  shareCount?: number,
+  saveCount?: number
+): Promise<{ msg: string; new_view_count: number; qualified_for_admin: boolean; spread_ratio?: number }> {
+  const res = await apiFetch(`${API_BASE}/api/admin/submitted-clip/${clipId}/view-count`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      view_count: viewCount,
+      ...(shareCount !== undefined ? { share_count: shareCount } : {}),
+      ...(saveCount !== undefined ? { save_count: saveCount } : {}),
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to update submitted clip views'));
   return data;
 }
 
@@ -1217,7 +1385,7 @@ export interface SubmitBrandProfileRequest {
   instagram_url?: string;
   youtube_url?: string;
   website_url?: string;
-  category: "Personal Agency" | "Product Based" | "SaaS Based";
+  category: "Personal Agency" | "Product Based";
 }
 
 export async function submitBrandProfile(payload: SubmitBrandProfileRequest): Promise<{ msg: string; status: string }> {
@@ -2253,8 +2421,6 @@ export interface AffiliateStatus {
   shopify_shop: string | null;
   has_shopify_token: boolean;
   custom_api_key: string | null;
-  is_affiliate_verified: boolean;
-  onboarding_gateway: string | null;
 }
 
 export async function getAffiliateStatus(nocache = false): Promise<AffiliateStatus> {
@@ -2286,25 +2452,6 @@ export async function connectCustom(): Promise<{
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.msg || 'Failed to activate custom API key');
-  return data;
-}
-
-export async function initializeSaasIntegration(
-  gateway: string,
-  merchant_read_key?: string | null,
-  merchant_client_id?: string | null
-): Promise<{
-  api_key: string;
-  webhook_url: string;
-  webhook_secret: string;
-  msg: string;
-}> {
-  const res = await apiFetch(`${API_BASE}/api/brand/affiliate/saas/initialize`, {
-    method: 'POST',
-    body: JSON.stringify({ gateway, merchant_read_key, merchant_client_id })
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to initialize SaaS integration');
   return data;
 }
 
@@ -2405,11 +2552,6 @@ export interface AffiliateCampaign {
   is_active: boolean;
   created_at: string;
   campaign_type?: string;
-  commission_schedule?: any;
-  recurring_commission?: boolean;
-  recurring_commission_limit?: number | null;
-  landing_page_url?: string | null;
-  subscription_details?: any;
   products?: AffiliateProduct[];
   partners?: Array<{
     id: number;
@@ -2429,20 +2571,21 @@ export async function createAffiliateCampaign(campaign: {
   deadline: string;
   commission_type: 'percentage' | 'fixed';
   commission_value: number;
+  min_views_threshold?: number;
+  base_payout?: number;
+  min_creator_level?: number;
+  rto_hold_days?: number;
+  require_whisper_check?: boolean;
   creator_requirements?: any;
   product_ids: number[];
   campaign_type?: string;
-  commission_schedule?: any;
-  recurring_commission?: boolean;
-  recurring_commission_limit?: number | null;
-  landing_page_url?: string;
 }): Promise<{ msg: string; campaign_id: number }> {
   const res = await apiFetch(`${API_BASE}/api/brand/affiliate/campaigns`, {
     method: 'POST',
     body: JSON.stringify(campaign)
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to create affiliate campaign');
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to create affiliate campaign');
   return data;
 }
 
@@ -2478,12 +2621,12 @@ export interface CreatorAffiliateCampaign {
   deadline: string;
   commission_type: 'percentage' | 'fixed';
   commission_value: number;
+  min_views_threshold?: number;
+  base_payout?: number;
+  min_creator_level?: number;
+  rto_hold_days?: number;
   creator_requirements: any;
   campaign_type?: string;
-  commission_schedule?: any;
-  recurring_commission?: boolean;
-  recurring_commission_limit?: number | null;
-  subscription_details?: any;
   joined: boolean;
   application_status?: string;
   affiliate_code: string | null;
@@ -2495,10 +2638,50 @@ export interface CreatorAffiliateCampaign {
   }>;
 }
 
+export interface AffiliateDemoClip {
+  id: number;
+  campaign_id: number;
+  creator_id?: number;
+  creator_name?: string;
+  clip_url: string;
+  submitted_at: string | null;
+  view_count: number;
+  share_count: number;
+  save_count: number;
+  spread_ratio: number;
+  min_spread_ratio: number;
+  spread_qualified?: boolean;
+  min_views_threshold?: number;
+  is_qualified?: boolean;
+  status: 'pending' | 'accepted' | 'rejected' | 'expired';
+  rejection_type?: 'soft' | 'hard' | null;
+  feedback?: string | null;
+  base_payout_paid: boolean;
+  base_payout_amount: number;
+}
+
+export interface AdminAffiliateDemoGroup {
+  id: number;
+  name: string;
+  min_views_threshold: number;
+  base_payout: number;
+  rto_hold_days: number;
+  waiting_below_threshold_count: number;
+  submitted_demos: AffiliateDemoClip[];
+  accepted_demos: AffiliateDemoClip[];
+}
+
 export async function getCreatorAffiliateCampaigns(): Promise<CreatorAffiliateCampaign[]> {
   const res = await apiFetch(`${API_BASE}/api/brand/affiliate/creator/campaigns`);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to fetch creator affiliate campaigns');
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to fetch creator affiliate campaigns');
+  return data;
+}
+
+export async function getCreatorAffiliateCampaignById(campaignId: number): Promise<CreatorAffiliateCampaign> {
+  const res = await apiFetch(`${API_BASE}/api/brand/affiliate/creator/campaigns/${campaignId}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Affiliate campaign not found');
   return data;
 }
 
@@ -2512,7 +2695,7 @@ export async function joinAffiliateCampaign(campaignId: number): Promise<{
     body: JSON.stringify({ campaign_id: campaignId })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to join affiliate campaign');
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to join affiliate campaign');
   return data;
 }
 
@@ -2547,6 +2730,57 @@ export async function getCreatorConversions(): Promise<any[]> {
   const res = await apiFetch(`${API_BASE}/api/brand/affiliate/creator/conversions`);
   const data = await res.json();
   if (!res.ok) throw new Error(data.msg || 'Failed to fetch creator conversion events');
+  return data;
+}
+
+export async function submitAffiliateDemo(
+  campaignId: number,
+  clipUrl: string,
+  instagramPostedAt?: string
+): Promise<{ msg: string; demo_id: number; min_views_threshold: number }> {
+  const res = await apiFetch(`${API_BASE}/api/brand/affiliate/creator/submit-demo`, {
+    method: 'POST',
+    body: JSON.stringify({
+      campaign_id: campaignId,
+      clip_url: clipUrl,
+      instagram_posted_at: instagramPostedAt || undefined,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to submit product demo reel');
+  return data;
+}
+
+export async function getCreatorAffiliateDemos(campaignId: number): Promise<AffiliateDemoClip[]> {
+  const res = await apiFetch(`${API_BASE}/api/brand/affiliate/creator/demos?campaign_id=${campaignId}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to fetch affiliate demos');
+  return data;
+}
+
+export async function fetchAdminAffiliateDemos(): Promise<AdminAffiliateDemoGroup[]> {
+  const res = await apiFetch(`${API_BASE}/api/admin/affiliate/demos`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to fetch admin affiliate demos');
+  return data;
+}
+
+export async function reviewAdminAffiliateDemo(
+  demoId: number,
+  status: 'accepted' | 'rejected',
+  feedback?: string,
+  rejectionType?: 'soft' | 'hard'
+): Promise<{ msg: string; base_payout_released?: number; creator_level?: number; penalty?: any }> {
+  const res = await apiFetch(`${API_BASE}/api/admin/affiliate/demo/${demoId}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      status,
+      feedback: feedback || undefined,
+      rejection_type: rejectionType || undefined,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.msg || 'Failed to review affiliate demo');
   return data;
 }
 
@@ -2603,10 +2837,6 @@ export async function updateAffiliateCampaign(
     creator_requirements?: any;
     product_ids?: number[];
     campaign_type?: string;
-    commission_schedule?: any;
-    recurring_commission?: boolean;
-    recurring_commission_limit?: number | null;
-    landing_page_url?: string;
   }
 ): Promise<{ msg: string; campaign_id: number }> {
   const res = await apiFetch(`${API_BASE}/api/brand/affiliate/campaigns/${id}`, {
@@ -2660,21 +2890,9 @@ export interface PromotedProduct {
   description: string | null;
 }
 
-export interface PromotedSaaS {
-  id: number;
-  affiliate_mapping_id: number;
-  custom_banner_url: string | null;
-  custom_description: string | null;
-  campaign_name: string;
-  campaign_description: string | null;
-  campaign_image_url: string | null;
-  affiliate_code: string;
-}
-
 export interface CreatorStoreData {
   store: CreatorStoreConfig;
   promoted_products: PromotedProduct[];
-  promoted_saas: PromotedSaaS[];
 }
 
 export interface EligibleProduct {
@@ -2689,17 +2907,6 @@ export interface EligibleProduct {
   affiliate_code: string | null;
 }
 
-export interface EligibleSaaS {
-  affiliate_mapping_id: number;
-  campaign_name: string;
-  campaign_description: string | null;
-  campaign_image_url: string | null;
-  is_promoted: boolean;
-  custom_banner_url: string | null;
-  custom_description: string | null;
-  affiliate_code: string;
-}
-
 export interface PublicStoreData {
   creator: {
     username: string;
@@ -2707,7 +2914,6 @@ export interface PublicStoreData {
   };
   store: CreatorStoreConfig;
   promoted_products: Omit<PromotedProduct, 'id' | 'affiliate_mapping_id' | 'total_clicks'>[];
-  promoted_saas: Omit<PromotedSaaS, 'id'>[];
 }
 
 const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
@@ -2739,8 +2945,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Maybelline-Poreless-Liquid-Foundation-Control/dp/B0BRKCH48H',
         description: 'A compact base product for quick GRWM clips, reels, and creator touch-ups.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   ashokkumar: {
     creator: {
@@ -2770,8 +2975,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Maybelline-Poreless-Liquid-Foundation-Control/dp/B0BRKCH48H',
         description: 'Creator-kit essential for quick camera-ready styling.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   karanvibe: {
     creator: {
@@ -2810,17 +3014,6 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'http://nicosure.in/product/nicosure-icemint-lozenges-2mg-container-pack/',
         description: 'Nico sure gum,reduces nicotine cravings, and helps you stay focused during long editing sessions.'
       },
-    ],
-    promoted_saas: [
-      {
-        affiliate_mapping_id: 3001,
-        custom_banner_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
-        custom_description: 'A mock analytics tool recommendation for tracking creator campaign performance.',
-        campaign_name: 'Creator Analytics Pro',
-        campaign_description: 'Measure clicks, engagement, and affiliate conversion lift from one dashboard.',
-        campaign_image_url: null,
-        affiliate_code: 'MOCK-KARAN-SAAS'
-      }
     ]
   },
   ananyaglow: {
@@ -2851,8 +3044,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Maybelline-Poreless-Liquid-Foundation-Control/dp/B0BRKCH48H',
         description: 'A quick base product for beauty demos and campaign shoot days.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   meeraedits: {
     creator: {
@@ -2872,17 +3064,6 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         image_url: 'https://m.media-amazon.com/images/I/61bcY1YYXoL._SL1000_.jpg',
         product_url: 'https://www.amazon.in/Airdopes-141-Playtime-Resistance-Bluetooth/dp/B09N3ZNHTY',
         description: 'A simple audio pick for editing, previewing reels, and creator calls.'
-      }
-    ],
-    promoted_saas: [
-      {
-        affiliate_mapping_id: 5001,
-        custom_banner_url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
-        custom_description: 'Mock recommendation for planning content drops and tracking affiliate clicks.',
-        campaign_name: 'Creator Workflow Board',
-        campaign_description: 'Plan campaigns, notes, links, and deliverables in one clean workspace.',
-        campaign_image_url: null,
-        affiliate_code: 'MOCK-MEERA-SAAS'
       }
     ]
   },
@@ -2905,8 +3086,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Airdopes-141-Playtime-Resistance-Bluetooth/dp/B09N3ZNHTY',
         description: 'Wireless earbuds for editing checks, client calls, and quick creator travel.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   ishaglowfile: {
     creator: {
@@ -2936,8 +3116,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Maybelline-Poreless-Liquid-Foundation-Control/dp/B0BRKCH48H',
         description: 'Quick base product for beauty reviews, try-ons, and GRWM clips.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   zoyafits: {
     creator: {
@@ -2958,8 +3137,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Maybelline-Poreless-Liquid-Foundation-Control/dp/B0BRKCH48H',
         description: 'A small creator bag essential for quick fit checks and events.'
       }
-    ],
-    promoted_saas: []
+    ]
   },
   nikhilnomad: {
     creator: {
@@ -2989,8 +3167,7 @@ const MOCK_PUBLIC_STORES: Record<string, PublicStoreData> = {
         product_url: 'https://www.amazon.in/Minimalist-Sunscreen-Multi-Vitamins-Cream/dp/B09FPS9D5T',
         description: 'Travel SPF for outdoor content and bright shoot locations.'
       }
-    ],
-    promoted_saas: []
+    ]
   }
 };
 
@@ -3034,32 +3211,6 @@ export async function unpromoteProduct(productId: number): Promise<{ msg: string
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.msg || 'Failed to unpromote product');
-  return data;
-}
-
-export async function getEligibleSaaS(): Promise<EligibleSaaS[]> {
-  const res = await apiFetch(`${API_BASE}/api/creator/store/eligible-saas`);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to fetch eligible SaaS campaigns');
-  return data;
-}
-
-export async function promoteSaaS(payload: { affiliate_mapping_id: number; custom_banner_url?: string | null; custom_description?: string | null }): Promise<{ msg: string }> {
-  const res = await apiFetch(`${API_BASE}/api/creator/store/saas`, {
-    method: 'POST',
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to promote SaaS campaign');
-  return data;
-}
-
-export async function unpromoteSaaS(mappingId: number): Promise<{ msg: string }> {
-  const res = await apiFetch(`${API_BASE}/api/creator/store/saas/${mappingId}`, {
-    method: 'DELETE'
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.msg || 'Failed to unpromote SaaS campaign');
   return data;
 }
 

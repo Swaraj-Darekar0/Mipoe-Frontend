@@ -20,6 +20,7 @@ interface ClipsListTableProps {
   selectedClip: ClipData | null;
   onSelectClip: (clip: ClipData) => void;
   loading: boolean;
+  readOnly?: boolean;
 }
 
 type ApprovalFilter = "all" | "approved" | "not_approved";
@@ -33,6 +34,7 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
   selectedClip,
   onSelectClip,
   loading,
+  readOnly = false,
 }) => {
   const [approvalFilter, setApprovalFilter] = React.useState<ApprovalFilter>("all");
   const [viewSort, setViewSort] = React.useState<ViewSort>("high_to_low");
@@ -76,17 +78,20 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel mb-1">
-            01 // SUBMITTED REELS
+            {readOnly ? "01 // VERIFIED REELS" : "01 // SUBMITTED REELS"}
           </p>
           <h3 className="font-display text-lg font-bold tracking-tight text-ink">
-            Submitted Clips &amp; Compliance Status
+            {readOnly ? "Verified Clips & Insights" : "Submitted Clips & Compliance Status"}
           </h3>
           <p className="font-helvetica text-xs text-slate">
-            Select a reel to inspect video preview, engagement telemetry, and approval controls
+            {readOnly
+              ? "Select a verified clip to preview the reel and inspect performance telemetry."
+              : "Select a reel to inspect video preview, engagement telemetry, and approval controls"}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {!readOnly && (
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -163,6 +168,7 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
               </div>
             </PopoverContent>
           </Popover>
+          )}
 
           {loading ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-brand-blue">
@@ -208,7 +214,7 @@ export const ClipsListTable: React.FC<ClipsListTableProps> = ({
                       <TableCell className="font-display font-bold text-ink">
                         {clip.creator_name || `Creator #${clip.creator_id}`}
                       </TableCell>
-                      <TableCell className="max-w-xs truncate font-mono text-xs text-brand-blue hover:underline">
+                      <TableCell className="max-w-[180px] truncate font-mono text-xs text-brand-blue hover:underline">
                         <a
                           href={clip.clip_url}
                           target="_blank"

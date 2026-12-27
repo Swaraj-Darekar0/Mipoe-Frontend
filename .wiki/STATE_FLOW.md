@@ -44,7 +44,7 @@
 - **Brand Zero-Fee Deposit Flow (Option B):**
   - Brands navigate to `src/pages/brand/AddFunds.tsx` featuring a 2-column Bento layout.
   - The left column handles instant UPI deposits via `onramp.money`. The brand enters INR amount and clicks "Proceed to UPI Payment".
-  - The frontend calls `api.createDepositOrder({ amount, gateway: "onramp" })`. Under Option B, Mipoe absorbs onramp processing fees, guaranteeing 100% budget credit (`platform_fee: 0.0`).
+  - The frontend calls `api.createDepositOrder({ amount, gateway: "onramp" })`. Under Option B, WeScroll absorbs onramp processing fees, guaranteeing 100% budget credit (`platform_fee: 0.0`).
   - The returned hosted widget URL is launched in a modal using `src/utils/payments/onramp/index.ts`. On completion, Onramp emits a webhook and callback, crediting the brand's wallet balance.
   - The right column provides the brand's embedded Base L2 EVM address and QR code for direct USDC transfers.
 
@@ -59,9 +59,23 @@
 
 - **DPDP Act / GDPR PII Scrubbing Flow:**
   - Users can delete their account via profile settings or `DELETE /api/auth/account`.
-  - The backend marks `is_deleted = TRUE`, timestamps `deleted_at`, and pseudonymizes personal PII (`deleted_{id}_{timestamp}@anonymized.mipoe`).
+  - The backend marks `is_deleted = TRUE`, timestamps `deleted_at`, and pseudonymizes personal PII (`deleted_{id}_{timestamp}@anonymized.wescroll`).
   - The session JWT `jti` is blocklisted in Redis DB 2, while financial transaction ledger records are retained intact to meet the 6-year statutory audit retention requirement.
   - Subsequent API requests using deleted credentials return `HTTP 401/403 Forbidden`.
 
+- **Clipper & UGC Engines (10k Verification Gate, R_spread on UGC, Payouts & Levels 1–10):**
+  - Submitted clips for both `clipping` and `influencer` (UGC) campaigns are rate-gated by independent `clipping_level` / `ugc_level` tiers (`2/day` at Level 1 up to `30/day` at Level 10, with per-campaign sub-caps from Level 3+).
+  - Clips below the 10,000-view baseline show `Waiting · Qualifying` with current views in `CampaignView.tsx` and stay hidden from `Admin.tsx`.
+  - Once a clip crosses 10,000 views, it surfaces in `Admin.tsx` (with `R_spread = (Shares + Saves) / Views` checked exclusively on UGC, never on Clipping) for `Approve`, `Soft Reject` (24h cooldown), or `Hard Reject` (+1 strike, -2 levels, 72h lock).
+  - Acceptance unlocks Clipping retroactive CPV milestones or UGC `base_payout` (`₹1,000+`) + `+1K` incremental CPV, and advances level progress.
+  - `Profile.tsx` displays a minimal `Creator Tiers` card with a `Clipping` | `UGC` toggle, daily limits, next-level progress bars, and the universal 30-day inactivity + 7-day dormant grace → Level 1 reset shield.
+
 ## Maintenance
+- **Responsive Creator Campaign Grid**: `MarketplaceExplorer.tsx`, `Campaigns.tsx`, `AffiliateCampaigns.tsx`, and `Dashboard.tsx` render 2 columns on mobile (`grid-cols-2`) and dynamically adjust columns on tablet/desktop (`sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]`), paired with compact mobile card typography in `CampaignCard.tsx` and `AffiliateCampaignCard.tsx` so campaigns appear above the fold with lower cognitive load.
 - Any new API endpoint or stateful feature must update this file with its data flow pattern.
+- **Affiliate Type B State Flow (Creator Tiers, Demo Gate & RTO Escrow)**:
+  - `Profile.tsx` renders all 3 creator tracks (`Clipping | UGC | Affiliate`) inside the single `Creator Tiers` segmented card using `clipping_profile`, `ugc_profile`, and `affiliate_profile` from `fetchCreatorProfile()`.
+  - `AffiliateCampaigns.tsx` & `BrandAffiliateCampaignAnalytics.tsx` configure and display Type B floors (`base_payout >= 1000`, `min_views_threshold >= 2500`, `rto_hold_days` `3–14d`, commission `>= 10%` or `>= ₹100`).
+  - `AffiliateCampaignView.tsx` fetches directly via `getCreatorAffiliateCampaignById()` (with list fallback), submits product demos via `submitAffiliateDemo()`, polls status badges (`Qualifying <2.5K` / `In Admin Queue` / `Approved · ₹Base`), and surfaces `Pending RTO Hold` vs `Cleared` vs `RTO Cancelled` vs `Blocked · Self-Order` states. `AffiliateCampaigns.tsx` cleanly imports `MetricCell` alongside `PortalPageHeader` for both Guest and Creator views.
+  - `Admin.tsx` segments `Affiliate Approvals` into `Campaigns | Product Demos`, enabling Admin Accept (`₹Base` honorarium unlock) / Soft Reject / Hard Reject on `2,500+`-view Affiliate demos.
+

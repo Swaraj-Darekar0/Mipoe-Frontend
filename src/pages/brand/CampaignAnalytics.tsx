@@ -12,7 +12,6 @@ import {
   Target,
   Crown,
   Medal,
-  Play,
   ExternalLink,
   Sliders,
   FileText,
@@ -43,12 +42,12 @@ import {
   ArrowRight02Icon,
   Coins01Icon,
   CrownIcon,
-  EyeIcon,
+  EyeIcon as HugeEyeIcon,
   LinkSquare02Icon,
-  PlayIcon,
   Target01Icon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
+import { PlayPauseIcon } from "../../components/ui/morphing-icons";
 import {
   Table,
   TableHeader,
@@ -113,6 +112,7 @@ const CampaignAnalytics = () => {
   const [timeFilter, setTimeFilter] = useState<"24h" | "7d" | "30d">("24h");
   const [isUpdatingClipStatus, setIsUpdatingClipStatus] = useState(false);
   const [rejectPromptOpen, setRejectPromptOpen] = useState(false);
+  const [hoveredPlayClipId, setHoveredPlayClipId] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -122,7 +122,7 @@ const CampaignAnalytics = () => {
     setError(null);
     try {
       const id = parseInt(campaignId);
-      const data = await fetchCampaignById(id);
+      const data = await fetchCampaignById(id, true);
 
       setCampaign(data);
       setIsActive(data.is_active);
@@ -139,8 +139,12 @@ const CampaignAnalytics = () => {
       try {
         const clips = await fetchBrandCampaignClips(id);
         setClipsData(clips);
-        if ((clips.all_clips?.length ?? 0) > 0) {
-          setSelectedClip(clips.all_clips[0]);
+        const initialList =
+          data.campaign_type?.toLowerCase() === "clipping"
+            ? clips.accepted_clips || []
+            : clips.all_clips || [];
+        if (initialList.length > 0) {
+          setSelectedClip(initialList[0]);
         }
       } catch (clipErr) {
         console.error("Error loading brand clips:", clipErr);
@@ -389,7 +393,7 @@ const CampaignAnalytics = () => {
 
   const refreshVerificationData = async (id: number) => {
     const [campaignData, clips] = await Promise.all([
-      fetchCampaignById(id),
+      fetchCampaignById(id, true),
       fetchBrandCampaignClips(id),
     ]);
     setCampaign(campaignData);
@@ -502,7 +506,14 @@ const CampaignAnalytics = () => {
       ) || 1000
     : safeViewThreshold || 1000;
 
-  const canModerateSelectedClip = !!selectedClip && selectedClip.status !== "accepted" && selectedClip.status !== "rejected";
+  const isClipping = campaign?.campaign_type?.toLowerCase() === "clipping";
+  const displayedClipsForTab = useMemo(() => {
+    if (!clipsData) return [];
+    return isClipping ? clipsData.accepted_clips || [] : clipsData.all_clips || [];
+  }, [clipsData, isClipping]);
+
+  const canModerateSelectedClip =
+    !isClipping && !!selectedClip && selectedClip.status !== "accepted" && selectedClip.status !== "rejected";
   const selectedClipStatusLabel = selectedClip?.status === "accepted"
     ? "Approved"
     : selectedClip?.status === "rejected"
@@ -643,6 +654,16 @@ const CampaignAnalytics = () => {
           accent="brand"
           action={
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/brand/dashboard")}
+                className="min-h-[36px] rounded-xl border-black/15 px-3 text-xs font-semibold text-ink hover:bg-black/[0.04]"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+                Back to Dashboard
+              </Button>
               {campaign.campaign_type && (
                 <StatusPill tone="brand">
                   {campaign.campaign_type === "clipping" ? "Clipping" : "Influencer"}
@@ -686,7 +707,7 @@ const CampaignAnalytics = () => {
                   ₹{safeCpv.toFixed(2)}
                 </p>
                 <p className="font-helvetica text-[11px] text-slate font-medium mt-0.5">
-                  Per {safeViewThreshold.toLocaleString()} views
+                  Per {safeViewThreshold.toLocaleString()} views{isClipping ? " · 10K baseline" : ""}
                 </p>
               </div>
 
@@ -719,7 +740,7 @@ const CampaignAnalytics = () => {
               </div>
             </div>
 
-            {verificationClipCount > 0 && (
+            {!isClipping && verificationClipCount > 0 && (
               <div className="bg-[#f4f4f6] border border-black/[0.06] rounded-2xl p-1.5">
                 <div className="bg-white border border-black/[0.08] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -895,9 +916,11 @@ const CampaignAnalytics = () => {
                           href={clip.clip_url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onMouseEnter={() => setHoveredPlayClipId(clip.id)}
+                          onMouseLeave={() => setHoveredPlayClipId((prev) => (prev === clip.id ? null : prev))}
                           className="group min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl text-xs font-semibold bg-ink text-white hover:bg-charcoal transition-colors duration-150"
                         >
-                          <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                          <PlayPauseIcon playing={hoveredPlayClipId === clip.id} size={14} strokeWidth={2} className="shrink-0" />
                           <span>Watch Reel / Source</span>
                           <HugeiconsIcon icon={LinkSquare02Icon} size={13} strokeWidth={1.8} className="text-white/75 group-hover:text-white icon-action-lift shrink-0" aria-hidden="true" />
                         </a>
@@ -992,7 +1015,7 @@ const CampaignAnalytics = () => {
             {/* 1. Fund Management & Campaign Controls */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
               {/* Card 1: Fund Manager */}
-              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+              <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between min-w-0 overflow-hidden">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3 sm:mb-4">
                     <div>
@@ -1026,19 +1049,19 @@ const CampaignAnalytics = () => {
                   )}
                 </div>
 
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2.5 pt-1">
                   <label className="text-xs font-semibold text-ink block">Move Funds (₹)</label>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <div className="space-y-2">
                     <Input
                       type="number"
                       value={allocationAmount}
                       onChange={e => setAllocationAmount(Number(e.target.value))}
                       min="0"
                       placeholder="0"
-                      className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto sm:flex-1 font-mono text-sm"
+                      className="min-h-[44px] sm:min-h-[38px] w-full font-mono text-sm"
                       disabled={campaign.campaign_approval !== "approved"}
                     />
-                    <div className="flex gap-2 shrink-0">
+                    <div className="grid grid-cols-2 gap-2">
                       <Button
                         size="sm"
                         variant="brand"
@@ -1049,7 +1072,7 @@ const CampaignAnalytics = () => {
                           allocationAmount > walletBalance ||
                           campaign.campaign_approval !== "approved"
                         }
-                        className="min-h-[44px] sm:min-h-[38px] px-3.5 sm:px-4 flex-1 sm:flex-initial"
+                        className="min-h-[44px] sm:min-h-[38px] w-full"
                       >
                         Allocate Funds
                       </Button>
@@ -1065,7 +1088,7 @@ const CampaignAnalytics = () => {
                           allocationAmount > (campaign?.funds_allocated || 0) ||
                           campaign.campaign_approval !== "approved"
                         }
-                        className={`min-h-[44px] sm:min-h-[38px] px-3.5 sm:px-4 flex-1 sm:flex-initial ${isLive ? "opacity-50 cursor-not-allowed" : ""}`}
+                        className={`min-h-[44px] sm:min-h-[38px] w-full ${isLive ? "opacity-50 cursor-not-allowed" : ""}`}
                         title={isLive ? "Cannot reclaim funds while campaign is live" : "Return funds to wallet"}
                       >
                         Reclaim Funds
@@ -1275,10 +1298,10 @@ const CampaignAnalytics = () => {
             </div>
           </div>
         ) : (
-          /* CONTENT VERIFICATION TAB */
+          /* CONTENT VERIFICATION / CLIP INSIGHTS TAB */
           <div className="w-full space-y-5">
             <ClipsListTable
-              clips={clipsData?.all_clips || []}
+              clips={displayedClipsForTab}
               selectedClip={selectedClip}
               onSelectClip={(clip) => {
                 setSelectedClip(clip);
@@ -1287,10 +1310,12 @@ const CampaignAnalytics = () => {
                 }
               }}
               loading={loadingClips}
+              readOnly={isClipping}
             />
 
             {/* Desktop Inline Decision & Inspector */}
             <div className="hidden lg:block space-y-5">
+              {!isClipping && (
               <div className="bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="font-display text-base font-bold text-ink">Reel Decision Panel</h3>
@@ -1322,6 +1347,7 @@ const CampaignAnalytics = () => {
                   </Button>
                 </div>
               </div>
+              )}
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
                 <ReelPlayFrame clip={selectedClip} />
@@ -1341,7 +1367,7 @@ const CampaignAnalytics = () => {
               <SheetContent side="bottom" className="lg:hidden h-[90dvh] rounded-t-2xl p-4 sm:p-5 bg-canvas flex flex-col overflow-hidden">
                 <SheetHeader className="pb-3 border-b border-black/10 text-left shrink-0">
                   <SheetTitle className="font-display text-base font-bold text-ink">
-                    {selectedClip ? `Inspect Clip #${selectedClip.id}` : "Clip Verification"}
+                    {selectedClip ? `Inspect Clip #${selectedClip.id}` : isClipping ? "Clip Insights" : "Clip Verification"}
                   </SheetTitle>
                 </SheetHeader>
 
@@ -1357,7 +1383,8 @@ const CampaignAnalytics = () => {
                   />
                 </div>
 
-                {/* Sticky Thumb-Reachable Action Footer */}
+                {/* Sticky Thumb-Reachable Action Footer (UGC only) */}
+                {!isClipping && (
                 <div className="pt-3 border-t border-black/10 bg-canvas grid grid-cols-2 gap-2.5 shrink-0 pb-[env(safe-area-inset-bottom)]">
                   <Button
                     variant="outline"
@@ -1375,6 +1402,7 @@ const CampaignAnalytics = () => {
                     {isUpdatingClipStatus ? "Processing..." : "Approve Reel"}
                   </Button>
                 </div>
+                )}
               </SheetContent>
             </Sheet>
           </div>

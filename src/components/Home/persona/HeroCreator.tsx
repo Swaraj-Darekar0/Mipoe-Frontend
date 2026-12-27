@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import gsap from "gsap";
 import { personaContent } from "./personaContent";
 import CreatorRibbon from "./CreatorRibbon";
@@ -7,6 +8,7 @@ import { opticalScale, type HeadlineLine } from "./heroType";
 import CursorStickerTrail from "./CursorStickerTrail";
 import SquishyHeadline from "./SquishyHeadline";
 import SlidingScribbleButton from "./SlidingScribbleButton";
+import { resolveCreatorEntryPath } from "@/lib/api";
 
 
 const content = personaContent.creator;
@@ -130,6 +132,7 @@ const SCENE_CLEARANCE = {
 } as React.CSSProperties;
 
 const HeroCreator: React.FC = () => {
+  const navigate = useNavigate();
   const rootRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -273,6 +276,11 @@ const HeroCreator: React.FC = () => {
           label={content.hero.ctaLabel}
           accentColor="#ff77cd"
           className="hero-rise mt-6 md:mt-5"
+          onClick={async (e) => {
+            e.preventDefault();
+            const target = await resolveCreatorEntryPath();
+            navigate(target);
+          }}
         />
       </div>
 

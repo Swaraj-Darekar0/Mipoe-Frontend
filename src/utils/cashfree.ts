@@ -1,1 +1,0 @@
-export { loadCashfreeScript } from "./payments/cashfree";

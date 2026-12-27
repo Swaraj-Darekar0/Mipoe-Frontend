@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { usePersona } from "./PersonaContext";
 import type { Persona } from "./personaContent";
 
@@ -73,7 +73,7 @@ const PersonaNavbar: React.FC = () => {
             isDarkSection ? "text-white" : "text-ink-deep"
           }`}
         >
-          sellr.
+          WeScroll.
         </Link>
 
         {/* Segmented switch. The active segment is the persona currently on

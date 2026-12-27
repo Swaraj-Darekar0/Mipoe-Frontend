@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 
 interface ProductCatalogProps {
-  integrationType: "shopify" | "custom" | "cashfree";
+  integrationType: "shopify" | "custom";
 }
 
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
@@ -299,7 +299,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 {p.sync_source === "shopify" ? (
                   <span
                     className="font-mono text-steel text-[10px] flex items-center gap-1 cursor-help"
-                    title="Shopify products cannot be deleted manually from sellr. Remove them inside Shopify and click Sync."
+                    title="Shopify products cannot be deleted manually from WeScroll. Remove them inside Shopify and click Sync."
                   >
                     <Lock className="w-3 h-3" /> Locked
                   </span>

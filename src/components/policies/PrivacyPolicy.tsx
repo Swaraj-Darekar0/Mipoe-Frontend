@@ -7,29 +7,29 @@ export const PrivacyPolicy: React.FC = () => {
     <LegalLayout title="Privacy Policy" lastUpdated="3 November 2026">
       <ShortVersion>
         <li>We collect what we need to operate the creator marketing engine: your account credentials, payout/UPI details, linked social accounts, and verified view metrics.</li>
-        <li>We operate a 100% non-custodial Web 2.5 smart account architecture (via Crossmint on Base L2) where users own their smart accounts and Mipoe never pools or holds custody of client funds.</li>
+        <li>We operate a 100% non-custodial Web 2.5 smart account architecture (via Crossmint on Base L2) where users own their smart accounts and WeScroll never pools or holds custody of client funds.</li>
         <li>Our payment rails integrate with Onramper / Onramp.money, an entity registered with FIU-IND (Financial Intelligence Unit of India), providing a comprehensive statutory compliance shield for all INR & UPI rails.</li>
         <li>TDS is deducted at source under Section 194S (1% with valid PAN) and deposited with the Government of India, with quarterly Form 26Q credit certificates generated for creators.</li>
         <li>Under India's Digital Personal Data Protection Act, 2023 (DPDP Act), all data resides in Indian data centers (AWS Mumbai) and you have the right to full self-service PII erasure at any time via your profile settings or <strong>DELETE /api/auth/account</strong>.</li>
       </ShortVersion>
 
-      <LegalSection title="1. Scope & Mipoe Legal Architecture">
+      <LegalSection title="1. Scope & WeScroll Legal Architecture">
         <p>
-          This policy explains how Mipoe ("we", "us", "platform") processes, protects, and respects your personal data.
+          This policy explains how WeScroll ("we", "us", "platform") processes, protects, and respects your personal data.
           Our operational and financial framework is built upon four non-negotiable statutory pillars under Indian law:
         </p>
         <ul className="list-disc space-y-2 pl-5 mt-2">
           <li>
-            <strong className="text-ink">1. Non-Custodial Smart Accounts (ERC-4337):</strong> Mipoe is an influencer marketing platform, not a bank, broker, or centralized crypto custodian. Embedded smart accounts on the Base L2 network are provisioned via <strong>Crossmint</strong>, where users maintain sovereign cryptographic control. Mipoe never holds custody of your private keys or pooled funds.
+            <strong className="text-ink">1. Non-Custodial Smart Accounts (ERC-4337):</strong> WeScroll is an influencer marketing platform, not a bank, broker, or centralized crypto custodian. Embedded smart accounts on the Base L2 network are provisioned via <strong>Crossmint</strong>, where users maintain sovereign cryptographic control. WeScroll never holds custody of your private keys or pooled funds.
           </li>
           <li>
             <strong className="text-ink">2. FIU-IND Statutory Compliance Shield:</strong> Our fiat on-ramp and off-ramp banking integrations are powered by <strong>Onramper / Onramp.money</strong>, an officially registered reporting entity with the <strong>Financial Intelligence Unit - India (FIU-IND)</strong> under the Prevention of Money Laundering Act (PMLA). All statutory AML/CFT compliance for INR transactions is managed directly through these regulated gateways.
           </li>
           <li>
-            <strong className="text-ink">3. Indian Income Tax & Statutory Form 26Q Filing (Section 194S):</strong> In accordance with Section 194S of the Income Tax Act, 1961, Mipoe enforces Just-in-Time (JIT) 1% TDS on creator withdrawals. Creator PAN cards are collected solely for submitting quarterly Form 26Q / 26QE returns so creators receive official tax credit in their AIS/26AS statement.
+            <strong className="text-ink">3. Indian Income Tax & Statutory Form 26Q Filing (Section 194S):</strong> In accordance with Section 194S of the Income Tax Act, 1961, WeScroll enforces Just-in-Time (JIT) 1% TDS on creator withdrawals. Creator PAN cards are collected solely for submitting quarterly Form 26Q / 26QE returns so creators receive official tax credit in their AIS/26AS statement.
           </li>
           <li>
-            <strong className="text-ink">4. DPDP Act 2023 & Indian Data Residency:</strong> All database servers, caching layers, and cryptographic stores are localized in India (AWS Mumbai ap-south-1). Mipoe enforces strict user consent, purpose limitation, and absolute right to erasure.
+            <strong className="text-ink">4. DPDP Act 2023 & Indian Data Residency:</strong> All database servers, caching layers, and cryptographic stores are localized in India (AWS Mumbai ap-south-1). WeScroll enforces strict user consent, purpose limitation, and absolute right to erasure.
           </li>
         </ul>
       </LegalSection>
@@ -56,17 +56,17 @@ export const PrivacyPolicy: React.FC = () => {
 
       <LegalSection title="3. Web 2.5 Smart Accounts & Blockchain Infrastructure">
         <p>
-          To eliminate corporate banking bottlenecks and high processing charges, Mipoe operates on a hybrid Web 2.5 financial architecture:
+          To eliminate corporate banking bottlenecks and high processing charges, WeScroll operates on a hybrid Web 2.5 financial architecture:
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong className="text-ink">Invisible Smart Wallets:</strong> Upon signing in with Google or Phone/WhatsApp, an embedded, non-custodial EVM smart account is provisioned for you on the <strong>Base L2 network</strong> via <strong>Crossmint</strong>.
           </li>
           <li>
-            <strong className="text-ink">Non-Custodial Account Abstraction (ERC-4337):</strong> Smart accounts operate with cryptographic passkey and delegated authentication via Crossmint. Mipoe does not hold, store, or have access to your private keys or seed phrases.
+            <strong className="text-ink">Non-Custodial Account Abstraction (ERC-4337):</strong> Smart accounts operate with cryptographic passkey and delegated authentication via Crossmint. WeScroll does not hold, store, or have access to your private keys or seed phrases.
           </li>
           <li>
-            <strong className="text-ink">Zero-Fee Brand Deposits (Option B):</strong> When a brand deposits INR via UPI, Onramper / Onramp.money converts fiat to Base USDC. Mipoe fully absorbs all fiat-to-crypto processing fees, ensuring 100% of deposited INR is credited to your campaign pool.
+            <strong className="text-ink">Zero-Fee Brand Deposits (Option B):</strong> When a brand deposits INR via UPI, Onramper / Onramp.money converts fiat to Base USDC. WeScroll fully absorbs all fiat-to-crypto processing fees, ensuring 100% of deposited INR is credited to your campaign pool.
           </li>
           <li>
             <strong className="text-ink">Instant Fiat Payouts:</strong> Milestone allocations are tracked in real-time. When a creator withdraws earnings, the off-ramp infrastructure disburses fiat INR directly to the creator's UPI ID.
@@ -96,7 +96,7 @@ export const PrivacyPolicy: React.FC = () => {
 
       <LegalSection title="6. Indian Tax Compliance & JIT TDS Disclosures">
         <p>
-          Mipoe strictly complies with Indian Income Tax statutory requirements:
+          WeScroll strictly complies with Indian Income Tax statutory requirements:
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -133,7 +133,7 @@ export const PrivacyPolicy: React.FC = () => {
             <strong className="text-ink">PII Scrubbing:</strong> Upon deletion, your personal identifiers (name, email, phone, Instagram handle, PAN, and credentials) are permanently overwritten with pseudonymized hashes and scrubbed from our active databases.
           </li>
           <li>
-            <strong className="text-ink">Blockchain Ledger Disclosure:</strong> You acknowledge that transactions recorded on the public Base L2 blockchain are cryptographically immutable by design. While Mipoe severs all links between your identity and your wallet address in our databases, on-chain transaction records cannot be modified or erased.
+            <strong className="text-ink">Blockchain Ledger Disclosure:</strong> You acknowledge that transactions recorded on the public Base L2 blockchain are cryptographically immutable by design. While WeScroll severs all links between your identity and your wallet address in our databases, on-chain transaction records cannot be modified or erased.
           </li>
           <li>
             <strong className="text-ink">Statutory Retention:</strong> Financial audit ledgers and tax deduction certificates are retained for the statutory 6-year period as mandated by Section 44AB of the Indian Income Tax Act.
@@ -146,9 +146,9 @@ export const PrivacyPolicy: React.FC = () => {
           In accordance with the DPDP Act 2023, for questions, data subject access requests, or grievance redressal:
         </p>
         <p className="mt-2">
-          <strong>Grievance Officer:</strong> Mipoe Privacy & Legal Operations<br />
-          <strong>Email:</strong> <a href="mailto:info@mipoe.com" className="text-lava font-medium hover:underline">info@mipoe.com</a><br />
-          <strong>Address:</strong> Mipoe Technologies, Mumbai, India.
+          <strong>Grievance Officer:</strong> WeScroll Privacy & Legal Operations<br />
+          <strong>Email:</strong> <a href="mailto:info@wescroll.in" className="text-lava font-medium hover:underline">info@wescroll.in</a><br />
+          <strong>Address:</strong> WeScroll Media Technologies India, Mumbai, India.
         </p>
       </LegalSection>
     </LegalLayout>

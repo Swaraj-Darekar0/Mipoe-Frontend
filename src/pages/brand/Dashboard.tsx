@@ -50,6 +50,7 @@ const BrandDashboard = () => {
   const [walletBalance, setWalletBalance] = useState(0);
   const [campaignQuery, setCampaignQuery] = useState("");
   const [campaignStatusFilter, setCampaignStatusFilter] = useState<"all" | "active" | "pending" | "closed">("all");
+  const [campaignTypeFilter, setCampaignTypeFilter] = useState<"all" | "clipping" | "influencer">("all");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -60,10 +61,9 @@ const BrandDashboard = () => {
   const [activeTab, setActiveTab] = useState<"campaigns" | "affiliate_campaigns" | "product_catalog" | "affiliate_crm" | "affiliate_onboarding" | "tax_invoices">("campaigns");
   const [affiliateStatus, setAffiliateStatus] = useState<"not_started" | "completed">(() => cachedAffiliate?.status || "not_started");
   const [affiliateLoading, setAffiliateLoading] = useState(() => !cachedAffiliate);
-  const [integrationType, setIntegrationType] = useState<"shopify" | "custom" | "cashfree">(() => {
+  const [integrationType, setIntegrationType] = useState<"shopify" | "custom">(() => {
     if (cachedAffiliate?.has_shopify_token || cachedAffiliate?.shopify_shop) return "shopify";
     if (cachedAffiliate?.custom_api_key) return "custom";
-    if (cachedAffiliate?.onboarding_gateway) return "cashfree";
     return "shopify";
   });
 
@@ -112,8 +112,6 @@ const BrandDashboard = () => {
           setIntegrationType("shopify");
         } else if (statusData.custom_api_key) {
           setIntegrationType("custom");
-        } else if (statusData.onboarding_gateway) {
-          setIntegrationType("cashfree");
         }
       } else {
         setAffiliateStatus("not_started");
@@ -141,10 +139,6 @@ const BrandDashboard = () => {
     }
 
     if (tabParam === "affiliate_campaigns" || tabParam === "product_catalog" || tabParam === "affiliate_crm") {
-      if (tabParam === "product_catalog" && profile?.category?.toLowerCase().includes("saas")) {
-        setActiveTab("affiliate_campaigns");
-        return;
-      }
       if (!affiliateLoading && affiliateStatus !== "completed") {
         setActiveTab("affiliate_onboarding");
         toast({
@@ -315,7 +309,17 @@ const BrandDashboard = () => {
     const totalVerifiedViews = campaigns.reduce((sum, c) => sum + (c.total_view_count || 0), 0);
 
     const normalizedQuery = campaignQuery.trim().toLowerCase();
+    const clippingCount = campaigns.filter((c) => (c.campaign_type || "influencer") === "clipping").length;
+    const ugcCount = campaigns.filter((c) => (c.campaign_type || "influencer") !== "clipping").length;
+
     const filteredCampaigns = campaigns.filter((campaign) => {
+      const cType = campaign.campaign_type || "influencer";
+      if (campaignTypeFilter === "clipping" && cType !== "clipping") {
+        return false;
+      }
+      if (campaignTypeFilter === "influencer" && cType === "clipping") {
+        return false;
+      }
       if (campaignStatusFilter === "active" && !(campaign.campaign_approval === "approved" && campaign.is_active)) {
         return false;
       }
@@ -379,27 +383,53 @@ const BrandDashboard = () => {
               </div>
               
               <div className="bg-white rounded-2xl border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
-                {/* CRM Search & Status Filter Toolbar */}
+                {/* CRM Search, Category & Status Filter Toolbar */}
                 {!loading && campaigns.length > 0 && (
-                  <div className="p-4 sm:px-5 border-b border-black/[0.08] bg-[#fafafb] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <div className="relative flex-1 max-w-sm">
-                      <HugeiconsIcon
-                        icon={Search01Icon}
-                        size={16}
-                        strokeWidth={1.8}
-                        className="text-steel absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                        aria-hidden="true"
-                      />
-                      <Input
-                        type="search"
-                        value={campaignQuery}
-                        onChange={(e) => setCampaignQuery(e.target.value)}
-                        placeholder="Search campaigns by name or platform..."
-                        aria-label="Search campaigns"
-                        className="pl-9 min-h-[44px] sm:min-h-[38px] bg-white border-black/10 text-sm font-helvetica focus-visible:border-brand-blue"
-                      />
+                  <div className="p-4 sm:px-5 border-b border-black/[0.08] bg-[#fafafb] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="inline-flex items-center gap-1 rounded-xl bg-black/[0.04] p-1 border border-black/[0.06]">
+                        {(
+                          [
+                            { id: "all", label: `All Pools (${campaigns.length})` },
+                            { id: "clipping", label: `Clipping (${clippingCount})` },
+                            { id: "influencer", label: `UGC / Influencer (${ugcCount})` },
+                          ] as const
+                        ).map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setCampaignTypeFilter(cat.id)}
+                            className={`min-h-[34px] px-3 rounded-lg font-mono text-[10.5px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                              campaignTypeFilter === cat.id
+                                ? "bg-white text-ink shadow-xs border border-black/10"
+                                : "text-slate hover:text-ink"
+                            }`}
+                          >
+                            {cat.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                      <div className="relative flex-1 max-w-sm">
+                        <HugeiconsIcon
+                          icon={Search01Icon}
+                          size={16}
+                          strokeWidth={1.8}
+                          className="text-steel absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <Input
+                          type="search"
+                          value={campaignQuery}
+                          onChange={(e) => setCampaignQuery(e.target.value)}
+                          placeholder="Search campaigns by name or platform..."
+                          aria-label="Search campaigns"
+                          className="pl-9 min-h-[44px] sm:min-h-[38px] bg-white border-black/10 text-sm font-helvetica focus-visible:border-brand-blue"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
                       {(
                         [
                           { id: "all", label: "All" },
@@ -421,6 +451,7 @@ const BrandDashboard = () => {
                           {tab.label}
                         </button>
                       ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -465,6 +496,9 @@ const BrandDashboard = () => {
                                 </span>
                               )}
                               <div className="flex items-center gap-2 mt-1 font-helvetica text-xs text-slate">
+                                <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-black/10 bg-black/[0.03] text-ink">
+                                  {(campaign.campaign_type || "influencer") === "clipping" ? "Clipping" : "UGC"}
+                                </span>
                                 {campaign.platform.toLowerCase() === "instagram" ? (
                                   <HugeiconsIcon icon={InstagramIcon} size={14} strokeWidth={1.8} className="text-ink" aria-hidden="true" />
                                 ) : (
@@ -533,58 +567,68 @@ const BrandDashboard = () => {
                       <table className="min-w-full divide-y divide-black/10">
                         <thead>
                           <tr className="bg-black/[0.02] border-b border-black/10">
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Status</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Campaign</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Platform</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Funds Locked</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">CPV</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Verified Views</th>
-                            <th className="px-5 py-3.5 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Deadline</th>
-                            <th className="px-5 py-3.5 text-right text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Actions</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Status</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Campaign</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Type</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Platform</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Locked</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">CPV</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Views</th>
+                            <th className="px-3.5 py-3 text-left text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Deadline</th>
+                            <th className="px-3.5 py-3 text-right text-[10px] font-mono font-bold text-steel uppercase tracking-widest">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-black/[0.06] bg-white">
                           {filteredCampaigns.map(campaign => (
                             <tr key={campaign.id} className="hover:bg-black/[0.02] transition-colors duration-150 group">
-                              <td className="px-5 py-3.5 font-semibold whitespace-nowrap">
+                              <td className="px-3.5 py-3 font-semibold whitespace-nowrap">
                                 {renderApprovalPill(campaign)}
                               </td>
-                              <td className="px-5 py-3.5 font-helvetica font-semibold text-ink">
+                              <td className="px-3.5 py-3 font-helvetica font-semibold text-ink max-w-[200px]">
                                 {campaign.campaign_approval === "approved" ? (
-                                  <Link to={`/brand/dashboard/${campaign.id}`} className="inline-flex items-center gap-1 hover:underline text-brand-blue font-semibold transition-colors duration-150">
-                                    <span>{campaign.name}</span>
-                                    <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} className="icon-action-lift opacity-70 group-hover:opacity-100" aria-hidden="true" />
+                                  <Link to={`/brand/dashboard/${campaign.id}`} className="inline-flex items-center gap-1 hover:underline text-brand-blue font-semibold transition-colors duration-150 max-w-full">
+                                    <span className="truncate">{campaign.name}</span>
+                                    <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} className="icon-action-lift opacity-70 group-hover:opacity-100 shrink-0" aria-hidden="true" />
                                   </Link>
                                 ) : (
-                                  <span className="text-slate cursor-not-allowed flex items-center gap-1.5 w-fit" title="Campaign is pending approval or rejected.">
-                                    <HugeiconsIcon icon={LockIcon} size={14} strokeWidth={1.8} className="text-steel" aria-hidden="true" />
-                                    {campaign.name}
+                                  <span className="text-slate cursor-not-allowed flex items-center gap-1.5 w-fit max-w-full" title="Campaign is pending approval or rejected.">
+                                    <HugeiconsIcon icon={LockIcon} size={14} strokeWidth={1.8} className="text-steel shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{campaign.name}</span>
                                   </span>
                                 )}
                               </td>
-                              <td className="px-5 py-3.5 whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1.5 font-helvetica text-sm text-slate font-medium">
+                              <td className="px-3.5 py-3 whitespace-nowrap">
+                                <span className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                                  (campaign.campaign_type || "influencer") === "clipping"
+                                    ? "border-black/15 text-ink bg-black/[0.04]"
+                                    : "border-brand-blue/25 text-brand-blue bg-brand-blue/10"
+                                }`}>
+                                  {(campaign.campaign_type || "influencer") === "clipping" ? "Clipping" : "UGC"}
+                                </span>
+                              </td>
+                              <td className="px-3.5 py-3 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 font-helvetica text-xs text-slate font-medium">
                                   {campaign.platform.toLowerCase() === "instagram" ? (
-                                    <HugeiconsIcon icon={InstagramIcon} size={15} strokeWidth={1.8} className="text-ink" aria-hidden="true" />
+                                    <HugeiconsIcon icon={InstagramIcon} size={14} strokeWidth={1.8} className="text-ink" aria-hidden="true" />
                                   ) : (
-                                    <HugeiconsIcon icon={YoutubeIcon} size={15} strokeWidth={1.8} className="text-rose-600" aria-hidden="true" />
+                                    <HugeiconsIcon icon={YoutubeIcon} size={14} strokeWidth={1.8} className="text-rose-600" aria-hidden="true" />
                                   )}
                                   <span className="capitalize">{campaign.platform}</span>
                                 </span>
                               </td>
-                              <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-ink whitespace-nowrap">
+                              <td className="px-3.5 py-3 font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap">
                                 ₹{(campaign?.funds_allocated || 0).toLocaleString()}
                               </td>
-                              <td className="px-5 py-3.5 font-mono font-medium tabular-nums text-slate whitespace-nowrap">₹{campaign.cpv}</td>
-                              <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-ink whitespace-nowrap">{(campaign.total_view_count || 0).toLocaleString()}</td>
-                              <td className="px-5 py-3.5 font-mono text-xs text-steel whitespace-nowrap tabular-nums">
+                              <td className="px-3.5 py-3 font-mono text-xs font-medium tabular-nums text-slate whitespace-nowrap">₹{campaign.cpv}</td>
+                              <td className="px-3.5 py-3 font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap">{(campaign.total_view_count || 0).toLocaleString()}</td>
+                              <td className="px-3.5 py-3 font-mono text-xs text-steel whitespace-nowrap tabular-nums">
                                 {campaign.deadline ? new Date(campaign.deadline).toLocaleDateString('en-US', {
                                   year: 'numeric',
                                   month: 'short',
                                   day: 'numeric'
                                 }) : "—"}
                               </td>
-                              <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                              <td className="px-3.5 py-3 whitespace-nowrap text-right">
                                 <button
                                   type="button"
                                   className="text-rose-600 hover:text-rose-700 text-xs font-semibold hover:underline disabled:opacity-50 transition-colors duration-150 cursor-pointer inline-flex items-center gap-1"
@@ -631,7 +675,6 @@ const BrandDashboard = () => {
                       </div>
                     </div>
                     <AffiliateOnboarding
-                      businessCategory={profile?.category || "Product Based"}
                       onOnboardingCompleted={() => {
                         setAffiliateStatus("completed");
                         setActiveTab("affiliate_campaigns");
@@ -642,12 +685,9 @@ const BrandDashboard = () => {
                 ) : (
                   <>
                     {activeTab === "affiliate_campaigns" && (
-                      <AffiliateCampaigns
-                        brandCategory={profile?.category || "Product Based"}
-                        brandWebsiteUrl={profile?.website_url || ""}
-                      />
+                      <AffiliateCampaigns />
                     )}
-                    {activeTab === "product_catalog" && !profile?.category?.toLowerCase().includes("saas") && (
+                    {activeTab === "product_catalog" && (
                       <ProductCatalog integrationType={integrationType} />
                     )}
                     {activeTab === "affiliate_crm" && (

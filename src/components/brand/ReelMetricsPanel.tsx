@@ -1,5 +1,5 @@
 import React from "react";
-import { Flame, TrendingUp, TrendingDown, Clock3 } from "lucide-react";
+import { TrendingUp, Clock3 } from "lucide-react";
 import { ClipData } from "@/lib/api";
 import { MetricCell, StatusPill } from "@/components/ui/PortalPrimitives";
 import {
@@ -160,43 +160,23 @@ export const ReelMetricsPanel: React.FC<ReelMetricsPanelProps> = ({
           <MetricCell label="Comments" value={formatViews(safeComments)} />
         </div>
 
-        {/* Live Engagement Rate Well */}
-        <div className="mb-4 rounded-xl border border-brand-blue/25 bg-brand-blue/[0.05] p-3.5 sm:p-4">
-          <span className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-wider text-brand-blue">
-            Live Engagement Rate
-          </span>
+        {/* Compact Engagement & Status Summary Strip */}
+        <div className="mb-4 rounded-xl border border-black/[0.08] bg-[#fafafb] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="font-mono text-lg sm:text-xl font-bold tabular-nums text-ink">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-steel">
+              Engagement
+            </span>
+            <span className="font-mono text-base font-bold tabular-nums text-ink">
               {safeEngagementRate.toFixed(2)}%
             </span>
-            <span className="font-mono text-xs text-slate tabular-nums">
-              ({formatViews(safeLikes + safeComments)} interactions from {formatViews(safeViews)}{" "}
-              views)
+            <span className="font-mono text-[11px] text-slate tabular-nums">
+              ({formatViews(safeLikes + safeComments)} / {formatViews(safeViews)})
             </span>
           </div>
-        </div>
-
-        {/* Algorithmic Deviation Diagnostic Block */}
-        <div
-          className={`p-3.5 rounded-xl border flex items-start sm:items-center gap-3 mb-5 ${diagnosticSignal.containerClass}`}
-        >
-          {selectedClipDeviation > 115 ? (
-            <Flame className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-          ) : selectedClipDeviation >= 85 ? (
-            <TrendingUp className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-          ) : (
-            <TrendingDown className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-bold text-xs uppercase tracking-wide">
-                Status: {diagnosticSignal.status}
-              </span>
-              <StatusPill tone={diagnosticSignal.tone}>
-                Deviation: {selectedClipDeviation.toFixed(1)}%
-              </StatusPill>
-            </div>
-            <p className="text-xs mt-1 text-charcoal">{diagnosticSignal.meaning}</p>
+          <div className="flex items-center gap-2">
+            <StatusPill tone={diagnosticSignal.tone}>
+              {diagnosticSignal.status} · {selectedClipDeviation.toFixed(0)}% of avg
+            </StatusPill>
           </div>
         </div>
 

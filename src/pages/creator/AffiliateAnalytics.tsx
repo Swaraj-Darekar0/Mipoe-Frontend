@@ -171,8 +171,8 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="font-bold text-ink text-sm truncate">{c.name}</p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                              <StatusPill tone={c.campaign_type === "saas_subscription" ? "creator" : "neutral"}>
-                                {c.campaign_type === "saas_subscription" ? "SaaS" : "Store"}
+                              <StatusPill tone="neutral">
+                                Store
                               </StatusPill>
                               <StatusPill
                                 tone={
@@ -224,8 +224,8 @@ const CreatorAffiliateAnalyticsPage: React.FC = () => {
                           <tr key={c.id} className="hover:bg-black/[0.02] transition-colors duration-150">
                             <td className="py-3.5 px-4 font-bold text-ink truncate max-w-[180px]">{c.name}</td>
                             <td className="py-3.5 px-4">
-                              <StatusPill tone={c.campaign_type === "saas_subscription" ? "creator" : "neutral"}>
-                                {c.campaign_type === "saas_subscription" ? "SaaS" : "Store"}
+                              <StatusPill tone="neutral">
+                                Store
                               </StatusPill>
                             </td>
                             <td className="py-3.5 px-4">

@@ -174,7 +174,7 @@ const CampaignView = () => {
 
       setCampaign(campaignData);
       setSubmittedClips(
-        processedClips.filter((c) => c.status === "in_review"),
+        processedClips.filter((c) => c.status === "pending" || c.status === "in_review"),
       );
       setAcceptedClips(processedClips.filter((c) => c.status === "accepted"));
       setRejectedClips(processedClips.filter((c) => c.status === "rejected"));
@@ -201,7 +201,7 @@ const CampaignView = () => {
         view_count: clip.view_count ?? 0,
       }));
       setSubmittedClips(
-        processedClips.filter((c) => c.status === "in_review"),
+        processedClips.filter((c) => c.status === "pending" || c.status === "in_review"),
       );
       setAcceptedClips(processedClips.filter((c) => c.status === "accepted"));
       setRejectedClips(processedClips.filter((c) => c.status === "rejected"));
@@ -239,10 +239,24 @@ const CampaignView = () => {
 
   const hasInstagram = creatorProfile?.instagram_verified && creatorProfile?.instagram_username;
   const followerCount = creatorProfile?.instagram_follower_count ?? 0;
-  
-  const qualifies = !campaign || campaign.campaign_type !== "influencer" || 
-    !campaign.follower_range || 
-    (!!hasInstagram && checkFollowerRangeMatch(followerCount, campaign.follower_range));
+  const isClippingCampaign = campaign?.campaign_type === "clipping";
+  const activeTrackProfile = isClippingCampaign
+    ? creatorProfile?.clipping_profile
+    : creatorProfile?.ugc_profile;
+  const minTrackLevel = campaign?.min_creator_level ?? 1;
+  const trackLevelOk =
+    !campaign ||
+    !activeTrackProfile ||
+    (!activeTrackProfile.banned &&
+      !activeTrackProfile.cooldown_active &&
+      activeTrackProfile.level >= minTrackLevel);
+
+  const qualifies =
+    (!campaign ||
+      campaign.campaign_type !== "influencer" ||
+      !campaign.follower_range ||
+      (!!hasInstagram && checkFollowerRangeMatch(followerCount, campaign.follower_range))) &&
+    trackLevelOk;
 
   const handleOpenSubmitDialog = () => {
     const userId = getUserId();
@@ -333,8 +347,8 @@ const CampaignView = () => {
       return (
         <div className="min-h-screen bg-canvas flex flex-col">
           <header className="h-16 border-b border-black/10 bg-white px-4 flex items-center justify-between">
-            <Link to="/" className="font-display text-2xl font-bold text-ink lowercase">
-              sellr<span className="text-cobalt">.</span>
+            <Link to="/" className="font-display text-2xl font-bold text-ink">
+              WeScroll<span className="text-cobalt">.</span>
             </Link>
           </header>
           <div className="flex-1 flex items-center justify-center px-4">
@@ -364,8 +378,8 @@ const CampaignView = () => {
       return (
         <div className="min-h-screen bg-canvas flex flex-col">
           <header className="h-16 border-b border-black/10 bg-white px-4 flex items-center justify-between">
-            <Link to="/" className="font-display text-2xl font-bold text-ink lowercase">
-              sellr<span className="text-cobalt">.</span>
+            <Link to="/" className="font-display text-2xl font-bold text-ink">
+              WeScroll<span className="text-cobalt">.</span>
             </Link>
           </header>
           <div className="flex-1 px-4">
@@ -609,15 +623,21 @@ const CampaignView = () => {
                           className={
                             clip.status === "accepted"
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-500/25 text-xs font-semibold shadow-none"
+                              : clip.is_qualified === false
+                              ? "bg-slate-100 text-slate border border-black/10 text-xs font-semibold shadow-none"
                               : "bg-amber-50 text-amber-800 border border-amber-500/25 text-xs font-semibold shadow-none"
                           }
                         >
                           {clip.status === "accepted" ? (
                             <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-600" />
                           ) : (
-                            <Clock className="h-3 w-3 mr-1 text-amber-600" />
+                            <Clock className={`h-3 w-3 mr-1 ${clip.is_qualified === false ? "text-slate" : "text-amber-600"}`} />
                           )}
-                          {clip.status === "accepted" ? "Accepted" : "In Review"}
+                          {clip.status === "accepted"
+                            ? "Accepted"
+                            : clip.is_qualified === false
+                            ? "Waiting · Qualifying"
+                            : "In Review"}
                         </Badge>
                         <Button
                           variant="ghost"
@@ -714,11 +734,17 @@ const CampaignView = () => {
                 ) : !qualifies && (
                   <div className="space-y-1.5 text-center">
                     <p className="text-[11px] text-rose-700 leading-normal">
-                      {!hasInstagram 
-                        ? "Requires verified Instagram profile connection." 
+                      {!trackLevelOk && activeTrackProfile
+                        ? activeTrackProfile.banned
+                          ? `${isClippingCampaign ? "Clipping" : "UGC"} submissions suspended due to strikes.`
+                          : activeTrackProfile.cooldown_active
+                          ? `${isClippingCampaign ? "Clipping" : "UGC"} submissions are temporarily on cooldown.`
+                          : `Requires ${isClippingCampaign ? "Clipping" : "UGC"} Level ${minTrackLevel} (Your level: ${activeTrackProfile.level}).`
+                        : !hasInstagram
+                        ? "Requires verified Instagram profile connection."
                         : `Requires ${campaign.follower_range} followers (Your account: ${followerCount.toLocaleString()}).`}
                     </p>
-                    {!hasInstagram && (
+                    {!isClippingCampaign && !hasInstagram && (
                       <Link
                         to="/creator/profile"
                         className="group inline-flex items-center gap-1.5 min-h-[44px] px-2 font-helvetica text-xs font-semibold text-cobalt hover:underline"
@@ -746,10 +772,23 @@ const CampaignView = () => {
                     <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-0.5">
                       Payout Rate
                     </span>
-                    <span className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                      ₹{campaign.cpv}
-                    </span>
-                    <span className="font-mono text-[11px] text-emerald-700/80 ml-1">/ 1K views</span>
+                    {!isClippingCampaign && (campaign.base_payout ?? 0) > 0 ? (
+                      <>
+                        <span className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                          ₹{(campaign.base_payout ?? 1000).toLocaleString("en-IN")}
+                        </span>
+                        <span className="font-mono text-[11px] text-emerald-700/80 ml-1 block sm:inline">
+                          at 10K + ₹{campaign.cpv} / 1K
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                          ₹{campaign.cpv}
+                        </span>
+                        <span className="font-mono text-[11px] text-emerald-700/80 ml-1">/ 1K views</span>
+                      </>
+                    )}
                   </div>
                   <div className="text-right">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block mb-0.5">
@@ -852,9 +891,24 @@ const CampaignView = () => {
 
             <div className="bg-black/[0.03] border border-black/[0.06] rounded-xl p-3.5 space-y-1.5 text-xs text-slate">
               <p className="font-bold text-ink text-[11px] uppercase tracking-wider font-mono">Submission Checklist</p>
+              {activeTrackProfile && (
+                <p className="flex items-center gap-1.5 text-[11px]">
+                  <Clock className="w-3.5 h-3.5 text-cobalt shrink-0" />
+                  <span>
+                    {isClippingCampaign ? "Clipping" : "UGC"} Level {activeTrackProfile.level} ·{" "}
+                    {activeTrackProfile.daily_remaining} of {activeTrackProfile.daily_cap} daily slots left
+                  </span>
+                </p>
+              )}
+              {!isClippingCampaign && (
+                <p className="flex items-center gap-1.5 text-[11px]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Minimum organic spread ratio: {(((campaign.min_spread_ratio ?? 0.015) * 100)).toFixed(1)}%</span>
+                </p>
+              )}
               <p className="flex items-center gap-1.5 text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Includes required hashtag: {campaign.hashtag || "#sellr"}</span>
+                <span>Includes required hashtag: {campaign.hashtag || "#wescroll"}</span>
               </p>
               <p className="flex items-center gap-1.5 text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -915,8 +969,8 @@ const CampaignView = () => {
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                 <Link to="/" className="flex items-center gap-1 shrink-0 min-h-[44px]">
-                  <span className="font-display text-2xl font-bold tracking-tight text-ink lowercase">
-                    sellr<span className="text-cobalt">.</span>
+                  <span className="font-display text-2xl font-bold tracking-tight text-ink">
+                    WeScroll<span className="text-cobalt">.</span>
                   </span>
                 </Link>
                 <div className="h-4 w-px bg-black/10 shrink-0" />

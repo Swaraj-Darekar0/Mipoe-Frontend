@@ -2,16 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getPublicStore, PublicStoreData } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Package, 
-  Globe, 
   Clock, 
   ArrowUpRight, 
   ShoppingBag, 
   Share2, 
   Sparkles,
-  ArrowRight,
   User,
   Heart
 } from "lucide-react";
@@ -34,7 +31,6 @@ export default function PublicStore() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [storeData, setStoreData] = useState<PublicStoreData | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("");
 
   useEffect(() => {
     if (username) {
@@ -47,13 +43,6 @@ export default function PublicStore() {
     try {
       const data = await getPublicStore(user);
       setStoreData(data);
-      
-      // Determine initial active tab dynamically
-      if (data.promoted_products.length > 0) {
-        setActiveTab("products");
-      } else if (data.promoted_saas.length > 0) {
-        setActiveTab("saas");
-      }
     } catch (err: any) {
       toast({ title: "Storefront Not Found", description: err.message || "This creator storefront does not exist.", variant: "destructive" });
     } finally {
@@ -91,9 +80,8 @@ export default function PublicStore() {
     );
   }
 
-  const { creator, store, promoted_products, promoted_saas } = storeData;
+  const { creator, store, promoted_products } = storeData;
   const hasProducts = promoted_products.length > 0;
-  const hasSaaS = promoted_saas.length > 0;
 
   return (
     <div className="min-h-dvh bg-canvas text-ink overflow-x-hidden relative flex flex-col justify-between w-full">
@@ -152,7 +140,7 @@ export default function PublicStore() {
           </div>
 
           {/* Items Showcase */}
-          {!hasProducts && !hasSaaS ? (
+          {!hasProducts ? (
             <div className="text-center py-20 border border-dashed border-black/15 rounded-2xl bg-white">
               <ShoppingBag className="w-12 h-12 text-black/20 mx-auto mb-3" />
               <h3 className="font-display font-bold text-ink text-lg tracking-tight">Storefront Empty</h3>
@@ -160,52 +148,13 @@ export default function PublicStore() {
             </div>
           ) : (
             <div className="space-y-8">
-              {/* Conditional Tabs render if creator has both types */}
-              {hasProducts && hasSaaS ? (
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  <TabsList className="w-full max-w-xs sm:max-w-sm grid grid-cols-2 h-auto p-1 mb-6 sm:mb-8">
-                    <TabsTrigger 
-                      value="products" 
-                      className="rounded-lg px-3 sm:px-6 py-2 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold transition-colors duration-150"
-                    >
-                      <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      Products
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="saas" 
-                      className="rounded-lg px-3 sm:px-6 py-2 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold transition-colors duration-150"
-                    >
-                      <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="hidden sm:inline">SaaS Software</span>
-                      <span className="sm:hidden">SaaS</span>
-                    </TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="products" className="outline-none">
-                    {renderProductsGrid(promoted_products)}
-                  </TabsContent>
-
-                  <TabsContent value="saas" className="outline-none">
-                    {renderSaaSList(promoted_saas)}
-                  </TabsContent>
-                </Tabs>
-              ) : hasProducts ? (
-                <div>
-                  <h2 className="font-mono text-xs sm:text-sm font-bold text-ink mb-5 flex items-center gap-2 uppercase tracking-wider">
-                    <Package className="w-4 h-4 text-cobalt" />
-                    Featured Products
-                  </h2>
-                  {renderProductsGrid(promoted_products)}
-                </div>
-              ) : (
-                <div>
-                  <h2 className="font-mono text-xs sm:text-sm font-bold text-ink mb-5 flex items-center gap-2 uppercase tracking-wider">
-                    <Globe className="w-4 h-4 text-cobalt" />
-                    SaaS Recommendations
-                  </h2>
-                  {renderSaaSList(promoted_saas)}
-                </div>
-              )}
+              <div>
+                <h2 className="font-mono text-xs sm:text-sm font-bold text-ink mb-5 flex items-center gap-2 uppercase tracking-wider">
+                  <Package className="w-4 h-4 text-cobalt" />
+                  Featured Products
+                </h2>
+                {renderProductsGrid(promoted_products)}
+              </div>
             </div>
           )}
         </div>
@@ -214,8 +163,8 @@ export default function PublicStore() {
       {/* Footer */}
       <footer className="w-full border-t border-black/[0.08] py-8 bg-white mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 text-center space-y-2 text-xs text-slate">
-          <p className="font-display font-bold text-ink lowercase">
-            powered by sellr<span className="text-cobalt">.</span>
+          <p className="font-display font-bold text-ink">
+            powered by WeScroll<span className="text-cobalt">.</span>
           </p>
           <p className="flex items-center justify-center gap-1 font-helvetica text-steel">
             Made with <Heart className="w-3.5 h-3.5 text-creator-pink fill-creator-pink" /> for creators everywhere.
@@ -270,56 +219,6 @@ export default function PublicStore() {
                 >
                   <span>Buy Product</span>
                   <ArrowUpRight className="w-3.5 h-3.5 ml-1.5" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  function renderSaaSList(saasList: typeof promoted_saas) {
-    return (
-      <div className="space-y-5">
-        {saasList.map(item => (
-          <div 
-            key={item.affiliate_mapping_id}
-            className="bg-white border border-black/[0.08] p-5 sm:p-6 rounded-2xl hover:border-cobalt/35 flex flex-col md:flex-row justify-between gap-5 transition-colors duration-150 group"
-          >
-            {/* Banner block representing blog cover image */}
-            <div className="w-full md:w-[260px] lg:w-[300px] aspect-[16/9] md:aspect-[16/10] rounded-xl overflow-hidden bg-well border border-black/[0.06] relative shrink-0">
-              {item.custom_banner_url || item.campaign_image_url ? (
-                <img 
-                  src={item.custom_banner_url || item.campaign_image_url || ""} 
-                  alt={item.campaign_name} 
-                  className="w-full h-full object-cover" 
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-black/20">
-                  <Globe className="w-8 h-8" />
-                </div>
-              )}
-            </div>
-
-            <div className="flex-grow flex flex-col justify-between gap-4 min-w-0">
-              <div className="space-y-2">
-                <h3 className="font-display text-lg sm:text-xl font-bold text-ink tracking-tight group-hover:text-cobalt transition-colors duration-150">
-                  {item.campaign_name}
-                </h3>
-                <p className="font-helvetica text-xs sm:text-sm text-slate leading-relaxed">
-                  {item.custom_description || item.campaign_description || "No review content provided."}
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <Button
-                  variant="creator"
-                  onClick={() => window.open(getAffiliateRedirectUrl(item.affiliate_code), "_blank")}
-                  className="text-xs px-5 min-h-[44px]"
-                >
-                  <span>Learn More</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                 </Button>
               </div>
             </div>

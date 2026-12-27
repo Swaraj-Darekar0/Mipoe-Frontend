@@ -23,7 +23,7 @@ export const preloadPublicRoutes = () => {
     for (const src of [
       "/character_asset.webp",
       "/brand_mascot_traditional.webp",
-      "/brand_mascot_sellr.webp",
+      "/brand_mascot_wescroll.webp",
     ]) {
       const img = new Image();
       img.src = src;

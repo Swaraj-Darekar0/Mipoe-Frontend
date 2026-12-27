@@ -2,21 +2,26 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import CreatorLayout from "@/layouts/CreatorLayout";
 import { 
+  getCreatorAffiliateCampaignById,
   getCreatorAffiliateCampaigns, 
   getCreatorConversions, 
   joinAffiliateCampaign,
+  getCreatorAffiliateDemos,
+  submitAffiliateDemo,
+  fetchCreatorProfile,
+  AffiliateDemoClip,
+  AffiliateProfile,
   CreatorAffiliateCampaign,
   getUserId,
   checkAuthStatus
 } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   ArrowLeft, 
   Clock, 
   Coins, 
-  Copy, 
-  Check, 
   Sparkles, 
   Target, 
   Award, 
@@ -30,6 +35,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { MetricCell, StatusPill } from "@/components/ui/PortalPrimitives";
+import { CopyIcon } from "@/components/ui/morphing-icons";
 
 const AffiliateCampaignView: React.FC = () => {
   const { campaign_id } = useParams();
@@ -40,6 +46,10 @@ const AffiliateCampaignView: React.FC = () => {
   const [userId, setUserId] = useState<string | null>(() => getUserId());
   const [campaign, setCampaign] = useState<CreatorAffiliateCampaign | null>(null);
   const [conversions, setConversions] = useState<any[]>([]);
+  const [demos, setDemos] = useState<AffiliateDemoClip[]>([]);
+  const [affiliateProfile, setAffiliateProfile] = useState<AffiliateProfile | null>(null);
+  const [demoUrl, setDemoUrl] = useState("");
+  const [submittingDemo, setSubmittingDemo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -72,13 +82,18 @@ const AffiliateCampaignView: React.FC = () => {
     try {
       setLoading(true);
       const currentUserId = getUserId();
-      const [allCamps, allConversions] = await Promise.all([
-        getCreatorAffiliateCampaigns(),
-        currentUserId ? getCreatorConversions().catch(() => []) : Promise.resolve([])
+      const numericId = Number(campaign_id);
+      const [directCamp, allConversions, demoRows, profData] = await Promise.all([
+        getCreatorAffiliateCampaignById(numericId).catch(async () => {
+          const allCamps = await getCreatorAffiliateCampaigns();
+          return allCamps.find((c) => c.id === numericId) || null;
+        }),
+        currentUserId ? getCreatorConversions().catch(() => []) : Promise.resolve([]),
+        currentUserId ? getCreatorAffiliateDemos(numericId).catch(() => []) : Promise.resolve([]),
+        currentUserId ? fetchCreatorProfile().catch(() => null) : Promise.resolve(null),
       ]);
 
-      const selectedCamp = allCamps.find(c => c.id === Number(campaign_id));
-      if (!selectedCamp) {
+      if (!directCamp) {
         toast({
           title: "Error",
           description: "Affiliate campaign not found.",
@@ -88,9 +103,11 @@ const AffiliateCampaignView: React.FC = () => {
         return;
       }
 
-      setCampaign(selectedCamp);
+      setCampaign(directCamp);
+      setDemos(demoRows);
+      if (profData?.affiliate_profile) setAffiliateProfile(profData.affiliate_profile);
       const campaignConversions = allConversions.filter(
-        (conv: any) => conv.campaign_id === Number(campaign_id)
+        (conv: any) => conv.campaign_id === numericId
       );
       setConversions(campaignConversions);
     } catch (err: any) {
@@ -139,7 +156,13 @@ const AffiliateCampaignView: React.FC = () => {
   useEffect(() => {
     if (searchParams.get("join") === "true") {
       const currentUserId = getUserId();
-      if (currentUserId && campaign && campaign.application_status !== "active" && campaign.application_status !== "applied") {
+      if (
+        currentUserId &&
+        campaign &&
+        campaign.application_status !== "active" &&
+        campaign.application_status !== "applied" &&
+        campaign.application_status !== "rejected"
+      ) {
         handleJoin();
       }
     }
@@ -158,6 +181,30 @@ const AffiliateCampaignView: React.FC = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleSubmitDemo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!campaign || !demoUrl.trim()) return;
+    setSubmittingDemo(true);
+    try {
+      await submitAffiliateDemo(campaign.id, demoUrl.trim());
+      setDemoUrl("");
+      toast({
+        title: "Product Demo Submitted",
+        description: `Enters Admin triage automatically once it crosses ${(campaign.min_views_threshold ?? 2500).toLocaleString()} views.`,
+        className: "bg-emerald-600 border-emerald-500 text-white",
+      });
+      await loadCampaignData();
+    } catch (err: unknown) {
+      toast({
+        title: "Submission Blocked",
+        description: err instanceof Error ? err.message : "Could not submit demo reel.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmittingDemo(false);
+    }
+  };
+
   if (loading) {
     const spinner = (
       <div className="flex flex-col items-center justify-center h-[60vh] text-slate">
@@ -169,8 +216,8 @@ const AffiliateCampaignView: React.FC = () => {
       return (
         <div className="min-h-screen bg-canvas flex flex-col">
           <header className="h-16 border-b border-black/10 bg-white px-4 flex items-center justify-between">
-            <Link to="/" className="font-display text-2xl font-bold tracking-tight text-ink lowercase">
-              sellr<span className="text-cobalt">.</span>
+            <Link to="/" className="font-display text-2xl font-bold tracking-tight text-ink">
+              WeScroll<span className="text-cobalt">.</span>
             </Link>
           </header>
           <div className="flex-1 flex items-center justify-center">
@@ -188,7 +235,6 @@ const AffiliateCampaignView: React.FC = () => {
 
   if (!campaign) return null;
 
-  const isSaas = campaign.campaign_type === "saas_subscription";
   const totalEarnings = conversions.reduce((sum, c) => sum + c.commission_amount, 0);
   const totalSales = conversions.length;
   const daysLeft = Math.ceil(
@@ -231,8 +277,8 @@ const AffiliateCampaignView: React.FC = () => {
           <div className="space-y-5 flex-1 w-full min-w-0">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <StatusPill tone={isSaas ? "creator" : "neutral"}>
-                  {isSaas ? "SaaS Subscription" : "Product Store"}
+                <StatusPill tone="neutral">
+                  Product Store
                 </StatusPill>
                 {campaign.application_status === "active" ? (
                   <StatusPill tone="success" showDot>Active Partner</StatusPill>
@@ -277,17 +323,8 @@ const AffiliateCampaignView: React.FC = () => {
                       copied ? "bg-emerald-600 hover:bg-emerald-600 text-white" : ""
                     }`}
                   >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 mr-1.5" />
-                        Copied Link
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 mr-1.5" />
-                        Copy Link
-                      </>
-                    )}
+                    <CopyIcon copied={copied} size={16} strokeWidth={1.8} className="mr-1.5" />
+                    {copied ? "Copied Link" : "Copy Link"}
                   </Button>
                 </>
               ) : campaign.application_status === "applied" ? (
@@ -375,55 +412,121 @@ const AffiliateCampaignView: React.FC = () => {
               Commission Breakdown
             </h3>
             
-            {isSaas && campaign.commission_schedule ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {Object.keys(campaign.commission_schedule).map(interval => {
-                    const data = campaign.commission_schedule[interval];
-                    const valStr = data.type === "percentage" ? `${data.value}%` : `₹${data.value}`;
-                    return (
-                      <div key={interval} className="bg-well p-4 border border-black/[0.06] rounded-2xl">
-                        <span className="text-[10px] font-mono text-steel font-bold block uppercase tracking-widest">{interval} Plan</span>
-                        <span className="font-mono font-bold tabular-nums text-lg text-emerald-600 block mt-1">{valStr}</span>
-                        <span className="font-helvetica text-[11px] text-slate block mt-0.5">commission per checkout</span>
-                      </div>
-                    );
-                  })}
+            <div className="bg-well p-4 border border-black/[0.06] rounded-2xl space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-helvetica text-xs text-slate font-medium block">
+                    Verified sale commission ({campaign.rto_hold_days ?? 7}-day RTO escrow hold)
+                  </span>
+                  <span className="font-mono text-xl font-bold tabular-nums text-emerald-600 block mt-1">
+                    {campaign.commission_type === "percentage" 
+                      ? `${campaign.commission_value}% of sale value` 
+                      : `₹${campaign.commission_value} fixed per sale`}
+                  </span>
                 </div>
-                {campaign.recurring_commission ? (
-                  <div className="p-4 bg-cobalt/[0.06] border border-cobalt/20 rounded-2xl flex gap-3">
-                    <Info className="w-5 h-5 text-cobalt shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-helvetica text-xs font-bold text-ink block">Recurring Commission Enabled</span>
-                      <span className="font-helvetica text-[11px] text-slate block mt-1">
-                        You receive commissions on each subscription renewal
-                        {campaign.recurring_commission_limit ? ` (capped at ${campaign.recurring_commission_limit} renewals).` : "."}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-4 bg-well border border-black/[0.06] rounded-2xl flex gap-3">
-                    <Info className="w-5 h-5 text-steel shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-helvetica text-xs font-bold text-ink block">One-time Commission Model</span>
-                      <span className="font-helvetica text-[11px] text-slate block mt-1">Commissions are earned on the initial customer checkout.</span>
-                    </div>
-                  </div>
+                <div className="sm:text-right">
+                  <span className="font-helvetica text-xs text-slate font-medium block">
+                    Demo Honorarium ({(campaign.min_views_threshold ?? 2500).toLocaleString()}+ views)
+                  </span>
+                  <span className="font-mono text-base font-bold tabular-nums text-ink block mt-1">
+                    ₹{(campaign.base_payout ?? 1000).toLocaleString()} base
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Product Demo Reels Card */}
+          {campaign.application_status === "active" && (
+            <div className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display font-bold text-ink text-base">
+                    Product Demo Reels
+                  </h3>
+                  <p className="font-helvetica text-xs text-slate">
+                    Demos posted within ±24h unlock ₹{(campaign.base_payout ?? 1000).toLocaleString()} after {(campaign.min_views_threshold ?? 2500).toLocaleString()} views & Admin check.
+                  </p>
+                </div>
+                {affiliateProfile && (
+                  <span className="font-mono text-[11px] font-semibold text-slate bg-well px-2.5 py-1 rounded-full border border-black/[0.06]">
+                    L{affiliateProfile.level} · {affiliateProfile.daily_remaining}/{affiliateProfile.daily_cap} today
+                  </span>
                 )}
               </div>
-            ) : (
-              <div className="bg-well p-4 border border-black/[0.06] rounded-2xl">
-                <span className="font-helvetica text-xs text-slate font-medium block">
-                  Flat rate payout per successful referral conversion:
-                </span>
-                <span className="font-mono text-xl font-bold tabular-nums text-emerald-600 block mt-1.5">
-                  {campaign.commission_type === "percentage" 
-                    ? `${campaign.commission_value}% of product sale value` 
-                    : `₹${campaign.commission_value} fixed per sale`}
-                </span>
-              </div>
-            )}
-          </div>
+
+              <form onSubmit={handleSubmitDemo} className="flex flex-col sm:flex-row gap-2.5">
+                <Input
+                  type="url"
+                  placeholder="https://www.instagram.com/reel/..."
+                  value={demoUrl}
+                  onChange={(e) => setDemoUrl(e.target.value)}
+                  disabled={submittingDemo || Boolean(affiliateProfile?.banned || affiliateProfile?.cooldown_active)}
+                  required
+                  className="flex-1"
+                />
+                <Button
+                  type="submit"
+                  variant="creator"
+                  disabled={submittingDemo || Boolean(affiliateProfile?.banned || affiliateProfile?.cooldown_active)}
+                  className="min-h-[40px] shrink-0"
+                >
+                  {submittingDemo ? "Submitting..." : "Submit Demo Reel"}
+                </Button>
+              </form>
+
+              {demos.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {demos.map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-well border border-black/[0.06] text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <a
+                          href={d.clip_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-cobalt hover:underline truncate block"
+                        >
+                          {d.clip_url}
+                        </a>
+                        <span className="font-mono text-[11px] text-slate block mt-0.5 tabular-nums">
+                          {d.view_count.toLocaleString()} / {(d.min_views_threshold ?? 2500).toLocaleString()} views · R_spread {(d.spread_ratio * 100).toFixed(2)}%
+                        </span>
+                        {d.feedback && (
+                          <span className="font-helvetica text-[11px] text-rose-700 block mt-0.5">{d.feedback}</span>
+                        )}
+                      </div>
+                      <StatusPill
+                        tone={
+                          d.status === "accepted"
+                            ? "success"
+                            : d.status === "rejected"
+                            ? "danger"
+                            : d.is_qualified
+                            ? "warning"
+                            : "neutral"
+                        }
+                      >
+                        {d.status === "accepted"
+                          ? d.base_payout_paid
+                            ? `Approved · ₹${d.base_payout_amount}`
+                            : "Approved"
+                          : d.status === "rejected"
+                          ? d.rejection_type === "hard"
+                            ? "Hard Strike"
+                            : "Soft Reject"
+                          : d.is_qualified
+                          ? "In Admin Queue"
+                          : "Qualifying (<2.5K)"}
+                      </StatusPill>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Referral Transactions Table */}
           <div className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
@@ -452,8 +555,28 @@ const AffiliateCampaignView: React.FC = () => {
                       </div>
                       <div className="flex items-center justify-between pt-2 border-t border-black/5 text-xs">
                         <span className="font-mono text-slate">Order: ₹{conv.order_amount}</span>
-                        <StatusPill tone={conv.status === "completed" ? "success" : conv.status === "insufficient_budget" ? "warning" : "neutral"}>
-                          {conv.status === "completed" ? "Paid" : conv.status === "insufficient_budget" ? "Pending Funds" : conv.status}
+                        <StatusPill
+                          tone={
+                            conv.status === "completed"
+                              ? "success"
+                              : conv.status === "pending_rto_hold" || conv.status === "insufficient_budget"
+                              ? "warning"
+                              : conv.status === "fraud_self_purchase" || conv.status === "rto_cancelled"
+                              ? "danger"
+                              : "neutral"
+                          }
+                        >
+                          {conv.status === "completed"
+                            ? "Cleared"
+                            : conv.status === "pending_rto_hold"
+                            ? `RTO Hold${conv.release_at ? ` · ${new Date(conv.release_at).toLocaleDateString()}` : ""}`
+                            : conv.status === "rto_cancelled"
+                            ? "RTO Cancelled"
+                            : conv.status === "fraud_self_purchase"
+                            ? "Blocked · Self-Order"
+                            : conv.status === "insufficient_budget"
+                            ? "Pending Funds"
+                            : conv.status}
                         </StatusPill>
                       </div>
                     </div>
@@ -481,8 +604,28 @@ const AffiliateCampaignView: React.FC = () => {
                           <td className="py-3 px-4 font-mono font-bold tabular-nums text-emerald-600">+₹{conv.commission_amount}</td>
                           <td className="py-3 px-4 font-mono text-steel">{new Date(conv.created_at || conv.timestamp).toLocaleDateString()}</td>
                           <td className="py-3 px-4">
-                            <StatusPill tone={conv.status === "completed" ? "success" : conv.status === "insufficient_budget" ? "warning" : "neutral"}>
-                              {conv.status === "completed" ? "Paid" : conv.status === "insufficient_budget" ? "Pending Funds" : conv.status}
+                            <StatusPill
+                              tone={
+                                conv.status === "completed"
+                                  ? "success"
+                                  : conv.status === "pending_rto_hold" || conv.status === "insufficient_budget"
+                                  ? "warning"
+                                  : conv.status === "fraud_self_purchase" || conv.status === "rto_cancelled"
+                                  ? "danger"
+                                  : "neutral"
+                              }
+                            >
+                              {conv.status === "completed"
+                                ? "Cleared"
+                                : conv.status === "pending_rto_hold"
+                                ? `RTO Hold${conv.release_at ? ` · ${new Date(conv.release_at).toLocaleDateString()}` : ""}`
+                                : conv.status === "rto_cancelled"
+                                ? "RTO Cancelled"
+                                : conv.status === "fraud_self_purchase"
+                                ? "Blocked · Self-Order"
+                                : conv.status === "insufficient_budget"
+                                ? "Pending Funds"
+                                : conv.status}
                             </StatusPill>
                           </td>
                         </tr>
@@ -555,8 +698,8 @@ const AffiliateCampaignView: React.FC = () => {
         <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-              <Link to="/" className="font-display text-2xl font-bold tracking-tight text-ink lowercase shrink-0">
-                sellr<span className="text-cobalt">.</span>
+              <Link to="/" className="font-display text-2xl font-bold tracking-tight text-ink shrink-0">
+                WeScroll<span className="text-cobalt">.</span>
               </Link>
               <div className="h-4 w-px bg-black/10 shrink-0" />
               <button

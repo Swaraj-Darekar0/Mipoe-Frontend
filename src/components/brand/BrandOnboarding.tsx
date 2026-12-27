@@ -156,11 +156,6 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
       setSubmittingProfile(false);
       return;
     }
-    if (category === "SaaS Based" && (!websiteUrl || !websiteUrl.trim())) {
-      setProfileError("Website URL is required for SaaS Based brands.");
-      setSubmittingProfile(false);
-      return;
-    }
 
     try {
       let finalLogoUrl = logoUrl;
@@ -399,7 +394,7 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
             <form onSubmit={handleProfileSetupSubmit} className="space-y-5">
               <div>
                 <label className="block text-xs font-semibold text-ink mb-2.5">Business Category</label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     {
                       id: "Personal Agency",
@@ -414,13 +409,6 @@ export const BrandOnboarding: React.FC<BrandOnboardingProps> = ({ profile, onPro
                       benefits: ["Clipping", "Influencer UGC", "Affiliate"],
                       description: "Best for e-commerce and physical product brands.",
                       badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    },
-                    {
-                      id: "SaaS Based",
-                      title: "SaaS Based",
-                      benefits: ["Clipping", "Influencer UGC", "Affiliate"],
-                      description: "Best for software platforms and subscription tools.",
-                      badgeColor: "bg-brand-blue/10 text-brand-blue border-brand-blue/25"
                     }
                   ].map((opt) => {
                     const isSelected = category === opt.id;

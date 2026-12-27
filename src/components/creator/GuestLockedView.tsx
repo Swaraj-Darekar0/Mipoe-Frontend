@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon, LockIcon, Shield01Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Shield01Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
+import { LockIcon } from "@/components/ui/morphing-icons";
 import { useNavigate } from "react-router-dom";
 
 interface GuestLockedViewProps {
@@ -20,6 +21,7 @@ export const GuestLockedView: React.FC<GuestLockedViewProps> = ({
   icon = <HugeiconsIcon icon={Wallet01Icon} size={26} strokeWidth={1.8} className="text-ink" aria-hidden="true" />,
 }) => {
   const navigate = useNavigate();
+  const [isCtaHovered, setIsCtaHovered] = useState(false);
 
   const handleSignIn = () => {
     navigate(`/login?role=creator&redirect=${encodeURIComponent(returnUrl)}`);
@@ -31,7 +33,7 @@ export const GuestLockedView: React.FC<GuestLockedViewProps> = ({
         <div className="rounded-2xl bg-white text-ink border border-black/[0.06] p-6 sm:p-8 text-center">
           <div className="relative mx-auto size-14 rounded-2xl bg-creator-pink/25 border border-creator-pink/40 flex items-center justify-center mb-5">
             <div className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-obsidian text-white border-2 border-white flex items-center justify-center">
-              <HugeiconsIcon icon={LockIcon} size={10} strokeWidth={2.2} aria-hidden="true" />
+              <LockIcon unlocked={isCtaHovered} size={11} strokeWidth={2.2} />
             </div>
             {icon}
           </div>
@@ -48,6 +50,8 @@ export const GuestLockedView: React.FC<GuestLockedViewProps> = ({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
             <Button
               onClick={handleSignIn}
+              onMouseEnter={() => setIsCtaHovered(true)}
+              onMouseLeave={() => setIsCtaHovered(false)}
               variant="creator"
               className="group w-full sm:w-auto font-display text-[13px] font-bold px-6 min-h-[44px] rounded-xl flex items-center justify-center gap-2"
             >

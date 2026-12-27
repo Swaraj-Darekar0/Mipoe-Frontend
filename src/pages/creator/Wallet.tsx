@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,19 +18,18 @@ import {
   verifyPan,
   revertFailedWithdrawal,
   getCreatorVirtualAccount,
+  fetchCreatorProfile,
   getUserId,
   VirtualAccountResponse
 } from '@/lib/api';
-import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, Copy, ShieldCheck, FileText, Percent, Lock, ExternalLink, ArrowRight } from 'lucide-react';
+import { Loader2, Wallet, Send, Edit2, CheckCircle2, AlertCircle, RotateCcw, ShieldCheck, FileText, Percent, Lock, ExternalLink, ArrowRight } from 'lucide-react';
+import { CopyIcon } from '@/components/ui/morphing-icons';
+import { useReceipt } from '@/components/ui/copy-check';
 import { PortalPageHeader, ConfirmDialog } from '@/components/ui/PortalPrimitives';
 
 import {
-  CreditCard,
-  CreditCardFlipper,
-  CreditCardFront,
-  CreditCardBack,
-  CreditCardChip,
-  CreditCardName,
+  PaymentCard,
+  generateCreatorCardNumber,
 } from '@/components/creator/creditCard';
 
 import CreatorLayout from '@/layouts/CreatorLayout';
@@ -109,8 +108,11 @@ export default function CreatorWallet() {
     setSearchParams(next, { replace: true });
   };
 
+  const [copiedWallet, showCopiedWallet] = useReceipt();
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
+    showCopiedWallet();
     toast({
       title: 'Copied!',
       description: `${label} copied to clipboard`,
@@ -125,16 +127,20 @@ export default function CreatorWallet() {
     try {
       if (isInitialLoad) setLoading(true);
       
-      const [balanceRes, payoutRes, historyRes, vaRes] = await Promise.all([
+      const [balanceRes, payoutRes, historyRes, vaRes, profileRes] = await Promise.all([
         getWalletBalance(),
         getPayoutDetails(),
         getWithdrawalHistory(undefined, 10),
-        getCreatorVirtualAccount().catch(() => null)
+        getCreatorVirtualAccount().catch(() => null),
+        fetchCreatorProfile().catch(() => null)
       ]);
       
       setWalletBalance(balanceRes.balance);
       if (vaRes) {
         setVirtualAccount(vaRes);
+      }
+      if (profileRes?.username) {
+        setCreatorDisplayName(profileRes.username);
       }
 
       // Only update state if data has actually changed to prevent unnecessary re-renders
@@ -192,16 +198,15 @@ export default function CreatorWallet() {
   }, [withdrawalHistory]); // Dependency on withdrawalHistory to re-evaluate polling
 
   useEffect(() => {
-    if (payoutDetails.account_holder_name) {
-      setCreatorDisplayName(payoutDetails.account_holder_name);
-      return;
-    }
-    if (typeof window !== 'undefined') {
-      const storedName = localStorage.getItem('creator_name');
-      if (storedName) {
-        setCreatorDisplayName(storedName);
+    setCreatorDisplayName((prev) => {
+      if (prev && prev !== 'Creator') return prev;
+      if (payoutDetails.account_holder_name) return payoutDetails.account_holder_name;
+      if (typeof window !== 'undefined') {
+        const storedName = localStorage.getItem('creator_name');
+        if (storedName) return storedName;
       }
-    }
+      return prev;
+    });
   }, [payoutDetails.account_holder_name]);
 
   const maskAccountNumber = (account?: string | null) => {
@@ -468,6 +473,10 @@ export default function CreatorWallet() {
   const tdsAmount = parsedAmount * tdsRate;
   const netPayoutAmount = Math.max(0, parsedAmount - tdsAmount);
   const failedWithdrawals = withdrawalHistory.filter((w) => w.status === 'failed');
+  const creatorCardNumber = useMemo(
+    () => generateCreatorCardNumber(getUserId() || creatorDisplayName),
+    [creatorDisplayName]
+  );
 
   return (
     <CreatorLayout>
@@ -482,87 +491,25 @@ export default function CreatorWallet() {
 
         {/* Top Section: Interactive Creator Card */}
         <div className="w-full flex flex-col items-center pt-1">
-          <CreditCard className="w-full max-w-[380px] sm:max-w-[400px] mx-auto aspect-[8560/5398]">
-            <CreditCardFlipper
-              className="relative rounded-2xl h-full w-full"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <CreditCardFront
-                safeArea={18}
-                className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
-              >
-                <div className="flex h-full flex-col justify-between relative z-10">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-1.5 font-display font-bold tracking-[0.25em] text-sm text-ink lowercase">
-                      <span>sellr</span>
-                      <span className="size-1.5 rounded-full bg-cobalt inline-block" />
-                    </div>
-                    <span className="bg-creator-pink/25 px-2.5 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-widest text-ink-deep border border-creator-pink/50">
-                      CREATOR CARD
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3 my-auto">
-                    <CreditCardChip className="relative top-auto left-auto translate-y-0 w-10 h-7" />
-                    <svg className="w-5 h-5 text-steel rotate-90 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <path d="M12 2a10 10 0 0 1 10 10" />
-                      <path d="M12 6a6 6 0 0 1 6 6" />
-                      <path d="M12 10a2 2 0 0 1 2 2" />
-                    </svg>
-                  </div>
-
-                  <div className="flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-mono uppercase tracking-widest text-steel mb-0.5">Cardholder</p>
-                      <CreditCardName className="text-base sm:text-lg font-bold tracking-wide text-ink truncate">
-                        {creatorDisplayName}
-                      </CreditCardName>
-                    </div>
-                    <span className="bg-ink text-white font-mono text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
-                      ₹{walletBalance.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              </CreditCardFront>
-
-              <CreditCardBack
-                safeArea={0}
-                className="h-full w-full rounded-2xl overflow-hidden bg-gradient-to-br from-white via-[#f7f7fa] to-[#ebebf0] text-ink border border-black/15 shadow-[0_12px_32px_-8px_rgba(14,14,17,0.08)]"
-              >
-                <div className="flex h-full flex-col justify-between relative z-10">
-                  <div className="h-9 w-full bg-black/[0.08] border-y border-black/10 mt-3 sm:mt-4" />
-
-                  <div className="px-5 text-center my-auto">
-                    <p className="text-[10px] uppercase font-mono tracking-[0.2em] text-cobalt font-bold">Available Balance</p>
-                    <p className="text-2xl sm:text-3xl font-mono font-bold tabular-nums tracking-tight text-ink mt-0.5">
-                      ₹{walletBalance.toFixed(2)}
-                    </p>
-                  </div>
-
-                  <div className="px-4 pb-3.5 sm:pb-4">
-                    <div className="bg-white/80 border border-black/10 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                      {payoutDetails.payout_method === 'upi' && payoutDetails.upi_id ? (
-                        <>
-                          <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">UPI Dest</span>
-                          <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[180px]">{payoutDetails.upi_id}</span>
-                        </>
-                      ) : payoutDetails.payout_method === 'bank' && payoutDetails.bank_account ? (
-                        <>
-                          <span className="text-[10px] font-mono uppercase tracking-widest text-steel shrink-0">Bank Dest</span>
-                          <span className="font-mono font-semibold text-ink text-[11px] truncate max-w-[180px]">{maskAccountNumber(payoutDetails.bank_account)} ({payoutDetails.ifsc || 'NEFT'})</span>
-                        </>
-                      ) : (
-                        <span className="text-[11px] text-slate text-center w-full">Tap Payout Details below to link method</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </CreditCardBack>
-            </CreditCardFlipper>
-          </CreditCard>
-          <p className="text-center text-[11px] font-mono text-steel mt-2">
-            Tap card to flip &bull; Active Rail: <span className="text-ink font-semibold">{payoutMethodLabel}</span>
-          </p>
+          <PaymentCard
+            number={creatorCardNumber}
+            name={creatorDisplayName}
+            expiry="∞"
+            provider="visa"
+            brandName="WeScroll"
+            tiltLimit={12}
+            glare={true}
+            className="mx-auto"
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-steel">
+            <span className="bg-ink text-white font-bold px-2.5 py-0.5 rounded-md">
+              Balance: ₹{walletBalance.toFixed(2)}
+            </span>
+            <span>&bull;</span>
+            <span>
+              Active Rail: <span className="text-ink font-semibold">{payoutMethodLabel}</span>
+            </span>
+          </div>
         </div>
 
         {/* Sticky Switch Section: Withdraw Funds | Payout Details */}
@@ -995,7 +942,7 @@ export default function CreatorWallet() {
                         onClick={() => copyToClipboard(virtualAccount.account_number, 'Smart Account Address')}
                         title="Copy address"
                       >
-                        <Copy className="h-3.5 w-3.5" />
+                        <CopyIcon copied={copiedWallet} size={14} strokeWidth={1.8} className={copiedWallet ? 'text-emerald-600' : undefined} />
                       </Button>
                       {virtualAccount.account_number.startsWith('0x') && (
                         <a
@@ -1101,7 +1048,7 @@ export default function CreatorWallet() {
                   <div>
                     <strong className="text-ink text-xs">Quarterly Form 26Q Statutory Fulfillment:</strong>
                     <p className="text-[11px] text-slate mt-0.5 leading-relaxed">
-                      Under Section 194S of the Indian Income Tax Act, sellr files quarterly Form 26Q returns with the Income Tax Department. Providing your PAN ensures all deducted TDS reflects directly in your official Annual Information Statement (AIS) / Form 26AS for tax refund/credit.
+                      Under Section 194S of the Indian Income Tax Act, WeScroll files quarterly Form 26Q returns with the Income Tax Department. Providing your PAN ensures all deducted TDS reflects directly in your official Annual Information Statement (AIS) / Form 26AS for tax refund/credit.
                     </p>
                   </div>
                 </div>
@@ -1170,7 +1117,7 @@ export default function CreatorWallet() {
           open={confirmRevertId !== null}
           onOpenChange={(open) => !open && setConfirmRevertId(null)}
           title="Revert Failed Withdrawal?"
-          description="The requested withdrawal amount will be credited straight back to your sellr wallet balance."
+          description="The requested withdrawal amount will be credited straight back to your WeScroll wallet balance."
           confirmLabel="Revert to Wallet"
           variant="destructive"
           onConfirm={executeRevertWithdrawal}

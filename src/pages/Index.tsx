@@ -15,14 +15,11 @@ const Index: React.FC<IndexProps> = ({ initialPersona }) => {
 
   useEffect(() => {
     const checkUserSession = async () => {
-      let role = getRole();
-      let userId = getUserId();
+      const session = await checkAuthStatus(3500);
+      let role = session.authenticated ? session.role : null;
 
-      if (!role || !userId) {
-        const session = await checkAuthStatus();
-        if (session.authenticated && session.role) {
-          role = session.role;
-        }
+      if (!session.reachable && getUserId()) {
+        role = getRole();
       }
 
       if (role === "creator") {

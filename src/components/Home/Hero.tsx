@@ -28,7 +28,7 @@ const Hero: React.FC = () => {
       <div className="absolute inset-0 z-20 flex flex-col justify-center items-center w-full h-full px-4 pointer-events-none">
         
         <h1 className="font-display font-black text-[31vw] sm:text-[25vw] md:text-[20vw] leading-none tracking-tight text-center uppercase scale-y-110 -translate-y-5 text-white drop-shadow-[0_14px_40px_rgba(0,0,0,0.55)] selection:bg-primary selection:text-white">
-          MIPOE
+          WESCROLL
         </h1>
 
         <div className="mt-7 md:mt-10 text-center pointer-events-auto">

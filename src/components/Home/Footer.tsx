@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
           <div className="flex items-center gap-2 mb-4">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span className="font-mono text-[11px] uppercase tracking-[2px] text-white/60">
-              sellr. • Performance Creator Commerce
+              WeScroll. • Performance Creator Commerce
             </span>
           </div>
 
@@ -67,9 +67,9 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-base font-bold text-white tracking-tight font-display">sellr.</span>
+              <span className="text-base font-bold text-white tracking-tight font-display">WeScroll.</span>
               <span className="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono text-emerald-400 font-bold">
-                SELLR PLATFORM
+                WESCROLL PLATFORM
               </span>
             </div>
             <p className="max-w-md leading-relaxed text-white/60">
@@ -104,7 +104,7 @@ const Footer: React.FC = () => {
             <Link className="min-h-[44px] inline-flex items-center text-white/60 hover:text-white transition-colors" to="/cookie-policy">
               Escrow Security
             </Link>
-            <span className="mt-4 text-white/40">© 2026 sellr. All rights reserved.</span>
+            <span className="mt-4 text-white/40">© 2026 WeScroll. All rights reserved.</span>
           </div>
         </div>
       </div>

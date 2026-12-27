@@ -17,7 +17,7 @@ import {
   Camera, 
   Sparkles 
 } from "lucide-react";
-import { fetchCreatorProfile, updateCreatorProfile, verifyInstagram, deleteAccount, getUserId, type CreatorProfile as ApiCreatorProfile } from "@/lib/api";
+import { fetchCreatorProfile, updateCreatorProfile, verifyInstagram, deleteAccount, getUserId, type AffiliateProfile, type ClippingProfile, type CreatorProfile as ApiCreatorProfile } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,6 +48,7 @@ const Profile = () => {
   const [selectedAvatar, setSelectedAvatar] = useState<string>(PRESET_AVATARS[0].url);
   const [selectedBanner, setSelectedBanner] = useState<string>(PRESET_BANNERS[0].url);
   const [isSavingAesthetic, setIsSavingAesthetic] = useState(false);
+  const [tierTrackTab, setTierTrackTab] = useState<"clipping" | "ugc" | "affiliate">("clipping");
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -498,6 +499,195 @@ const Profile = () => {
           </div>
         )}
 
+        {/* Minimal Creator Tiers (Clipping, UGC & Affiliate) */}
+        {(profile.clipping_profile || profile.ugc_profile || profile.affiliate_profile) && (() => {
+          const affTrack = profile.affiliate_profile;
+          const isAffiliate = tierTrackTab === "affiliate" && !!affTrack;
+          const isUgc = tierTrackTab === "ugc" && !!profile.ugc_profile;
+          const activeVideoTrack = isUgc ? profile.ugc_profile! : (profile.clipping_profile || profile.ugc_profile);
+          const currentTier: ClippingProfile | AffiliateProfile | undefined = isAffiliate ? affTrack : activeVideoTrack;
+          if (!currentTier) return null;
+
+          const formatCompact = (n: number) =>
+            n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : String(n);
+
+          const primaryDone = isAffiliate ? affTrack!.accepted_demos : activeVideoTrack!.accepted_clips;
+          const primaryReq = isAffiliate
+            ? affTrack!.next_level?.required_accepted_demos ?? 1
+            : activeVideoTrack!.next_level?.required_accepted_clips ?? 1;
+          const secondaryDone = isAffiliate ? affTrack!.cleared_sales : activeVideoTrack!.verified_views;
+          const secondaryReq = isAffiliate
+            ? affTrack!.next_level?.required_cleared_sales ?? 1
+            : activeVideoTrack!.next_level?.required_verified_views ?? 1;
+
+          const clipPct = currentTier.next_level
+            ? Math.min(Math.round((primaryDone / Math.max(primaryReq, 1)) * 100), 100)
+            : 100;
+          const viewPct = currentTier.next_level
+            ? Math.min(Math.round((secondaryDone / Math.max(secondaryReq, 1)) * 100), 100)
+            : 100;
+
+          return (
+            <Card id="creator-clipping-tier" className="border-black/[0.08]">
+              <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <CardTitle className="font-display text-base">Creator Tiers</CardTitle>
+                  <CardDescription className="text-xs text-slate">
+                    Daily capacity and milestone progress.
+                  </CardDescription>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-xl bg-well p-1 border border-black/[0.07]">
+                    {profile.clipping_profile && (
+                      <button
+                        type="button"
+                        onClick={() => setTierTrackTab("clipping")}
+                        className={`px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                          tierTrackTab === "clipping" ? "bg-white text-ink shadow-xs border border-black/10" : "text-slate hover:text-ink"
+                        }`}
+                      >
+                        Clipping
+                      </button>
+                    )}
+                    {profile.ugc_profile && (
+                      <button
+                        type="button"
+                        onClick={() => setTierTrackTab("ugc")}
+                        className={`px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                          tierTrackTab === "ugc" ? "bg-white text-ink shadow-xs border border-black/10" : "text-slate hover:text-ink"
+                        }`}
+                      >
+                        UGC
+                      </button>
+                    )}
+                    {profile.affiliate_profile && (
+                      <button
+                        type="button"
+                        onClick={() => setTierTrackTab("affiliate")}
+                        className={`px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                          tierTrackTab === "affiliate" ? "bg-white text-ink shadow-xs border border-black/10" : "text-slate hover:text-ink"
+                        }`}
+                      >
+                        Affiliate
+                      </button>
+                    )}
+                  </div>
+
+                  {currentTier.banned ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-rose-50 text-rose-700 border border-rose-500/25 shrink-0">
+                      Suspended · 3 Strikes
+                    </span>
+                  ) : currentTier.cooldown_active ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-500/25 shrink-0">
+                      Cooldown Active
+                    </span>
+                  ) : currentTier.inactivity_status === "dormant" ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-500/25 shrink-0">
+                      Dormant · {currentTier.days_until_reset ?? 7}d to {isAffiliate && currentTier.level >= 4 ? `Level ${currentTier.level - 1}` : "Level 1"}
+                    </span>
+                  ) : currentTier.inactivity_status === "reset" ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-rose-50 text-rose-700 border border-rose-500/25 shrink-0">
+                      Reset to Level 1
+                    </span>
+                  ) : currentTier.level > 1 ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-500/25 shrink-0">
+                      Active · {currentTier.days_until_dormant}d shield
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-well text-slate border border-black/[0.08] shrink-0">
+                      Active
+                    </span>
+                  )}
+                </div>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3.5">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block">
+                      {isAffiliate ? "Affiliate Level" : isUgc ? "UGC Level" : "Clipping Level"}
+                    </span>
+                    <span className="font-display text-xl font-bold text-ink tabular-nums mt-1 block">
+                      Level {currentTier.level} <span className="text-xs font-mono font-normal text-steel">/ {currentTier.max_level}</span>
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3.5">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block">
+                      {isAffiliate ? "Daily Demos" : "Daily Submissions"}
+                    </span>
+                    <span className="font-mono text-xl font-bold text-ink tabular-nums mt-1 block">
+                      {currentTier.daily_remaining} <span className="text-xs font-normal text-steel">/ {currentTier.daily_cap} left</span>
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl bg-well border border-black/[0.06] p-3.5">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-steel font-bold block">
+                      {isAffiliate ? "Cleared Sales / RTO" : isUgc ? "Min Spread Ratio" : "Per-Campaign Limit"}
+                    </span>
+                    <span className="font-mono text-xl font-bold text-ink tabular-nums mt-1 block">
+                      {isAffiliate
+                        ? `${affTrack!.cleared_sales} · ${(affTrack!.rto_rate * 100).toFixed(0)}% RTO`
+                        : isUgc
+                        ? `${(((activeVideoTrack!.min_spread_ratio ?? 0.015) * 100)).toFixed(1)}%`
+                        : activeVideoTrack!.per_campaign_cap
+                        ? `${activeVideoTrack!.per_campaign_cap} / day`
+                        : "No sub-cap"}
+                    </span>
+                  </div>
+                </div>
+
+                {currentTier.next_level ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-slate">
+                          {isAffiliate ? `Accepted Demos · 2.5K+ (L${currentTier.next_level.level})` : `Accepted ${isUgc ? "Reels" : "Clips"} (L${currentTier.next_level.level})`}
+                        </span>
+                        <span className="font-bold text-ink tabular-nums">
+                          {primaryDone} / {primaryReq}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-black/[0.07] rounded-full overflow-hidden">
+                        <div className="h-full bg-cobalt rounded-full transition-[width] duration-300" style={{ width: `${clipPct}%` }} />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-slate">
+                          {isAffiliate ? `Cleared Sales (L${currentTier.next_level.level})` : `Verified Views (L${currentTier.next_level.level})`}
+                        </span>
+                        <span className="font-bold text-ink tabular-nums">
+                          {isAffiliate ? `${secondaryDone} / ${secondaryReq}` : `${formatCompact(secondaryDone)} / ${formatCompact(secondaryReq)}`}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-black/[0.07] rounded-full overflow-hidden">
+                        <div className="h-full bg-emerald-600 rounded-full transition-[width] duration-300" style={{ width: `${viewPct}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="font-mono text-xs text-emerald-700">
+                    {isAffiliate
+                      ? `Maximum Affiliate tier reached (${affTrack!.accepted_demos} demos · ${affTrack!.cleared_sales} cleared sales).`
+                      : `Maximum tier reached (${activeVideoTrack!.accepted_clips} accepted · ${formatCompact(activeVideoTrack!.verified_views)} verified views).`}
+                  </p>
+                )}
+
+                {currentTier.inactivity_status === "dormant" && (
+                  <p className="font-helvetica text-xs text-amber-800 bg-amber-50 border border-amber-500/20 rounded-xl px-3.5 py-2.5">
+                    {isAffiliate
+                      ? `Upholding warning: generate a cleared sale or demo within ${currentTier.days_until_reset ?? 7} days to preserve Level ${currentTier.level}.`
+                      : `Dormant after 30 days of inactivity. Submit or get a video accepted within ${currentTier.days_until_reset ?? 7} days to keep Level ${currentTier.level}.`}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })()}
+
         {/* Danger Zone: DPDP Act 2023 Account Erasure */}
         <Card id="creator-privacy-section" className="border-red-200 bg-red-50/30">
           <CardHeader className="pb-3">
@@ -649,19 +839,17 @@ const Profile = () => {
                           }`}
                         >
                           <div className="relative aspect-square rounded-xl overflow-hidden bg-black/5 mb-2">
-                            <img src={av.url} alt={av.name} className="w-full h-full object-cover" />
+                            <img src={av.url} alt={av.tag || av.name} className="w-full h-full object-cover" />
                             {isSelected && (
                               <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-cobalt text-white flex items-center justify-center shadow-xs">
                                 <Check className="w-3 h-3 stroke-[3]" />
                               </div>
                             )}
                           </div>
-                          <div className="min-w-0">
-                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-ink-deep bg-creator-pink/25 px-1.5 py-0.5 rounded-full">
+                          <div className="min-w-0 flex items-center justify-center pt-0.5">
+                            <span className="inline-block max-w-full truncate text-[10px] font-mono font-bold uppercase tracking-wider text-ink-deep bg-creator-pink/25 px-2.5 py-1 rounded-full">
                               {av.tag}
                             </span>
-                            <h4 className="font-helvetica font-bold text-xs text-ink mt-1 truncate">{av.name}</h4>
-                            <p className="font-helvetica text-[10px] text-slate line-clamp-1">{av.description}</p>
                           </div>
                         </button>
                       );

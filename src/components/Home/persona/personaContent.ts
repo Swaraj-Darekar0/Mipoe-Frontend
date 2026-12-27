@@ -187,7 +187,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
         const low = cpmEarnings * 0.8 + flatFeeFloor;
         const high = cpmEarnings * 1.5 + flatFeeFloor;
         return [
-          { text: "Creators like you on sellr earn between " },
+          { text: "Creators like you on WeScroll earn between " },
           { text: formatINR(low), emphasis: true },
           { text: " and " },
           { text: formatINR(high), emphasis: true },
@@ -196,14 +196,14 @@ export const personaContent: Record<Persona, PersonaContent> = {
       },
       disclaimer:
         "*Projections modeled at ₹85 per 1,000 verified views with ~60% organic reach on short-form reels, plus creator base fees. Payouts transfer directly via UPI or bank transfer once views are verified.",
-      handlePreview: "sellr.in/your_handle",
+      handlePreview: "wescroll.in/your_handle",
       ctaLabel: "Join as a Creator",
     },
     faq: [
       {
         question: "Do I need to be a big influencer to join?",
         answer:
-          "Not at all. Whether you have 500 followers or 50,000, if your content connects with real audiences, brands on sellr want to work with you. You never need an agency deal or talent manager to claim active briefs.",
+          "Not at all. Whether you have 500 followers or 50,000, if your content connects with real audiences, brands on WeScroll want to work with you. You never need an agency deal or talent manager to claim active briefs.",
       },
       {
         question: "How exactly do I get paid?",
@@ -213,7 +213,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
       {
         question: "Do I have to follow a brand script?",
         answer:
-          "Never. Brands partner with sellr for authentic creator recommendations, not stiff corporate scripts. You receive a brief with key talking points, then shoot entirely in your own voice, style, and native language.",
+          "Never. Brands partner with WeScroll for authentic creator recommendations, not stiff corporate scripts. You receive a brief with key talking points, then shoot entirely in your own voice, style, and native language.",
       },
       {
         question: "What if I post content and it doesn't get many views?",
@@ -327,7 +327,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
       },
       disclaimer:
         "*Projections based on an average rate of ₹60–₹100 per 1,000 verified views and historical 3–6x ROAS. All campaign funds stay in escrow, with unspent budget refundable to your bank or UPI at any time.",
-      handlePreview: "sellr.in/your-brand",
+      handlePreview: "wescroll.in/your-brand",
       ctaLabel: "Launch a Campaign",
     },
     faq: [
@@ -339,7 +339,7 @@ export const personaContent: Record<Persona, PersonaContent> = {
       {
         question: "How is this different from running Instagram or YouTube ads?",
         answer:
-          "Traditional display ads push sponsored banners that audiences actively ignore, while sellr delivers peer-to-peer recommendations from trusted creators. This authentic social proof routinely drives 3–6x higher conversion rates compared to standard ad networks.",
+          "Traditional display ads push sponsored banners that audiences actively ignore, while WeScroll delivers peer-to-peer recommendations from trusted creators. This authentic social proof routinely drives 3–6x higher conversion rates compared to standard ad networks.",
       },
       {
         question: "What types of campaigns can I run?",

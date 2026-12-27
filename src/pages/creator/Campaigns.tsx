@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { PortalPageHeader } from "@/components/ui/PortalPrimitives";
+import { LayoutIcon } from "@/components/ui/morphing-icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +27,7 @@ const CampaignsPage = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"grid" | "rows">("grid");
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
@@ -178,7 +180,7 @@ const CampaignsPage = () => {
               />
             </div>
 
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
               <Select
                 value={sortBy}
                 onValueChange={(value) => updateParam("sort", value, "highest_rate")}
@@ -204,6 +206,15 @@ const CampaignsPage = () => {
                   </SelectItem>
                 </SelectContent>
               </Select>
+              <button
+                type="button"
+                onClick={() => setViewMode((v) => (v === "grid" ? "rows" : "grid"))}
+                aria-label={viewMode === "grid" ? "Switch to list view" : "Switch to grid view"}
+                title={viewMode === "grid" ? "List view" : "Grid view"}
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-black/15 bg-white text-ink hover:bg-well flex items-center justify-center transition-colors duration-150 shrink-0 cursor-pointer"
+              >
+                <LayoutIcon rows={viewMode === "rows"} size={18} strokeWidth={1.8} />
+              </button>
             </div>
           </div>
 
@@ -260,11 +271,15 @@ const CampaignsPage = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+          <div
+            className={
+              viewMode === "rows"
+                ? "grid grid-cols-1 gap-3 items-stretch"
+                : "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 sm:gap-4 lg:gap-5 items-stretch"
+            }
+          >
             {filteredCampaigns.map((campaign) => (
-              <div key={campaign.id} className="flex justify-center">
-                <CampaignCard {...campaign} onClick={() => handleCardClick(campaign.id)} />
-              </div>
+              <CampaignCard key={campaign.id} {...campaign} onClick={() => handleCardClick(campaign.id)} />
             ))}
           </div>
         )}

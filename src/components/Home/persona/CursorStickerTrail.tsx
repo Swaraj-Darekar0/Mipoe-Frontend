@@ -152,7 +152,7 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
       lastStickerIndex = nextIndex;
 
       const img = document.createElement("img");
-      img.className = "sellr-trail-sticker pointer-events-none select-none absolute z-20";
+      img.className = "wescroll-trail-sticker pointer-events-none select-none absolute z-20";
       img.src = STICKERS[nextIndex];
       img.alt = "";
       img.setAttribute("aria-hidden", "true");
@@ -352,7 +352,7 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
 
     const handleScroll = () => {
       const targetRect = target.getBoundingClientRect();
-      const stickers = target.querySelectorAll<HTMLElement>(".sellr-trail-sticker");
+      const stickers = target.querySelectorAll<HTMLElement>(".wescroll-trail-sticker");
       if (stickers.length === 0) return;
 
       const topOffset = targetRect.top;
@@ -409,7 +409,7 @@ export const CursorStickerTrail: React.FC<CursorStickerTrailProps> = ({
 
       activeTimelines.current.forEach((t) => t.kill());
       activeTimelines.current.clear();
-      target.querySelectorAll(".sellr-trail-sticker").forEach((el) => el.remove());
+      target.querySelectorAll(".wescroll-trail-sticker").forEach((el) => el.remove());
     };
   }, [containerRef, spacing, disabled]);
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MoreHorizontal, X, ChevronUp, Check, Sparkles, ExternalLink, CheckCircle2, ArrowRight } from "lucide-react";
@@ -39,7 +39,7 @@ interface ControlledCarouselProps extends SignalingCarouselProps {
   onChangeIndex: React.Dispatch<React.SetStateAction<number>>;
 }
 
-// Real Sellr Platform UI Snippets tailored to each persona and step (Authentic platform architecture)
+// Real WeScroll Platform UI Snippets tailored to each persona and step (Authentic platform architecture)
 const renderPlatformSnippet = (
   stepNumber: string,
   persona: "creator" | "brand" = "creator",
@@ -52,7 +52,7 @@ const renderPlatformSnippet = (
         return (
           <div className="w-full min-w-0 rounded-2xl bg-white text-charcoal p-3 sm:p-3.5 border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] select-none">
             <div className="flex items-center justify-between pb-2 border-b border-black/5 text-[9.5px] font-mono min-w-0">
-              <span className="text-charcoal/70 font-semibold truncate">sellr.in/brand</span>
+              <span className="text-charcoal/70 font-semibold truncate">wescroll.in/brand</span>
               <span className="text-emerald-600 font-bold flex items-center gap-1 shrink-0 ml-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Escrow Locked
@@ -151,7 +151,7 @@ const renderPlatformSnippet = (
             videoSrc="/REFER.mp4"
             posterSrc="/refer_poster.jpg"
             caption="Testing the new Urban Vault ANC buds in Mumbai noise 🎧"
-            hashtags={["#urbanvault", "#techreview", "#sellrpartner"]}
+            hashtags={["#urbanvault", "#techreview", "#wescrollpartner"]}
             likesCount={340}
             commentsCount={18}
             sharesCount={45}
@@ -260,7 +260,7 @@ const renderPlatformSnippet = (
       return (
         <div className="w-full min-w-0 rounded-2xl bg-white text-charcoal p-3 sm:p-3.5 border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] select-none">
           <div className="flex items-center justify-between pb-2 border-b border-black/5 text-[9.5px] font-mono min-w-0">
-            <span className="text-charcoal/70 font-semibold shrink-0">sellr.in</span>
+            <span className="text-charcoal/70 font-semibold shrink-0">wescroll.in</span>
             <span className="text-emerald-600 font-bold flex items-center gap-1 shrink-0 ml-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Verified Creator
@@ -408,7 +408,7 @@ const renderPlatformSnippet = (
           videoSrc="/REFER.mp4"
           posterSrc="/refer_poster.jpg"
           caption="The cleanest wireless audio drop this year"
-          hashtags={["#ootd", "#fit", "#mensstyle", "#sellr"]}
+          hashtags={["#ootd", "#fit", "#mensstyle", "#wescroll"]}
           likesCount={174}
           commentsCount={2}
           sharesCount={3}
@@ -424,7 +424,7 @@ const renderPlatformSnippet = (
       return (
         <div className="w-full min-w-0 rounded-2xl bg-white text-charcoal p-3 sm:p-3.5 border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] select-none">
           <div className="flex items-center justify-between pb-2 border-b border-black/5 text-[9.5px] font-mono min-w-0">
-            <span className="text-charcoal/70 font-semibold truncate">Sellr Creator Wallet</span>
+            <span className="text-charcoal/70 font-semibold truncate">WeScroll Creator Wallet</span>
             <span className="text-emerald-600 font-bold flex items-center gap-1 shrink-0 ml-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Instant UPI Ready
@@ -479,7 +479,7 @@ const renderPlatformSnippet = (
       return (
         <div className="w-full min-w-0 rounded-2xl bg-white text-charcoal p-3 sm:p-3.5 border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] select-none">
           <div className="flex items-center justify-between pb-2 border-b border-black/5 text-[9.5px] font-mono min-w-0">
-            <span className="text-charcoal/70 font-semibold truncate">sellr.in/store/swaraj</span>
+            <span className="text-charcoal/70 font-semibold truncate">wescroll.in/store/swaraj</span>
             <span className="text-amber-600 font-bold shrink-0 ml-1">Top 5% Creator ★</span>
           </div>
 
@@ -658,11 +658,11 @@ const MobileSignalingCarousel: React.FC<ControlledCarouselProps> = ({
                 <div className="relative flex items-center justify-between pt-1 pb-0.5 shrink-0">
                   <div className="flex items-center gap-2">
                     <div className="size-6 rounded-full bg-charcoal flex items-center justify-center text-white text-[9.5px] font-mono font-bold shadow-xs">
-                      s.
+                      W.
                     </div>
                     <div className="flex flex-col leading-tight">
                       <span className="font-mono font-bold text-[12px] text-charcoal tracking-tight">
-                        {persona === "brand" ? "sellr.in/brand" : "sellr.in"}
+                        {persona === "brand" ? "wescroll.in/brand" : "wescroll.in"}
                       </span>
                       <span className="text-[9.5px] font-mono font-semibold text-charcoal/60">
                         Step {currentStep.number} / 05
@@ -754,7 +754,7 @@ const MobileSignalingCarousel: React.FC<ControlledCarouselProps> = ({
                   onClick={(e) => e.stopPropagation()}
                   className="w-full max-w-[180px] min-h-[44px] py-2 px-3.5 rounded-xl bg-[#f2f2f5] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-xs font-mono font-bold tracking-tight transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                 >
-                  <span>sellr.in</span>
+                  <span>wescroll.in</span>
                 </a>
               </div>
 
@@ -1156,11 +1156,11 @@ const DesktopSignalingCarousel: React.FC<ControlledCarouselProps> = ({
                     <div className="relative flex items-center justify-between pt-1 pb-0.5 shrink-0">
                       <div className="flex items-center gap-2">
                         <div className="size-6 rounded-full bg-charcoal flex items-center justify-center text-white text-[9.5px] font-mono font-bold shadow-xs">
-                          s.
+                          W.
                         </div>
                         <div className="flex flex-col leading-tight">
                           <span className="font-mono font-bold text-[12px] text-charcoal tracking-tight">
-                            {persona === "brand" ? "sellr.in/brand" : "sellr.in"}
+                            {persona === "brand" ? "wescroll.in/brand" : "wescroll.in"}
                           </span>
                           <span className="text-[9.5px] font-mono font-semibold text-charcoal/60">
                             Step {currentStep.number} / 05
@@ -1225,7 +1225,7 @@ const DesktopSignalingCarousel: React.FC<ControlledCarouselProps> = ({
                       onClick={(e) => e.stopPropagation()}
                       className="w-full max-w-[180px] min-h-[44px] py-2 px-3.5 rounded-xl bg-[#f2f2f5] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#eaebee] border border-black/8 shadow-[0_3px_12px_rgba(0,0,0,0.06)] flex items-center justify-center text-charcoal text-xs font-mono font-bold tracking-tight transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                     >
-                      <span>{persona === "brand" ? "sellr.in/brand" : "sellr.in"}</span>
+                      <span>{persona === "brand" ? "wescroll.in/brand" : "wescroll.in"}</span>
                     </a>
                   </div>
 

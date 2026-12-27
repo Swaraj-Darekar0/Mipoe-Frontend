@@ -75,28 +75,11 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
-  const [editLandingPageUrl, setEditLandingPageUrl] = useState("");
   const [editStartDate, setEditStartDate] = useState("");
   const [editDeadline, setEditDeadline] = useState("");
   const [editMinFollowers, setEditMinFollowers] = useState("");
   const [editCommissionType, setEditCommissionType] = useState<'percentage' | 'fixed'>('percentage');
   const [editCommissionValue, setEditCommissionValue] = useState("");
-  
-  // SaaS commission schedule rates
-  const [weeklyCommType, setWeeklyCommType] = useState<'percentage' | 'fixed'>('percentage');
-  const [weeklyCommValue, setWeeklyCommValue] = useState("");
-  const [weeklyActive, setWeeklyActive] = useState(false);
-
-  const [monthlyCommType, setMonthlyCommType] = useState<'percentage' | 'fixed'>('percentage');
-  const [monthlyCommValue, setMonthlyCommValue] = useState("");
-  const [monthlyActive, setMonthlyActive] = useState(false);
-
-  const [yearlyCommType, setYearlyCommType] = useState<'percentage' | 'fixed'>('percentage');
-  const [yearlyCommValue, setYearlyCommValue] = useState("");
-  const [yearlyActive, setYearlyActive] = useState(false);
-
-  const [editRecurringCommission, setEditRecurringCommission] = useState(false);
-  const [editRecurringLimit, setEditRecurringLimit] = useState("");
 
   const [editSelectedProductIds, setEditSelectedProductIds] = useState<number[]>([]);
 
@@ -166,7 +149,6 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
     setEditName(campaign.name || "");
     setEditDesc(campaign.description || "");
     setEditImageUrl(campaign.image_url || "");
-    setEditLandingPageUrl(campaign.landing_page_url || "");
     
     // Dates format for input date type is YYYY-MM-DD
     setEditStartDate(campaign.start_date ? campaign.start_date.split("T")[0] : "");
@@ -175,41 +157,6 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
     setEditMinFollowers(campaign.creator_requirements?.min_followers?.toString() || "0");
     setEditCommissionType(campaign.commission_type || "percentage");
     setEditCommissionValue(campaign.commission_value?.toString() || "");
-
-    // SaaS Schedule
-    const sched = campaign.commission_schedule || {};
-    if (sched.weekly) {
-      setWeeklyActive(true);
-      setWeeklyCommType(sched.weekly.type);
-      setWeeklyCommValue(sched.weekly.value.toString());
-    } else {
-      setWeeklyActive(false);
-      setWeeklyCommType("percentage");
-      setWeeklyCommValue("");
-    }
-
-    if (sched.monthly) {
-      setMonthlyActive(true);
-      setMonthlyCommType(sched.monthly.type);
-      setMonthlyCommValue(sched.monthly.value.toString());
-    } else {
-      setMonthlyActive(false);
-      setMonthlyCommType("percentage");
-      setMonthlyCommValue("");
-    }
-
-    if (sched.yearly) {
-      setYearlyActive(true);
-      setYearlyCommType(sched.yearly.type);
-      setYearlyCommValue(sched.yearly.value.toString());
-    } else {
-      setYearlyActive(false);
-      setYearlyCommType("percentage");
-      setYearlyCommValue("");
-    }
-
-    setEditRecurringCommission(campaign.recurring_commission || false);
-    setEditRecurringLimit(campaign.recurring_commission_limit?.toString() || "");
 
     const mappedProdIds = campaign.products ? campaign.products.map((p: any) => p.id) : [];
     setEditSelectedProductIds(mappedProdIds);
@@ -236,98 +183,6 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
       return;
     }
 
-    // Build SaaS schedule payload
-    const commission_schedule: Record<string, { type: "percentage" | "fixed"; value: number }> = {};
-    if (isSaas) {
-      if (weeklyActive && weeklyCommValue) {
-        commission_schedule["weekly"] = {
-          type: weeklyCommType,
-          value: parseFloat(weeklyCommValue)
-        };
-      }
-      if (monthlyActive && monthlyCommValue) {
-        commission_schedule["monthly"] = {
-          type: monthlyCommType,
-          value: parseFloat(monthlyCommValue)
-        };
-      }
-      if (yearlyActive && yearlyCommValue) {
-        commission_schedule["yearly"] = {
-          type: yearlyCommType,
-          value: parseFloat(yearlyCommValue)
-        };
-      }
-
-      if (Object.keys(commission_schedule).length === 0) {
-        toast({ 
-          title: "Validation Error", 
-          description: "Please specify at least one commission rate for Weekly, Monthly, or Yearly billing intervals.", 
-          variant: "destructive" 
-        });
-        return;
-      }
-    }
-
-    // Domain validation helper
-    const getDomain = (urlStr: string): string => {
-      if (!urlStr) return "";
-      let temp = urlStr;
-      if (!temp.startsWith("http://") && !temp.startsWith("https://")) {
-        temp = "https://" + temp;
-      }
-      try {
-        const parsed = new URL(temp);
-        let hostname = parsed.hostname;
-        if (hostname.startsWith("www.")) {
-          hostname = hostname.substring(4);
-        }
-        return hostname.toLowerCase();
-      } catch (err) {
-        return "";
-      }
-    };
-
-    // Domain validation for SaaS brands
-    if (isSaas) {
-      if (!editLandingPageUrl.trim()) {
-        toast({ title: "Validation Error", description: "Landing page URL is required for SaaS campaigns.", variant: "destructive" });
-        return;
-      }
-
-      const brandDomain = getDomain(brandProfile?.website_url || "");
-      const campaignDomain = getDomain(editLandingPageUrl);
-
-      if (!brandDomain || !campaignDomain) {
-        toast({ title: "Validation Error", description: "Invalid website or landing page URL format.", variant: "destructive" });
-        return;
-      }
-
-      if (campaignDomain !== brandDomain && !campaignDomain.endsWith("." + brandDomain)) {
-        toast({
-          title: "Validation Error",
-          description: `Campaign landing page URL domain (${campaignDomain}) must match or be a subdomain of your verified website domain (${brandDomain}).`,
-          variant: "destructive"
-        });
-        return;
-      }
-
-      // Validate products domain
-      for (const pId of editSelectedProductIds) {
-        const prod = products.find(p => p.id === pId);
-        if (prod && prod.product_url) {
-          const prodDomain = getDomain(prod.product_url);
-          if (prodDomain !== brandDomain && !prodDomain.endsWith("." + brandDomain)) {
-            toast({
-              title: "Validation Error",
-              description: `Product plan URL domain (${prodDomain}) for product '${prod.name}' must match your verified website domain (${brandDomain}).`,
-              variant: "destructive"
-            });
-            return;
-          }
-        }
-      }
-    }
-
     setSubmittingEdit(true);
     try {
       const payload: any = {
@@ -340,21 +195,10 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
           min_followers: editMinFollowers ? parseInt(editMinFollowers) : 0,
           platform: campaign.creator_requirements?.platform || "instagram"
         },
-        product_ids: editSelectedProductIds
+        product_ids: editSelectedProductIds,
+        commission_type: editCommissionType,
+        commission_value: parseFloat(editCommissionValue) || 0,
       };
-
-      if (isSaas) {
-        const scheduleEntries = Object.values(commission_schedule);
-        payload.landing_page_url = editLandingPageUrl;
-        payload.commission_schedule = commission_schedule;
-        payload.recurring_commission = editRecurringCommission;
-        payload.recurring_commission_limit = editRecurringCommission && editRecurringLimit ? parseInt(editRecurringLimit) : null;
-        payload.commission_type = monthlyActive && monthlyCommValue ? monthlyCommType : scheduleEntries[0].type;
-        payload.commission_value = monthlyActive && monthlyCommValue ? parseFloat(monthlyCommValue) : scheduleEntries[0].value;
-      } else {
-        payload.commission_type = editCommissionType;
-        payload.commission_value = parseFloat(editCommissionValue) || 0;
-      }
 
       await updateAffiliateCampaign(campaign.id, payload);
       toast({ title: "Changes Saved", description: "Your campaign changes have been updated successfully." });
@@ -447,7 +291,6 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
 
   // Math
   const freeBudget = campaign.funds_allocated - campaign.funds_distributed;
-  const isSaas = campaign.campaign_type === "saas_subscription";
   const totalSales = conversions.length;
   const totalCommissionPaid = conversions.reduce((sum, c) => sum + c.commission_amount, 0);
 
@@ -468,7 +311,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
     >
       <div className="space-y-6">
         <PortalPageHeader
-          eyebrow={isSaas ? "SAAS AFFILIATE PROGRAM" : "PRODUCT AFFILIATE PROGRAM"}
+          eyebrow="PRODUCT AFFILIATE PROGRAM"
           title={campaign.name}
           afterTitle={
             <StatusPill tone={campaign.is_active ? "success" : "neutral"}>
@@ -605,27 +448,6 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                   </div>
                 </div>
 
-                {isSaas && (
-                  <div className="space-y-1.5">
-                    <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
-                      Landing Page URL
-                    </label>
-                    <Input
-                      type="text"
-                      value={editLandingPageUrl}
-                      onChange={(e) => setEditLandingPageUrl(e.target.value)}
-                      required
-                      className="rounded-xl border-black/15 focus-visible:border-brand-blue focus-visible:ring-brand-blue/20"
-                    />
-                    {brandProfile?.website_url && (
-                      <p className="text-[11px] text-steel">
-                        Must match or be a subdomain of your verified website:{" "}
-                        <span className="font-semibold text-brand-blue">{brandProfile.website_url}</span>
-                      </p>
-                    )}
-                  </div>
-                )}
-
                 <div className="space-y-1.5">
                   <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
                     Campaign Description & Guidelines
@@ -643,185 +465,34 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                 <h4 className="font-mono text-[11px] font-bold text-steel uppercase tracking-widest">
                   Commission Rules
                 </h4>
-                {isSaas ? (
-                  <div className="space-y-4">
-                    <div className="space-y-3">
-                      <label className="block font-mono text-[10px] font-bold text-slate uppercase tracking-wider">
-                        Billing Interval Payouts
-                      </label>
-
-                      {/* Weekly active check */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-black/[0.02] border border-black/10 rounded-xl">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            id="edit-weekly-active"
-                            checked={weeklyActive}
-                            onChange={(e) => setWeeklyActive(e.target.checked)}
-                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
-                          />
-                          <label htmlFor="edit-weekly-active" className="text-xs font-bold text-ink cursor-pointer">
-                            Weekly Plan
-                          </label>
-                        </div>
-                        {weeklyActive && (
-                          <div className="flex items-center gap-2">
-                            <select
-                              value={weeklyCommType}
-                              onChange={(e: any) => setWeeklyCommType(e.target.value)}
-                              className="h-8 text-xs px-2 border border-black/15 rounded-lg bg-white text-ink focus:outline-none focus:border-brand-blue"
-                            >
-                              <option value="percentage">Percentage (%)</option>
-                              <option value="fixed">Fixed Flat (₹)</option>
-                            </select>
-                            <Input
-                              type="number"
-                              step="any"
-                              value={weeklyCommValue}
-                              onChange={(e) => setWeeklyCommValue(e.target.value)}
-                              placeholder="Rate"
-                              className="w-24 h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Monthly active check */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-black/[0.02] border border-black/10 rounded-xl">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            id="edit-monthly-active"
-                            checked={monthlyActive}
-                            onChange={(e) => setMonthlyActive(e.target.checked)}
-                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
-                          />
-                          <label htmlFor="edit-monthly-active" className="text-xs font-bold text-ink cursor-pointer">
-                            Monthly Plan
-                          </label>
-                        </div>
-                        {monthlyActive && (
-                          <div className="flex items-center gap-2">
-                            <select
-                              value={monthlyCommType}
-                              onChange={(e: any) => setMonthlyCommType(e.target.value)}
-                              className="h-8 text-xs px-2 border border-black/15 rounded-lg bg-white text-ink focus:outline-none focus:border-brand-blue"
-                            >
-                              <option value="percentage">Percentage (%)</option>
-                              <option value="fixed">Fixed Flat (₹)</option>
-                            </select>
-                            <Input
-                              type="number"
-                              step="any"
-                              value={monthlyCommValue}
-                              onChange={(e) => setMonthlyCommValue(e.target.value)}
-                              placeholder="Rate"
-                              className="w-24 h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Yearly active check */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-black/[0.02] border border-black/10 rounded-xl">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            id="edit-yearly-active"
-                            checked={yearlyActive}
-                            onChange={(e) => setYearlyActive(e.target.checked)}
-                            className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
-                          />
-                          <label htmlFor="edit-yearly-active" className="text-xs font-bold text-ink cursor-pointer">
-                            Yearly Plan
-                          </label>
-                        </div>
-                        {yearlyActive && (
-                          <div className="flex items-center gap-2">
-                            <select
-                              value={yearlyCommType}
-                              onChange={(e: any) => setYearlyCommType(e.target.value)}
-                              className="h-8 text-xs px-2 border border-black/15 rounded-lg bg-white text-ink focus:outline-none focus:border-brand-blue"
-                            >
-                              <option value="percentage">Percentage (%)</option>
-                              <option value="fixed">Fixed Flat (₹)</option>
-                            </select>
-                            <Input
-                              type="number"
-                              step="any"
-                              value={yearlyCommValue}
-                              onChange={(e) => setYearlyCommValue(e.target.value)}
-                              placeholder="Rate"
-                              className="w-24 h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-4 bg-brand-blue/[0.05] border border-brand-blue/20 rounded-xl space-y-3">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          id="edit-recurring-comm"
-                          checked={editRecurringCommission}
-                          onChange={(e) => setEditRecurringCommission(e.target.checked)}
-                          className="w-4 h-4 accent-brand-blue rounded border-black/20 focus:ring-brand-blue cursor-pointer"
-                        />
-                        <label htmlFor="edit-recurring-comm" className="text-xs font-bold text-ink cursor-pointer">
-                          Enable Recurring Commissions
-                        </label>
-                      </div>
-
-                      {editRecurringCommission && (
-                        <div className="space-y-1.5 max-w-xs pl-6">
-                          <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
-                            Payment Cap Limit (Optional)
-                          </label>
-                          <Input
-                            type="number"
-                            placeholder="Unlimited"
-                            value={editRecurringLimit}
-                            onChange={(e) => setEditRecurringLimit(e.target.value)}
-                            className="h-8 text-xs font-mono tabular-nums rounded-lg border-black/15"
-                          />
-                          <p className="text-[11px] text-steel">
-                            Leave blank for unlimited payouts per subscription lifetime.
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="space-y-1.5 flex-1">
+                    <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
+                      Commission Type
+                    </label>
+                    <select
+                      value={editCommissionType}
+                      onChange={(e: any) => setEditCommissionType(e.target.value)}
+                      className="text-xs px-3 border border-black/15 rounded-xl bg-white text-ink w-full h-10 focus:outline-none focus:border-brand-blue"
+                    >
+                      <option value="percentage">Percentage (%)</option>
+                      <option value="fixed">Fixed Flat (₹)</option>
+                    </select>
                   </div>
-                ) : (
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="space-y-1.5 flex-1">
-                      <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
-                        Commission Type
-                      </label>
-                      <select
-                        value={editCommissionType}
-                        onChange={(e: any) => setEditCommissionType(e.target.value)}
-                        className="text-xs px-3 border border-black/15 rounded-xl bg-white text-ink w-full h-10 focus:outline-none focus:border-brand-blue"
-                      >
-                        <option value="percentage">Percentage (%)</option>
-                        <option value="fixed">Fixed Flat (₹)</option>
-                      </select>
-                    </div>
-                    <div className="space-y-1.5 flex-1">
-                      <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
-                        Commission Value
-                      </label>
-                      <Input
-                        type="number"
-                        step="any"
-                        value={editCommissionValue}
-                        onChange={(e) => setEditCommissionValue(e.target.value)}
-                        required
-                        className="rounded-xl border-black/15 font-mono tabular-nums h-10"
-                      />
-                    </div>
+                  <div className="space-y-1.5 flex-1">
+                    <label className="block font-mono text-[10px] font-bold text-steel uppercase tracking-wider">
+                      Commission Value
+                    </label>
+                    <Input
+                      type="number"
+                      step="any"
+                      value={editCommissionValue}
+                      onChange={(e) => setEditCommissionValue(e.target.value)}
+                      required
+                      className="rounded-xl border-black/15 font-mono tabular-nums h-10"
+                    />
                   </div>
-                )}
+                </div>
               </div>
 
               {/* Requirements & Products */}
@@ -958,65 +629,16 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                     </Button>
                   </div>
 
-                  {isSaas && campaign.commission_schedule ? (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                        {Object.keys(campaign.commission_schedule).map((interval) => {
-                          const data = campaign.commission_schedule[interval];
-                          const valStr = data.type === "percentage" ? `${data.value}%` : `₹${data.value}`;
-                          return (
-                            <div
-                              key={interval}
-                              className="bg-black/[0.03] border border-black/[0.06] p-4 rounded-xl"
-                            >
-                              <span className="font-mono text-[10px] text-steel font-bold block uppercase tracking-widest">
-                                {interval} Plan
-                              </span>
-                              <span className="font-mono font-bold text-lg text-ink tabular-nums block mt-1">
-                                {valStr}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {campaign.recurring_commission ? (
-                        <div className="p-4 bg-brand-blue/[0.05] border border-brand-blue/20 rounded-xl flex gap-3 text-xs leading-relaxed text-slate">
-                          <Info className="w-4 h-4 text-brand-blue shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-ink block">Recurring Commission Enabled</span>
-                            <span className="block mt-0.5">
-                              Creators receive commissions on every renewal checkout
-                              {campaign.recurring_commission_limit
-                                ? ` (capped up to ${campaign.recurring_commission_limit} payments).`
-                                : "."}
-                            </span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="p-4 bg-black/[0.02] border border-black/[0.08] rounded-xl flex gap-3 text-xs leading-relaxed text-slate">
-                          <Info className="w-4 h-4 text-steel shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-ink block">One-time Commission Payout</span>
-                            <span className="block mt-0.5">
-                              Commissions are calculated and paid out only on the subscriber's initial sign-up checkout event.
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="bg-black/[0.03] border border-black/[0.06] p-4 rounded-xl text-xs">
-                      <span className="font-mono text-[10px] text-steel font-bold uppercase tracking-widest block">
-                        Flat Rate Conversion Payout
-                      </span>
-                      <span className="font-mono font-bold text-brand-blue block text-lg tabular-nums mt-1.5">
-                        {campaign.commission_type === "percentage"
-                          ? `${campaign.commission_value}% per sale`
-                          : `₹${campaign.commission_value} flat per sale`}
-                      </span>
-                    </div>
-                  )}
+                  <div className="bg-black/[0.03] border border-black/[0.06] p-4 rounded-xl text-xs">
+                    <span className="font-mono text-[10px] text-steel font-bold uppercase tracking-widest block">
+                      Flat Rate Conversion Payout
+                    </span>
+                    <span className="font-mono font-bold text-brand-blue block text-lg tabular-nums mt-1.5">
+                      {campaign.commission_type === "percentage"
+                        ? `${campaign.commission_value}% per sale`
+                        : `₹${campaign.commission_value} flat per sale`}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Description guidelines */}
@@ -1035,7 +657,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                 <div className="bg-white border border-black/10 p-5 sm:p-6 rounded-2xl space-y-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
                   <h3 className="font-display font-bold text-ink text-sm flex items-center gap-2">
                     <Layers className="w-4 h-4 text-brand-blue" />
-                    Mapped Plans / Products
+                    Mapped Products
                   </h3>
 
                   <div className="space-y-2">
@@ -1053,7 +675,7 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                       ))
                     ) : (
                       <p className="text-xs text-steel">
-                        No plan mapping restrictions. All sales conversion events qualify.
+                        No product mapping restrictions. All sales conversion events qualify.
                       </p>
                     )}
                   </div>
@@ -1077,6 +699,24 @@ export const BrandAffiliateCampaignAnalytics: React.FC = () => {
                       <span className="text-steel">End Date</span>
                       <span className="font-mono font-semibold text-ink tabular-nums">
                         {new Date(campaign.deadline).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-black/[0.06]">
+                      <span className="text-steel">Base Honorarium</span>
+                      <span className="font-mono font-semibold text-ink tabular-nums">
+                        ₹{(campaign.base_payout ?? 1000).toLocaleString()} @ {(campaign.min_views_threshold ?? 2500).toLocaleString()} views
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-black/[0.06]">
+                      <span className="text-steel">RTO Escrow Hold</span>
+                      <span className="font-mono font-semibold text-ink tabular-nums">
+                        {campaign.rto_hold_days ?? 7} days (Admin demo triage)
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-black/[0.06]">
+                      <span className="text-steel">Min Affiliate Tier</span>
+                      <span className="font-mono font-semibold text-ink tabular-nums">
+                        Level {campaign.min_creator_level ?? 1}
                       </span>
                     </div>
                     <div className="flex justify-between py-1.5 border-b border-black/[0.06]">

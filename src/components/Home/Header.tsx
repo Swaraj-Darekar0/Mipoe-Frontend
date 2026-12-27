@@ -6,7 +6,7 @@ const Header: React.FC = () => {
       <div className="flex items-center gap-6">
         {/* <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-          <span className="font-display font-bold text-sm tracking-tight text-primary">MIPOE</span>
+          <span className="font-display font-bold text-sm tracking-tight text-primary">WESCROLL</span>
         </div> */}
         <span className="hidden sm:inline font-mono text-dusty-grey text-[11px] border-l border-white/20 pl-6">
           Freedom from Algorithms

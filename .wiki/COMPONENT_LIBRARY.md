@@ -16,12 +16,13 @@
 - **Switch (`switch.tsx`)**: Toggle switch for boolean values.
 - **Popover (`popover.tsx`)**: Floating content container.
 - **Dropdown Menu (`dropdown-menu.tsx`)**: Menu for actions or navigation.
+- **Morphing Icons (`morphing-icons.tsx`, `copy-check.tsx`)**: State-driven animated stroke icons (`CopyIcon`, `DownloadIcon`, `EyeIcon`, `LayoutIcon`, `LockIcon`, `MenuIcon`, `MessageIcon`, `PlayPauseIcon`, `VolumeIcon`, `ThemeIcon`, `AlignIcon`, `MicIcon`) from `@kobra/morphing-icons`, plus `useReceipt()` helper for timed copy/download confirmation states.
 
 ---
 
 ## 🚀 Onboarding Stepper UI Standard
 
-All onboarding workflows in Mipoe (Brand Onboarding, Affiliate Onboarding, Creator Onboarding, and any future onboarding flows) **must** be implemented using the `<Stepper />` UI primitive (`/src/components/ui/Stepper.tsx`).
+All onboarding workflows in WeScroll (Brand Onboarding, Affiliate Onboarding, Creator Onboarding, and any future onboarding flows) **must** be implemented using the `<Stepper />` UI primitive (`/src/components/ui/Stepper.tsx`).
 
 ### Standardized Onboarding Flows:
 

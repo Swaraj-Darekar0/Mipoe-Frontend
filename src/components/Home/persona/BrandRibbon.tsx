@@ -22,9 +22,9 @@ import {
 import {
   type BrandMode,
   TRADITIONAL_CAPSULES,
-  SELLR_CAPSULES,
+  WESCROLL_CAPSULES,
   TRADITIONAL_PAYOUTS,
-  SELLR_PAYOUTS,
+  WESCROLL_PAYOUTS,
 } from "./brandHeroData";
 
 const INK = "#100d0c";
@@ -116,9 +116,9 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
   const geomRef = useRef<SVGPathElement>(null);
   const payoutGeomRef = useRef<SVGPathElement>(null);
   const payoutTradMeasureRef = useRef<SVGTextElement>(null);
-  const payoutSellrMeasureRef = useRef<SVGTextElement>(null);
+  const payoutWeScrollMeasureRef = useRef<SVGTextElement>(null);
   const payoutTradWidthRef = useRef<number>(isWide ? 1100 : 750);
-  const payoutSellrWidthRef = useRef<number>(isWide ? 1100 : 750);
+  const payoutWeScrollWidthRef = useRef<number>(isWide ? 1100 : 750);
 
   // SVG Layers for painter-order self-crossing
   const containerRef = useRef<HTMLDivElement>(null);
@@ -132,7 +132,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
 
   // Payout text paths for seamless stream
   const payoutTradPathRef = useRef<SVGTextPathElement>(null);
-  const payoutSellrPathRef = useRef<SVGTextPathElement>(null);
+  const payoutWeScrollPathRef = useRef<SVGTextPathElement>(null);
 
   const [strip, setStrip] = useState<StripInfo>(() =>
     isWide ? INITIAL_BRAND_STRIP_DESKTOP : INITIAL_BRAND_STRIP_COMPACT
@@ -150,31 +150,31 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
 
   // Mascot character image refs and initial mount flag
   const tradMascotRef = useRef<SVGImageElement>(null);
-  const sellrMascotRef = useRef<SVGImageElement>(null);
+  const weScrollMascotRef = useRef<SVGImageElement>(null);
   const isInitialMascotMount = useRef(true);
 
-  // Animated transition between traditional (stressed) and sellr (relaxed) mascots
+  // Animated transition between traditional (stressed) and WeScroll (relaxed) mascots
   useEffect(() => {
-    if (!tradMascotRef.current || !sellrMascotRef.current) return;
+    if (!tradMascotRef.current || !weScrollMascotRef.current) return;
     if (isInitialMascotMount.current) {
       isInitialMascotMount.current = false;
       if (mode === "traditional") {
         gsap.set(tradMascotRef.current, { opacity: 1, y: 0, scale: 1 });
-        gsap.set(sellrMascotRef.current, { opacity: 0, y: 10, scale: 0.96 });
+        gsap.set(weScrollMascotRef.current, { opacity: 0, y: 10, scale: 0.96 });
       } else {
         gsap.set(tradMascotRef.current, { opacity: 0, y: -10, scale: 0.96 });
-        gsap.set(sellrMascotRef.current, { opacity: 1, y: 0, scale: 1 });
+        gsap.set(weScrollMascotRef.current, { opacity: 1, y: 0, scale: 1 });
       }
       return;
     }
 
     if (prefersReducedMotion()) {
       gsap.set(tradMascotRef.current, { opacity: mode === "traditional" ? 1 : 0 });
-      gsap.set(sellrMascotRef.current, { opacity: mode === "sellr" ? 1 : 0 });
+      gsap.set(weScrollMascotRef.current, { opacity: mode === "wescroll" ? 1 : 0 });
       return;
     }
 
-    if (mode === "sellr") {
+    if (mode === "wescroll") {
       gsap.to(tradMascotRef.current, {
         opacity: 0,
         y: -12,
@@ -183,7 +183,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
         ease: "power2.out",
       });
       gsap.fromTo(
-        sellrMascotRef.current,
+        weScrollMascotRef.current,
         { opacity: 0, y: 14, scale: 0.94 },
         {
           opacity: 1,
@@ -195,7 +195,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
         }
       );
     } else {
-      gsap.to(sellrMascotRef.current, {
+      gsap.to(weScrollMascotRef.current, {
         opacity: 0,
         y: 12,
         scale: 0.95,
@@ -282,11 +282,11 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
 
     const payoutTotal = payoutPath.getTotalLength() || (isWide ? 1800 : 1100);
     const measuredTradUnit = payoutTradMeasureRef.current?.getComputedTextLength() || (isWide ? 1100 : 750);
-    const measuredSellrUnit = payoutSellrMeasureRef.current?.getComputedTextLength() || (isWide ? 1100 : 750);
+    const measuredWeScrollUnit = payoutWeScrollMeasureRef.current?.getComputedTextLength() || (isWide ? 1100 : 750);
     const tradWidth = Math.max(300, measuredTradUnit);
-    const sellrWidth = Math.max(300, measuredSellrUnit);
+    const weScrollWidth = Math.max(300, measuredWeScrollUnit);
     payoutTradWidthRef.current = tradWidth;
-    payoutSellrWidthRef.current = sellrWidth;
+    payoutWeScrollWidthRef.current = weScrollWidth;
 
     setStrip({
       total,
@@ -376,8 +376,8 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
         blurEl,
         filterId
       ),
-      sellrMorph: extractMorphRefs(
-        el.querySelector("g.capsule-sellr-view g.ribbon-morph-text") as SVGGElement | null,
+      weScrollMorph: extractMorphRefs(
+        el.querySelector("g.capsule-wescroll-view g.ribbon-morph-text") as SVGGElement | null,
         blurEl,
         filterId
       ),
@@ -439,12 +439,12 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     const G = scene.capsule.gap;
 
     const tradWidths = new Float32Array(N);
-    const sellrWidths = new Float32Array(N);
+    const weScrollWidths = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const tradItem = TRADITIONAL_CAPSULES[i % TRADITIONAL_CAPSULES.length];
-      const sellrItem = SELLR_CAPSULES[i % SELLR_CAPSULES.length];
+      const weScrollItem = WESCROLL_CAPSULES[i % WESCROLL_CAPSULES.length];
       tradWidths[i] = isWide ? tradItem.w : tradItem.compactW;
-      sellrWidths[i] = isWide ? sellrItem.w : sellrItem.compactW;
+      weScrollWidths[i] = isWide ? weScrollItem.w : weScrollItem.compactW;
     }
 
     const tradCenters = new Float32Array(N);
@@ -455,19 +455,19 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     }
     const tradP = tradCum;
 
-    const sellrCenters = new Float32Array(N);
-    let sellrCum = 0;
+    const weScrollCenters = new Float32Array(N);
+    let weScrollCum = 0;
     for (let i = 0; i < N; i++) {
-      sellrCenters[i] = sellrCum + sellrWidths[i] / 2;
-      sellrCum += sellrWidths[i] + G;
+      weScrollCenters[i] = weScrollCum + weScrollWidths[i] / 2;
+      weScrollCum += weScrollWidths[i] + G;
     }
-    const sellrP = sellrCum;
+    const weScrollP = weScrollCum;
 
     const place = (shift: number) => {
-      const isSellrNow = modeRef.current === "sellr";
-      const widths = isSellrNow ? sellrWidths : tradWidths;
-      const centers = isSellrNow ? sellrCenters : tradCenters;
-      const P = isSellrNow ? sellrP : tradP;
+      const isWeScrollNow = modeRef.current === "wescroll";
+      const widths = isWeScrollNow ? weScrollWidths : tradWidths;
+      const centers = isWeScrollNow ? weScrollCenters : tradCenters;
+      const P = isWeScrollNow ? weScrollP : tradP;
 
       for (let i = 0; i < N; i++) {
         const targetW = widths[i];
@@ -510,7 +510,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
         }
 
         const activeMorphMode = morphModeRef.current;
-        if (!isSellrNow && active.tradMorph) {
+        if (!isWeScrollNow && active.tradMorph) {
           applyRibbonMorphFrame(active.tradMorph, morphState.progress, {
             mode: activeMorphMode,
             textColor: CREAM,
@@ -528,7 +528,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           });
         }
 
-        if (isSellrNow && active.sellrMorph) {
+        if (isWeScrollNow && active.weScrollMorph) {
           const thumbPadPx = isWide ? 22 : 18;
           const revOffsetPx = Math.max(thumbPadPx, guide.bodyLen - thumbPadPx);
           const fromOffset = morphState.fromReversed ? `${revOffsetPx.toFixed(1)}px` : `${thumbPadPx}px`;
@@ -536,7 +536,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           const fromAnchor = morphState.fromReversed ? "end" : "start";
           const toAnchor = morphState.toReversed ? "end" : "start";
 
-          applyRibbonMorphFrame(active.sellrMorph, morphState.progress, {
+          applyRibbonMorphFrame(active.weScrollMorph, morphState.progress, {
             mode: activeMorphMode,
             textColor: CREAM,
             morphColor: "#ff77cd",
@@ -599,13 +599,13 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
       }
 
       // 2. Outbound money stream (continuous marquee on payout path using active mode's measured unit width)
-      const activeUnitWidth = isSellrNow ? payoutSellrWidthRef.current : payoutTradWidthRef.current;
+      const activeUnitWidth = isWeScrollNow ? payoutWeScrollWidthRef.current : payoutTradWidthRef.current;
       const payoutOffset = -(shift % activeUnitWidth);
       if (payoutTradPathRef.current) {
         payoutTradPathRef.current.setAttribute("startOffset", `${payoutOffset.toFixed(1)}px`);
       }
-      if (payoutSellrPathRef.current) {
-        payoutSellrPathRef.current.setAttribute("startOffset", `${payoutOffset.toFixed(1)}px`);
+      if (payoutWeScrollPathRef.current) {
+        payoutWeScrollPathRef.current.setAttribute("startOffset", `${payoutOffset.toFixed(1)}px`);
       }
     };
 
@@ -698,21 +698,21 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     }
   };
 
-  // Thumbnail dimensions inside capsule for sellr mode
+  // Thumbnail dimensions inside capsule for WeScroll mode
   const thumbSize = isWide ? 22 : 18;
   const thumbRadius = 4;
 
-  // Mascot character layout metrics (aspect ratios: trad 786/699, sellr 878/826)
+  // Mascot character layout metrics (aspect ratios: trad 786/699, weScroll 878/826)
   const { character } = scene;
   const tradW = character.width;
   const tradH = Math.round(tradW * (699 / 786));
   const tradX = character.cx - tradW / 2;
   const tradY = character.bottom - tradH;
 
-  const sellrW = Math.round(character.width * 1.10);
-  const sellrH = Math.round(sellrW * (782 / 938));
-  const sellrX = character.cx - sellrW / 2;
-  const sellrY = character.bottom - sellrH;
+  const weScrollW = Math.round(character.width * 1.10);
+  const weScrollH = Math.round(weScrollW * (782 / 938));
+  const weScrollX = character.cx - weScrollW / 2;
+  const weScrollY = character.bottom - weScrollH;
 
   // Repetition count for payout stream to guarantee infinite seamless marquee
   const payoutReps = strip
@@ -729,7 +729,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
     strip
       ? Array.from({ length: strip.count }).map((_, i) => {
           const tradItem = TRADITIONAL_CAPSULES[i % TRADITIONAL_CAPSULES.length];
-          const sellrItem = SELLR_CAPSULES[i % SELLR_CAPSULES.length];
+          const weScrollItem = WESCROLL_CAPSULES[i % WESCROLL_CAPSULES.length];
           return (
             <g
               key={`${layerPrefix}-capsule-${i}`}
@@ -765,17 +765,17 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
                 />
               </g>
 
-              {/* sellr. Mode: fixed-anchor thumbnail + MorphText transition across loop turns */}
-              <g className="capsule-sellr-view">
+              {/* WeScroll. Mode: fixed-anchor thumbnail + MorphText transition across loop turns */}
+              <g className="capsule-wescroll-view">
                 <g className="capsule-thumb-anchor">
                   <image
-                    href={sellrItem.imageUrl}
+                    href={weScrollItem.imageUrl}
                     x={-thumbSize / 2}
                     y={-thumbSize / 2}
                     width={thumbSize}
                     height={thumbSize}
                     preserveAspectRatio="xMidYMid slice"
-                    clipPath={`url(#clip-thumb-${uid}-${i % SELLR_CAPSULES.length})`}
+                    clipPath={`url(#clip-thumb-${uid}-${i % WESCROLL_CAPSULES.length})`}
                   />
                   <rect
                     x={-thumbSize / 2}
@@ -790,8 +790,8 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
                   />
                 </g>
                 <RibbonMorphText
-                  fromText={sellrItem.text}
-                  toText={sellrItem.text}
+                  fromText={weScrollItem.text}
+                  toText={weScrollItem.text}
                   fromPathHref={`#capsule-guide-from-${uid}-${i}`}
                   toPathHref={`#capsule-guide-to-${uid}-${i}`}
                   fromStartOffset={isWide ? "22px" : "18px"}
@@ -839,22 +839,22 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           <style>{`
             .brand-ribbon-svg[data-mode="traditional"] .capsule-outline { stroke: #e4e4e7; }
             .brand-ribbon-svg[data-mode="traditional"] .capsule-trad-view { display: inline; }
-            .brand-ribbon-svg[data-mode="traditional"] .capsule-sellr-view { display: none; }
+            .brand-ribbon-svg[data-mode="traditional"] .capsule-wescroll-view { display: none; }
             .brand-ribbon-svg[data-mode="traditional"] .payout-trad-view { display: inline; }
-            .brand-ribbon-svg[data-mode="traditional"] .payout-sellr-view { display: none; }
+            .brand-ribbon-svg[data-mode="traditional"] .payout-wescroll-view { display: none; }
 
-            .brand-ribbon-svg[data-mode="sellr"] .capsule-outline { stroke: #ffffff; }
-            .brand-ribbon-svg[data-mode="sellr"] .capsule-trad-view { display: none; }
-            .brand-ribbon-svg[data-mode="sellr"] .capsule-sellr-view { display: inline; }
-            .brand-ribbon-svg[data-mode="sellr"] .payout-trad-view { display: none; }
-            .brand-ribbon-svg[data-mode="sellr"] .payout-sellr-view { display: inline; }
+            .brand-ribbon-svg[data-mode="wescroll"] .capsule-outline { stroke: #ffffff; }
+            .brand-ribbon-svg[data-mode="wescroll"] .capsule-trad-view { display: none; }
+            .brand-ribbon-svg[data-mode="wescroll"] .capsule-wescroll-view { display: inline; }
+            .brand-ribbon-svg[data-mode="wescroll"] .payout-trad-view { display: none; }
+            .brand-ribbon-svg[data-mode="wescroll"] .payout-wescroll-view { display: inline; }
 
             /* Capsule separator star between items */
             .brand-ribbon-svg[data-mode="traditional"] .capsule-separator-star {
               fill: #fdfbea;
               opacity: 0.9;
             }
-            .brand-ribbon-svg[data-mode="sellr"] .capsule-separator-star {
+            .brand-ribbon-svg[data-mode="wescroll"] .capsule-separator-star {
               fill: #ffffff;
               opacity: 0.95;
             }
@@ -1046,7 +1046,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           </clipPath>
 
           {/* Rounded clip paths for thumbnails */}
-          {SELLR_CAPSULES.map((_, i) => (
+          {WESCROLL_CAPSULES.map((_, i) => (
             <clipPath key={`thumb-clip-${i}`} id={`clip-thumb-${uid}-${i}`}>
               <rect
                 x={-thumbSize / 2}
@@ -1072,7 +1072,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           {TRADITIONAL_PAYOUTS.map((p) => `${p.text}\u00A0\u00A0✦\u00A0\u00A0`).join("")}
         </text>
         <text
-          ref={payoutSellrMeasureRef}
+          ref={payoutWeScrollMeasureRef}
           className="opacity-0 pointer-events-none absolute"
           fontSize={scene.payoutFontSize}
           fontFamily="'Montserrat', 'Inter', sans-serif"
@@ -1080,7 +1080,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           letterSpacing="0.02em"
           aria-hidden="true"
         >
-          {SELLR_PAYOUTS.map((p) => `${p.text}\u00A0\u00A0✦\u00A0\u00A0`).join("")}
+          {WESCROLL_PAYOUTS.map((p) => `${p.text}\u00A0\u00A0✦\u00A0\u00A0`).join("")}
         </text>
 
         {/* 0. Brand Mascot Characters (underlay: sits solid behind ribbon band, naturally occluded without cutting edges) */}
@@ -1098,14 +1098,14 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             style={{ transformOrigin: `${character.cx}px ${character.bottom}px` }}
           />
 
-          {/* sellr. Relaxed Mascot (chill, hands behind head, eyes closed) */}
+          {/* WeScroll. Relaxed Mascot (chill, hands behind head, eyes closed) */}
           <image
-            ref={sellrMascotRef}
-            href="/brand_mascot_sellr.webp"
-            x={sellrX}
-            y={sellrY}
-            width={sellrW}
-            height={sellrH}
+            ref={weScrollMascotRef}
+            href="/brand_mascot_wescroll.webp"
+            x={weScrollX}
+            y={weScrollY}
+            width={weScrollW}
+            height={weScrollH}
             preserveAspectRatio="xMidYMid meet"
             className="select-none"
             style={{ transformOrigin: `${character.cx}px ${character.bottom}px` }}
@@ -1172,9 +1172,9 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             </textPath>
           </text>
 
-          {/* sellr. mode payout stream */}
+          {/* WeScroll. mode payout stream */}
           <text
-            className="payout-sellr-view"
+            className="payout-wescroll-view"
             dominantBaseline="central"
             fontSize={scene.payoutFontSize}
             fontFamily="'Montserrat', 'Inter', sans-serif"
@@ -1182,13 +1182,13 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             letterSpacing="0.02em"
           >
             <textPath
-              ref={payoutSellrPathRef}
+              ref={payoutWeScrollPathRef}
               href={`#payout-geom-${uid}`}
               startOffset="0px"
             >
               {Array.from({ length: payoutReps }).map((_, r) =>
-                SELLR_PAYOUTS.map((p, idx) => (
-                  <tspan key={`p-sellr-${r}-${idx}`}>
+                WESCROLL_PAYOUTS.map((p, idx) => (
+                  <tspan key={`p-wescroll-${r}-${idx}`}>
                     <tspan fill="#86efac">{p.text}</tspan>
                     <tspan fill="#ffffff" fillOpacity={0.95}>
                       {"\u00A0\u00A0✦\u00A0\u00A0"}
@@ -1200,7 +1200,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           </text>
         </g>
 
-        {/* 6. Interactive sellr. Pill Button (Checkpoint on flat lower run) */}
+        {/* 6. Interactive WeScroll. Pill Button (Checkpoint on flat lower run) */}
         <g
           ref={pillRef}
           transform={`translate(${scene.pill.cx} ${scene.pill.cy})`}
@@ -1208,7 +1208,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
           onKeyDown={handleKeyDown}
           tabIndex={0}
           role="button"
-          aria-label={`Switch Brand mode from ${mode === "traditional" ? "Traditional to sellr." : "sellr. to Traditional"}`}
+          aria-label={`Switch Brand mode from ${mode === "traditional" ? "Traditional to WeScroll." : "WeScroll. to Traditional"}`}
           className="cursor-pointer outline-none group/pill"
           style={{ transformOrigin: `${scene.pill.cx}px ${scene.pill.cy}px` }}
         >
@@ -1224,8 +1224,8 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             strokeWidth="2"
             className="opacity-0 group-focus-visible/pill:opacity-100 transition-opacity duration-150 pointer-events-none"
           />
-          {/* Luminous Ethereal Aura in sellr mode with dynamic rotating outer shadow movement */}
-          {mode === "sellr" && (
+          {/* Luminous Ethereal Aura in WeScroll mode with dynamic rotating outer shadow movement */}
+          {mode === "wescroll" && (
             <g className="pill-aura-layer pointer-events-none">
               {/* 1. Tight Outer Bloom: obsidian black and electric orange halo hugging the pill rim */}
               <rect
@@ -1292,7 +1292,7 @@ export const BrandRibbon: React.FC<BrandRibbonProps> = ({
             letterSpacing="-0.01em"
             className="select-none pointer-events-none transition-colors duration-200"
           >
-            {mode === "traditional" ? "Traditional" : "sellr."}
+            {mode === "traditional" ? "Traditional" : "WeScroll."}
           </text>
         </g>
 

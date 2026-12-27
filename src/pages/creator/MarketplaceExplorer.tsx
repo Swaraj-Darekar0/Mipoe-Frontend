@@ -21,8 +21,9 @@ import { CategoryFilter } from "@/components/ui/CategoryFilter";
 import { HighlightedText } from "@/components/Home/persona/HighlightedText";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { LayoutIcon } from "@/components/ui/morphing-icons";
 
-// Fallback curated showcase deals when public guest endpoints return empty in sandbox
+// Fallback curated showcase deals when public guest endpoints return empty or time out
 const SHOWCASE_CAMPAIGNS: Campaign[] = [
   {
     id: 101,
@@ -31,7 +32,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 340000,
     cpv: 85,
     total_view_count: 580000,
-    deadline: "2026-12-30T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 232000,
@@ -44,7 +45,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 285000,
     cpv: 95,
     total_view_count: 420000,
-    deadline: "2026-12-24T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 147000,
@@ -57,7 +58,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 225000,
     cpv: 75,
     total_view_count: 310000,
-    deadline: "2026-12-28T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "influencer",
     funds_distributed: 98000,
@@ -70,7 +71,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 240000,
     cpv: 80,
     total_view_count: 275000,
-    deadline: "2026-12-21T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 98000,
@@ -83,7 +84,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 270000,
     cpv: 90,
     total_view_count: 310000,
-    deadline: "2026-12-19T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 112000,
@@ -96,7 +97,7 @@ const SHOWCASE_CAMPAIGNS: Campaign[] = [
     budget: 195000,
     cpv: 65,
     total_view_count: 490000,
-    deadline: "2026-12-22T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     campaign_category: "fashion",
     campaign_type: "clipping",
     funds_distributed: 107800,
@@ -111,9 +112,9 @@ const SHOWCASE_AFFILIATE: CreatorAffiliateCampaign[] = [
     product_name: "Corteiz Drop • Heavyweight Hoodies & Cargo Pants",
     commission_rate: 1800,
     campaign_type: "d2c_ecommerce",
-    deadline: "2026-12-30T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     total_pool: 200000,
-    product_url: "https://sellr.in/drop/crtz-fleece",
+    product_url: "https://wescroll.in/drop/crtz-fleece",
     image_url: "/thumbnails/camp_corteiz_oval.webp",
     joined: false,
     active: true,
@@ -124,9 +125,9 @@ const SHOWCASE_AFFILIATE: CreatorAffiliateCampaign[] = [
     product_name: "Stussy Goods • Boxy Knitwear & Graphic Tees",
     commission_rate: 1500,
     campaign_type: "d2c_ecommerce",
-    deadline: "2026-12-25T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     total_pool: 500000,
-    product_url: "https://sellr.in/drop/stussy-dice",
+    product_url: "https://wescroll.in/drop/stussy-dice",
     image_url: "/thumbnails/camp_stussy_dice.webp",
     joined: false,
     active: true,
@@ -137,9 +138,9 @@ const SHOWCASE_AFFILIATE: CreatorAffiliateCampaign[] = [
     product_name: "Angels Streetwear • Track Jackets & Baggy Denim",
     commission_rate: 1200,
     campaign_type: "d2c_ecommerce",
-    deadline: "2026-12-31T00:00:00Z",
+    deadline: "2027-06-30T00:00:00Z",
     total_pool: 350000,
-    product_url: "https://sellr.in/drop/angels-box",
+    product_url: "https://wescroll.in/drop/angels-box",
     image_url: "/thumbnails/camp_angels_box.webp",
     joined: false,
     active: true,
@@ -154,7 +155,6 @@ const CATEGORIES = [
   { value: "electronics", label: "Electronics" },
   { value: "home_kitchen", label: "Home & Kitchen" },
   { value: "fitness_wellness", label: "Fitness & Wellness" },
-  { value: "software_tools", label: "Software Tools" },
   { value: "gaming", label: "Gaming" },
   { value: "education", label: "Education" },
   { value: "finance_crypto", label: "Finance & Crypto" },
@@ -177,6 +177,7 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
   const [usingShowcaseCampaigns, setUsingShowcaseCampaigns] = useState(false);
   const [usingShowcaseAffiliate, setUsingShowcaseAffiliate] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "rows">("grid");
 
   const queryText = searchParams.get("q") || "";
   const formatTab = (searchParams.get("format") as FormatTab) || "all";
@@ -195,12 +196,26 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
 
   useEffect(() => {
     let isMounted = true;
+    const withTimeout = <T,>(promise: Promise<T>, ms = 4500): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const timer = window.setTimeout(() => reject(new Error("Marketplace request timed out")), ms);
+        promise
+          .then((val) => {
+            window.clearTimeout(timer);
+            resolve(val);
+          })
+          .catch((err) => {
+            window.clearTimeout(timer);
+            reject(err);
+          });
+      });
+
     const loadMarketplaceData = async () => {
       setLoading(true);
       try {
         const [campsRes, affRes] = await Promise.allSettled([
-          fetchAllCampaigns(),
-          getCreatorAffiliateCampaigns(),
+          withTimeout(fetchAllCampaigns()),
+          withTimeout(getCreatorAffiliateCampaigns()),
         ]);
 
         if (!isMounted) return;
@@ -328,8 +343,8 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
               <span className="hidden sm:inline">Home</span>
             </Link>
             <Link to="/creator" className="flex items-center gap-1.5 shrink-0 min-h-[44px]">
-              <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink lowercase">
-                sellr<span className="text-cobalt">.</span>
+              <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                WeScroll<span className="text-cobalt">.</span>
               </span>
             </Link>
           </div>
@@ -356,13 +371,18 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
       </header>
 
       {/* Main Content Container (1440px max width per Creator_DESIGN.md) */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
         {/* Clean Editorial Header */}
-        <div className="pb-5 border-b border-black/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel">
-              DISCOVER // VERIFIED OPPORTUNITIES
-            </p>
+        <div className="pb-3.5 sm:pb-5 border-b border-black/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1 sm:space-y-1.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-steel truncate">
+                DISCOVER // VERIFIED OPPORTUNITIES
+              </p>
+              <span className="sm:hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink bg-white border border-black/[0.08] px-2.5 py-1 rounded-full shrink-0 tabular-nums">
+                {totalMatching} {totalMatching === 1 ? "Campaign" : "Campaigns"}
+              </span>
+            </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.15]">
               Campaign{" "}
               <HighlightedText
@@ -373,11 +393,11 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
                 Marketplace
               </HighlightedText>
             </h1>
-            <p className="font-helvetica text-sm text-slate max-w-2xl leading-relaxed">
+            <p className="font-helvetica text-xs sm:text-sm text-slate max-w-2xl leading-snug sm:leading-relaxed">
               Browse active UGC pools, clipping bounties, and affiliate drops open to your channel.
             </p>
           </div>
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink bg-white border border-black/[0.08] px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0 tabular-nums">
+          <span className="hidden sm:inline-flex font-mono text-[11px] font-bold uppercase tracking-wider text-ink bg-white border border-black/[0.08] px-3 py-1.5 rounded-full shrink-0 tabular-nums">
             {totalMatching} {totalMatching === 1 ? "Campaign" : "Campaigns"}
           </span>
         </div>
@@ -461,6 +481,17 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
                   <span className="size-2 rounded-full bg-creator-pink" aria-hidden="true" />
                 )}
               </button>
+
+              {/* Layout Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setViewMode((v) => (v === "grid" ? "rows" : "grid"))}
+                aria-label={viewMode === "grid" ? "Switch to list view" : "Switch to grid view"}
+                title={viewMode === "grid" ? "List view" : "Grid view"}
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-black/15 bg-white text-ink hover:bg-well flex items-center justify-center transition-colors duration-150 shrink-0 cursor-pointer"
+              >
+                <LayoutIcon rows={viewMode === "rows"} size={18} strokeWidth={1.8} />
+              </button>
             </div>
           </div>
 
@@ -495,7 +526,7 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
           )}
         </div>
 
-        {/* Marketplace Card Grid (repeat(auto-fit, minmax(min(100%, 280px), 1fr)), gap: 20px) */}
+        {/* Marketplace Card Grid: 2-up on mobile, dynamic columns across tablet & desktop */}
         {loading ? (
           <div className="flex flex-col items-center justify-center h-64 rounded-2xl border border-black/10 bg-white gap-3">
             <Loader2 className="h-5 w-5 animate-spin text-cobalt" />
@@ -514,21 +545,24 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ isAuth
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+          <div
+            className={
+              viewMode === "rows"
+                ? "grid grid-cols-1 gap-3 items-stretch"
+                : "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 sm:gap-4 lg:gap-5 items-stretch"
+            }
+          >
             {filteredVideoCampaigns.map((camp) => (
-              <div key={`vid-${camp.id}`} className="flex justify-center">
-                <CampaignCard {...camp} onClick={() => handleCardClick(camp.id)} />
-              </div>
+              <CampaignCard key={`vid-${camp.id}`} {...camp} onClick={() => handleCardClick(camp.id)} />
             ))}
             {filteredAffiliateCampaigns.map((camp) => (
-              <div key={`aff-${camp.id}`} className="flex justify-center">
-                <AffiliateCampaignCard
-                  campaign={camp}
-                  onJoin={async (id) => handleAffiliateCardClick(id)}
-                  joiningId={null}
-                  onCardClick={handleAffiliateCardClick}
-                />
-              </div>
+              <AffiliateCampaignCard
+                key={`aff-${camp.id}`}
+                campaign={camp}
+                onJoin={async (id) => handleAffiliateCardClick(id)}
+                joiningId={null}
+                onCardClick={handleAffiliateCardClick}
+              />
             ))}
           </div>
         )}

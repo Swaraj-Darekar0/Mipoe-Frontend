@@ -1,4 +1,4 @@
-# INDEX.md – Codebase Map
+# INDEX.md – WeScroll (`wescroll.in`) Frontend Codebase Map
 
 ## Main Structure
 - `/src/components/` – Shared and domain-specific React components
